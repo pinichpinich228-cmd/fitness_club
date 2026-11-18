@@ -1,0 +1,30 @@
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+database/*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment variables (секретные ключи не заливаем на GitHub)
+.env
+backend/.env
+
+# Frontend / Node.js
+node_modules/
+dist/
+
+# Operating System
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.Spotlight-V100
+.Trashes
