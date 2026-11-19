@@ -88,6 +88,23 @@ def cancel_existing_booking(
     result = cancel_booking(db=db, booking_id=booking_id, reason=reason)
     return result
 
+@router.get("/sessions/{session_id}/bookings", response_model=List[BookingResponse], summary="Список записей на конкретную тренировку")
+def list_session_bookings(session_id: int, db: Session = Depends(get_db)):
+    bookings = db.query(Booking).filter(Booking.session_id == session_id).order_by(Booking.booked_at.asc()).all()
+    res = []
+    for b in bookings:
+        res.append({
+            "id": b.id,
+            "session_id": b.session_id,
+            "client_id": b.client_id,
+            "client_name": b.client.full_name if b.client else None,
+            "workout_name": b.session.workout.name if b.session and b.session.workout else None,
+            "start_time": b.session.start_time if b.session else None,
+            "status": b.status,
+            "booked_at": b.booked_at
+        })
+    return res
+
 @router.get("/waitlist", response_model=List[WaitlistResponse], summary="Текущий лист ожидания")
 def list_waitlists(session_id: Optional[int] = None, db: Session = Depends(get_db)):
     query = db.query(Waitlist)

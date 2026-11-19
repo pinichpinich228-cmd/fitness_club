@@ -32,27 +32,46 @@ def book_session(db: Session, session_id: int, client_id: int, booked_by_user_id
     if existing_waitlist:
         raise HTTPException(status_code=400, detail=f"Клиент уже в листе ожидания (позиция {existing_waitlist.queue_position})")
 
-    # 4. Проверяем вместимость
-    # В SQLite триггер следит за session.booked_count
+    # 4. Проверяем вместимость (триггеры в БД автоматически обновляют session.booked_count)
     if session.booked_count < session.capacity:
-        # Есть свободные места
-        new_booking = Booking(
-            session_id=session_id,
-            client_id=client_id,
-            booked_by_user_id=booked_by_user_id,
-            status="CONFIRMED",
-            booked_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        )
-        db.add(new_booking)
-        
-        # Если триггер не сработал или для надежности
-        session.booked_count += 1
+        # Проверяем, не было ли ранее отмененной брони (UNIQUE session_id + client_id)
+        prev_cancelled = db.query(Booking).filter(
+            Booking.session_id == session_id,
+            Booking.client_id == client_id,
+            Booking.status != "CONFIRMED"
+        ).first()
+
+        if prev_cancelled:
+            prev_cancelled.status = "CONFIRMED"
+            prev_cancelled.booked_by_user_id = booked_by_user_id
+            prev_cancelled.booked_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            prev_cancelled.cancelled_at = None
+            prev_cancelled.cancellation_reason = None
+            # Триггер trg_booking_insert срабатывает только на INSERT, поэтому при восстановлении обновляем счетчик вручную
+            session.booked_count += 1
+            new_booking = prev_cancelled
+        else:
+            new_booking = Booking(
+                session_id=session_id,
+                client_id=client_id,
+                booked_by_user_id=booked_by_user_id,
+                status="CONFIRMED",
+                booked_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            )
+            db.add(new_booking)
+
         db.commit()
         db.refresh(new_booking)
+        db.refresh(session)
         return {
             "type": "BOOKING",
             "message": "Бронирование успешно подтверждено",
-            "booking": new_booking
+            "booking": {
+                "id": new_booking.id,
+                "session_id": new_booking.session_id,
+                "client_id": new_booking.client_id,
+                "status": new_booking.status
+            }
         }
     else:
         # Мест нет -> Ставим в лист ожидания (FIFO)
@@ -78,7 +97,13 @@ def book_session(db: Session, session_id: int, client_id: int, booked_by_user_id
         return {
             "type": "WAITLIST",
             "message": f"Свободных мест нет. Клиент добавлен в лист ожидания (позиция #{next_pos})",
-            "waitlist": waitlist_entry
+            "waitlist": {
+                "id": waitlist_entry.id,
+                "session_id": waitlist_entry.session_id,
+                "client_id": waitlist_entry.client_id,
+                "queue_position": waitlist_entry.queue_position,
+                "status": waitlist_entry.status
+            }
         }
 
 def cancel_booking(db: Session, booking_id: int, reason: str = "Отменено клиентом/администратором"):
@@ -94,9 +119,8 @@ def cancel_booking(db: Session, booking_id: int, reason: str = "Отменено
     booking.status = "CANCELLED"
     booking.cancelled_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     booking.cancellation_reason = reason
-    if session and session.booked_count > 0:
-        session.booked_count -= 1
 
+    # Триггер trg_booking_cancel в БД автоматически уменьшит booked_count
     db.commit()
 
     # FIFO Продвижение: ищем первого в очереди
