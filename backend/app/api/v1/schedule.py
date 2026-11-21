@@ -1,12 +1,23 @@
 from typing import List, Optional
+from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.schedule import WorkoutSession, Booking, Waitlist, Workout
+from app.models.clubs import Room
+from app.models.trainers import TrainerProfile
 from app.models.users import User
-from app.schemas.schedule import SessionResponse, BookingResponse, WaitlistResponse, WorkoutResponse, BookingCreate
+from app.schemas.schedule import (
+    SessionResponse,
+    BookingResponse,
+    WaitlistResponse,
+    WorkoutResponse,
+    BookingCreate,
+    SessionCreate,
+    WorkoutCreate
+)
 from app.services.booking_service import book_session, cancel_booking
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_roles
 
 router = APIRouter(prefix="/schedule", tags=["Расписание, бронирования и лист ожидания"])
 
@@ -15,6 +26,7 @@ def list_sessions(
     club_id: Optional[int] = Query(None, description="Фильтр по клубу"),
     date: Optional[str] = Query(None, description="Фильтр по дате (YYYY-MM-DD)"),
     trainer_id: Optional[int] = Query(None, description="Фильтр по тренеру"),
+    sort_order: Optional[str] = Query("asc", description="Порядок сортировки даты: asc / desc"),
     db: Session = Depends(get_db)
 ):
     query = db.query(WorkoutSession)
@@ -25,7 +37,12 @@ def list_sessions(
     if trainer_id:
         query = query.filter(WorkoutSession.trainer_id == trainer_id)
 
-    sessions = query.order_by(WorkoutSession.start_time.asc()).all()
+    if sort_order == "desc":
+        query = query.order_by(WorkoutSession.start_time.desc())
+    else:
+        query = query.order_by(WorkoutSession.start_time.asc())
+
+    sessions = query.all()
 
     res = []
     for s in sessions:
@@ -54,9 +71,77 @@ def list_sessions(
         })
     return res
 
+@router.post("/sessions", response_model=SessionResponse, summary="Создать сеанс тренировки в расписании")
+def create_session(
+    payload: SessionCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN"))
+):
+    room = db.query(Room).filter(Room.id == payload.room_id).first()
+    if not room:
+        raise HTTPException(status_code=404, detail="Зал не найден")
+
+    capacity = payload.capacity if payload.capacity and payload.capacity > 0 else room.capacity
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    session = WorkoutSession(
+        club_id=payload.club_id,
+        room_id=payload.room_id,
+        workout_id=payload.workout_id,
+        trainer_id=payload.trainer_id,
+        start_time=payload.start_time,
+        end_time=payload.end_time,
+        capacity=capacity,
+        booked_count=0,
+        status="SCHEDULED",
+        created_at=now_str,
+        updated_at=now_str
+    )
+    db.add(session)
+    db.commit()
+    db.refresh(session)
+
+    return {
+        "id": session.id,
+        "club_id": session.club_id,
+        "club_name": session.club.name if session.club else None,
+        "room_id": session.room_id,
+        "room_name": session.room.name if session.room else None,
+        "workout_id": session.workout_id,
+        "workout_name": session.workout.name if session.workout else None,
+        "trainer_id": session.trainer_id,
+        "trainer_name": session.trainer.user.full_name if session.trainer and session.trainer.user else None,
+        "start_time": session.start_time,
+        "end_time": session.end_time,
+        "capacity": session.capacity,
+        "booked_count": session.booked_count,
+        "available_spots": session.capacity,
+        "status": session.status,
+        "waitlist_count": 0
+    }
+
 @router.get("/workouts", response_model=List[WorkoutResponse], summary="Каталог программ тренировок")
 def list_workouts(db: Session = Depends(get_db)):
     return db.query(Workout).filter(Workout.is_active == 1).all()
+
+@router.post("/workouts", response_model=WorkoutResponse, summary="Создать новую программу тренировок")
+def create_workout(
+    payload: WorkoutCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN"))
+):
+    workout = Workout(
+        category_id=payload.category_id,
+        name=payload.name,
+        description=payload.description,
+        duration_minutes=payload.duration_minutes,
+        intensity_level=payload.intensity_level,
+        is_active=1
+    )
+    db.add(workout)
+    db.commit()
+    db.refresh(workout)
+    return workout
 
 @router.post("/sessions/{session_id}/book", summary="Записаться на тренировку (или встать в лист ожидания)")
 def create_booking(

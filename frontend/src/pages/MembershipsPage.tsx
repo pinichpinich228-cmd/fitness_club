@@ -11,10 +11,19 @@ import {
   Form,
   DatePicker,
   Input,
+  InputNumber,
+  Switch,
+  Popconfirm,
   message,
   Typography,
 } from 'antd';
-import { PauseCircleOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  PauseCircleOutlined,
+  PlayCircleOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  EditOutlined,
+} from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import { api } from '../api/client';
 import { Membership, Tariff } from '../types';
@@ -22,12 +31,12 @@ import { Membership, Tariff } from '../types';
 const { RangePicker } = DatePicker;
 const { Text } = Typography;
 
-const STATUS_COLORS: Record<string, string> = {
-  ACTIVE: 'green',
-  FROZEN: 'cyan',
-  EXPIRED: 'default',
-  PENDING: 'gold',
-  TERMINATED: 'red',
+const STATUS_MAP: Record<string, { label: string; color: string }> = {
+  ACTIVE: { label: 'Активен', color: 'green' },
+  FROZEN: { label: 'Заморожен', color: 'cyan' },
+  EXPIRED: { label: 'Истёк', color: 'default' },
+  PENDING: { label: 'Ожидает оплаты', color: 'gold' },
+  TERMINATED: { label: 'Расторгнут', color: 'red' },
 };
 
 export const MembershipsPage: React.FC = () => {
@@ -40,6 +49,17 @@ export const MembershipsPage: React.FC = () => {
   const [freezeTarget, setFreezeTarget] = useState<Membership | null>(null);
   const [freezing, setFreezing] = useState(false);
   const [freezeForm] = Form.useForm();
+
+  // Create Tariff Modal
+  const [tariffModalOpen, setTariffModalOpen] = useState(false);
+  const [tariffSubmitting, setTariffSubmitting] = useState(false);
+  const [tariffForm] = Form.useForm();
+
+  // Edit Tariff Modal
+  const [editTariffModalOpen, setEditTariffModalOpen] = useState(false);
+  const [editingTariff, setEditingTariff] = useState<Tariff | null>(null);
+  const [tariffUpdating, setTariffUpdating] = useState(false);
+  const [editTariffForm] = Form.useForm();
 
   const loadData = async (status?: string) => {
     setLoading(true);
@@ -83,6 +103,74 @@ export const MembershipsPage: React.FC = () => {
     }
   };
 
+  const handleUnfreeze = async (membershipId: number) => {
+    try {
+      const res = await api.post(`/memberships/${membershipId}/unfreeze`);
+      message.success(res.data.message || 'Абонемент успешно разморожен!');
+      loadData(statusFilter);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Не удалось разморозить абонемент');
+    }
+  };
+
+  const handleCreateTariff = async (values: any) => {
+    setTariffSubmitting(true);
+    try {
+      await api.post('/memberships/tariffs', {
+        ...values,
+        is_multiclub: values.is_multiclub ? 1 : 0,
+        is_freeze_allowed: values.is_freeze_allowed ? 1 : 0,
+        is_children_only: values.is_children_only ? 1 : 0,
+      });
+      message.success('Новый тариф успешно создан и добавлен в каталог!');
+      setTariffModalOpen(false);
+      tariffForm.resetFields();
+      loadData(statusFilter);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Ошибка при создании тарифа');
+    } finally {
+      setTariffSubmitting(false);
+    }
+  };
+
+  const openEditTariffModal = (tariff: Tariff) => {
+    setEditingTariff(tariff);
+    editTariffForm.setFieldsValue({
+      name: tariff.name,
+      price: tariff.price,
+      duration_days: tariff.duration_days,
+      is_multiclub: tariff.is_multiclub === 1,
+      is_freeze_allowed: tariff.is_freeze_allowed === 1,
+      max_freeze_days: tariff.max_freeze_days,
+      min_freeze_duration: tariff.min_freeze_duration,
+      description: tariff.description,
+      is_active: tariff.is_active === 1,
+    });
+    setEditTariffModalOpen(true);
+  };
+
+  const handleEditTariff = async (values: any) => {
+    if (!editingTariff) return;
+    setTariffUpdating(true);
+    try {
+      await api.put(`/memberships/tariffs/${editingTariff.id}`, {
+        ...values,
+        is_multiclub: values.is_multiclub ? 1 : 0,
+        is_freeze_allowed: values.is_freeze_allowed ? 1 : 0,
+        is_active: values.is_active ? 1 : 0,
+      });
+      message.success('Данные тарифа успешно обновлены!');
+      setEditTariffModalOpen(false);
+      setEditingTariff(null);
+      editTariffForm.resetFields();
+      loadData(statusFilter);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Ошибка при сохранении тарифа');
+    } finally {
+      setTariffUpdating(false);
+    }
+  };
+
   return (
     <Card>
       <Tabs
@@ -97,16 +185,16 @@ export const MembershipsPage: React.FC = () => {
                     <Select
                       allowClear
                       placeholder="Фильтр по статусу"
-                      style={{ width: 200 }}
+                      style={{ width: 220 }}
                       value={statusFilter}
                       onChange={(val) => {
                         setStatusFilter(val);
                         loadData(val);
                       }}
                       options={[
-                        { label: 'ACTIVE (Активен)', value: 'ACTIVE' },
-                        { label: 'FROZEN (Заморожен)', value: 'FROZEN' },
-                        { label: 'EXPIRED (Истек)', value: 'EXPIRED' },
+                        { label: 'Активен (ACTIVE)', value: 'ACTIVE' },
+                        { label: 'Заморожен (FROZEN)', value: 'FROZEN' },
+                        { label: 'Истёк (EXPIRED)', value: 'EXPIRED' },
                       ]}
                     />
                     <Button icon={<ReloadOutlined />} onClick={() => loadData(statusFilter)}>
@@ -153,26 +241,45 @@ export const MembershipsPage: React.FC = () => {
                       title: 'Статус',
                       dataIndex: 'status',
                       key: 'status',
-                      render: (st: string) => <Tag color={STATUS_COLORS[st] || 'default'}>{st}</Tag>,
+                      render: (st: string) => {
+                        const info = STATUS_MAP[st] || { label: st, color: 'default' };
+                        return <Tag color={info.color}>{info.label}</Tag>;
+                      },
                     },
                     {
                       title: 'Действия',
                       key: 'actions',
                       render: (_, r) => (
-                        <Button
-                          size="small"
-                          icon={<PauseCircleOutlined />}
-                          disabled={r.status !== 'ACTIVE' && r.status !== 'FROZEN'}
-                          onClick={() => {
-                            setFreezeTarget(r);
-                            freezeForm.setFieldsValue({
-                              range: [dayjs(), dayjs().add(7, 'day')],
-                              reason: 'Отпуск / командировка',
-                            });
-                          }}
-                        >
-                          Заморозить
-                        </Button>
+                        <Space>
+                          {r.status === 'FROZEN' ? (
+                            <Popconfirm
+                              title="Разморозить абонемент?"
+                              description="Неиспользованные дни заморозки вернутся на баланс клиента, а срок окончания будет пересчитан."
+                              onConfirm={() => handleUnfreeze(r.id)}
+                              okText="Разморозить"
+                              cancelText="Отмена"
+                            >
+                              <Button size="small" type="primary" icon={<PlayCircleOutlined />}>
+                                Разморозить
+                              </Button>
+                            </Popconfirm>
+                          ) : (
+                            <Button
+                              size="small"
+                              icon={<PauseCircleOutlined />}
+                              disabled={r.status !== 'ACTIVE' || r.remaining_freeze_days <= 0}
+                              onClick={() => {
+                                setFreezeTarget(r);
+                                freezeForm.setFieldsValue({
+                                  range: [dayjs(), dayjs().add(7, 'day')],
+                                  reason: 'Отпуск / командировка',
+                                });
+                              }}
+                            >
+                              Заморозить
+                            </Button>
+                          )}
+                        </Space>
                       ),
                     },
                   ]}
@@ -182,49 +289,71 @@ export const MembershipsPage: React.FC = () => {
           },
           {
             key: 'tariffs',
-            label: 'Тарифная сетка',
+            label: 'Тарифная сетка сети',
             children: (
-              <Table
-                loading={loading}
-                dataSource={tariffs}
-                rowKey="id"
-                pagination={false}
-                columns={[
-                  { title: 'Название', dataIndex: 'name', key: 'name', render: (v) => <b>{v}</b> },
-                  { title: 'Код', dataIndex: 'code', key: 'code', render: (v) => <Tag>{v}</Tag> },
-                  {
-                    title: 'Цена',
-                    dataIndex: 'price',
-                    key: 'price',
-                    render: (v: number) => <b>{v.toLocaleString('ru-RU')} ₽</b>,
-                  },
-                  { title: 'Срок (дн.)', dataIndex: 'duration_days', key: 'duration' },
-                  {
-                    title: 'Формат',
-                    dataIndex: 'is_multiclub',
-                    key: 'multi',
-                    render: (v: number) =>
-                      v === 1 ? <Tag color="gold">Мультикарта</Tag> : <Tag color="blue">Моно-клуб</Tag>,
-                  },
-                  {
-                    title: 'Заморозка',
-                    key: 'freeze_info',
-                    render: (_, t) =>
-                      t.is_freeze_allowed === 1 ? (
-                        <span>
-                          До <b>{t.max_freeze_days} дн.</b> (мин. {t.min_freeze_duration} дн.)
-                        </span>
-                      ) : (
-                        <Tag color="red">Запрещена</Tag>
+              <>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+                  <Button type="primary" icon={<PlusOutlined />} onClick={() => setTariffModalOpen(true)}>
+                    Создать тариф
+                  </Button>
+                </div>
+
+                <Table
+                  loading={loading}
+                  dataSource={tariffs}
+                  rowKey="id"
+                  pagination={false}
+                  columns={[
+                    { title: 'Название тарифа', dataIndex: 'name', key: 'name', render: (v) => <b>{v}</b> },
+                    { title: 'Код', dataIndex: 'code', key: 'code', render: (v) => <Tag>{v}</Tag> },
+                    {
+                      title: 'Стоимость',
+                      dataIndex: 'price',
+                      key: 'price',
+                      render: (v: number) => <b>{v.toLocaleString('ru-RU')} ₽</b>,
+                    },
+                    { title: 'Срок (дней)', dataIndex: 'duration_days', key: 'duration' },
+                    {
+                      title: 'Формат посещения',
+                      dataIndex: 'is_multiclub',
+                      key: 'multi',
+                      render: (v: number) =>
+                        v === 1 ? <Tag color="gold">Мультикарта (все клубы)</Tag> : <Tag color="blue">Моно-клуб</Tag>,
+                    },
+                    {
+                      title: 'Условия заморозки',
+                      key: 'freeze_info',
+                      render: (_, t) =>
+                        t.is_freeze_allowed === 1 ? (
+                          <span>
+                            До <b>{t.max_freeze_days} дн.</b> (мин. {t.min_freeze_duration} дн.)
+                          </span>
+                        ) : (
+                          <Tag color="red">Запрещена</Tag>
+                        ),
+                    },
+                    {
+                      title: 'Действия',
+                      key: 'actions',
+                      render: (_, t) => (
+                        <Button
+                          size="small"
+                          icon={<EditOutlined />}
+                          onClick={() => openEditTariffModal(t)}
+                        >
+                          Редактировать
+                        </Button>
                       ),
-                  },
-                ]}
-              />
+                    },
+                  ]}
+                />
+              </>
             ),
           },
         ]}
       />
 
+      {/* Модальное окно Заморозки */}
       <Modal
         title={
           freezeTarget
@@ -260,6 +389,128 @@ export const MembershipsPage: React.FC = () => {
             rules={[{ required: true, message: 'Укажите причину' }]}
           >
             <Input.TextArea rows={2} placeholder="Например: Командировка / Отпуск" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Модальное окно Создания Тарифа */}
+      <Modal
+        title="Создать новый тариф членства"
+        open={tariffModalOpen}
+        onCancel={() => setTariffModalOpen(false)}
+        onOk={() => tariffForm.submit()}
+        confirmLoading={tariffSubmitting}
+        okText="Создать тариф"
+        cancelText="Отмена"
+        width={560}
+      >
+        <Form
+          form={tariffForm}
+          layout="vertical"
+          onFinish={handleCreateTariff}
+          initialValues={{
+            duration_days: 365,
+            price: 60000,
+            is_multiclub: false,
+            is_freeze_allowed: true,
+            max_freeze_days: 30,
+            min_freeze_duration: 7,
+            access_start_time: '07:00:00',
+            access_end_time: '23:00:00',
+          }}
+        >
+          <Form.Item label="Название тарифа" name="name" rules={[{ required: true, message: 'Введите название' }]}>
+            <Input placeholder="Prime Platinum 12M" />
+          </Form.Item>
+
+          <Space style={{ width: '100%' }} size={12}>
+            <Form.Item label="Код тарифа (системный)" name="code" rules={[{ required: true, message: 'Введите код' }]} style={{ flex: 1 }}>
+              <Input placeholder="PLATINUM_12M" />
+            </Form.Item>
+            <Form.Item label="Стоимость (RUB)" name="price" rules={[{ required: true, message: 'Укажите цену' }]} style={{ width: 180 }}>
+              <InputNumber min={0} step={1000} style={{ width: '100%' }} />
+            </Form.Item>
+          </Space>
+
+          <Space style={{ width: '100%' }} size={12}>
+            <Form.Item label="Срок действия (дней)" name="duration_days" rules={[{ required: true }]} style={{ flex: 1 }}>
+              <InputNumber min={1} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item label="Мультикарта (доступ во все клубы)" name="is_multiclub" valuePropName="checked" style={{ width: 220 }}>
+              <Switch checkedChildren="Да" unCheckedChildren="Нет" />
+            </Form.Item>
+          </Space>
+
+          <Form.Item label="Разрешена ли заморозка" name="is_freeze_allowed" valuePropName="checked">
+            <Switch checkedChildren="Разрешена" unCheckedChildren="Запрещена" />
+          </Form.Item>
+
+          <Space style={{ width: '100%' }} size={12}>
+            <Form.Item label="Лимит заморозки (дней)" name="max_freeze_days" style={{ flex: 1 }}>
+              <InputNumber min={0} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item label="Мин. срок одной заморозки" name="min_freeze_duration" style={{ flex: 1 }}>
+              <InputNumber min={1} style={{ width: '100%' }} />
+            </Form.Item>
+          </Space>
+
+          <Form.Item label="Описание условий" name="description">
+            <Input.TextArea rows={2} placeholder="Безлимитный доступ, бассейн, банный комплекс..." />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Модальное окно Редактирования Тарифа */}
+      <Modal
+        title={editingTariff ? `Редактирование тарифа: ${editingTariff.name}` : 'Редактирование тарифа'}
+        open={editTariffModalOpen}
+        onCancel={() => {
+          setEditTariffModalOpen(false);
+          setEditingTariff(null);
+        }}
+        onOk={() => editTariffForm.submit()}
+        confirmLoading={tariffUpdating}
+        okText="Сохранить"
+        cancelText="Отмена"
+        width={560}
+      >
+        <Form form={editTariffForm} layout="vertical" onFinish={handleEditTariff}>
+          <Form.Item label="Название тарифа" name="name" rules={[{ required: true, message: 'Введите название' }]}>
+            <Input />
+          </Form.Item>
+
+          <Space style={{ width: '100%' }} size={12}>
+            <Form.Item label="Стоимость (RUB)" name="price" rules={[{ required: true, message: 'Укажите цену' }]} style={{ flex: 1 }}>
+              <InputNumber min={0} step={1000} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item label="Срок действия (дней)" name="duration_days" rules={[{ required: true }]} style={{ flex: 1 }}>
+              <InputNumber min={1} style={{ width: '100%' }} />
+            </Form.Item>
+          </Space>
+
+          <Form.Item label="Мультикарта (доступ во все клубы)" name="is_multiclub" valuePropName="checked">
+            <Switch checkedChildren="Да" unCheckedChildren="Нет" />
+          </Form.Item>
+
+          <Form.Item label="Разрешена ли заморозка" name="is_freeze_allowed" valuePropName="checked">
+            <Switch checkedChildren="Разрешена" unCheckedChildren="Запрещена" />
+          </Form.Item>
+
+          <Space style={{ width: '100%' }} size={12}>
+            <Form.Item label="Лимит заморозки (дней)" name="max_freeze_days" style={{ flex: 1 }}>
+              <InputNumber min={0} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item label="Мин. срок одной заморозки" name="min_freeze_duration" style={{ flex: 1 }}>
+              <InputNumber min={1} style={{ width: '100%' }} />
+            </Form.Item>
+          </Space>
+
+          <Form.Item label="Описание условий" name="description">
+            <Input.TextArea rows={2} />
+          </Form.Item>
+
+          <Form.Item label="Статус тарифа" name="is_active" valuePropName="checked">
+            <Switch checkedChildren="Активен (доступен для покупки)" unCheckedChildren="В архиве" />
           </Form.Item>
         </Form>
       </Modal>

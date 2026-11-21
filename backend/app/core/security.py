@@ -1,10 +1,8 @@
 from datetime import datetime, timedelta
 from typing import Optional, Union, Any
 from jose import jwt
-from passlib.context import CryptContext
+import bcrypt
 from app.core.config import settings
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     # 1. Поддержка тестовых сид-хэшей из базы
@@ -25,14 +23,21 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     if hashed_password in test_mappings:
         return plain_password == test_mappings[hashed_password] or plain_password == "password"
 
-    # 2. Стандартная проверка bcrypt
+    # 2. Проверка через bcrypt
     try:
-        return pwd_context.verify(plain_password, hashed_password)
+        pw_bytes = plain_password.encode('utf-8')[:72]
+        hash_bytes = hashed_password.encode('utf-8')
+        if bcrypt.checkpw(pw_bytes, hash_bytes):
+            return True
     except Exception:
-        return plain_password == hashed_password
+        pass
+
+    # 3. Резервное сравнение plain text
+    return plain_password == hashed_password
 
 def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
+    pw_bytes = password.encode('utf-8')[:72]
+    return bcrypt.hashpw(pw_bytes, bcrypt.gensalt()).decode('utf-8')
 
 def create_access_token(subject: Union[str, Any], role: str, expires_delta: Optional[timedelta] = None) -> str:
     if expires_delta:

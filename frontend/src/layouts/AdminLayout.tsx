@@ -9,6 +9,7 @@ import {
   DollarOutlined,
   LogoutOutlined,
   UserOutlined,
+  TrophyOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
 } from '@ant-design/icons';
@@ -31,6 +32,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/': 'Дашборд сети',
   '/schedule': 'Расписание и записи (FIFO)',
   '/clients': 'Клиенты и семейный доступ',
+  '/trainers': 'Тренерский состав',
   '/memberships': 'Абонементы и заморозки',
   '/clubs': 'Клубы и инфраструктура',
   '/payments': 'Финансы и касса',
@@ -46,6 +48,7 @@ export const AdminLayout: React.FC = () => {
     { key: '/', icon: <DashboardOutlined />, label: 'Дашборд' },
     { key: '/schedule', icon: <CalendarOutlined />, label: 'Расписание' },
     { key: '/clients', icon: <TeamOutlined />, label: 'Клиенты' },
+    { key: '/trainers', icon: <TrophyOutlined />, label: 'Тренеры' },
     { key: '/memberships', icon: <IdcardOutlined />, label: 'Абонементы' },
     { key: '/clubs', icon: <BankOutlined />, label: 'Клубы сети' },
     { key: '/payments', icon: <DollarOutlined />, label: 'Финансы' },

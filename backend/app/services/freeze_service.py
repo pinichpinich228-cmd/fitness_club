@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, date, timedelta
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
 from app.models.memberships import Membership, MembershipFreeze
@@ -82,4 +82,69 @@ def apply_freeze(db: Session, membership_id: int, start_date_str: str, end_date_
         "new_end_date": membership.end_date,
         "remaining_freeze_days": membership.remaining_freeze_days,
         "freeze": freeze_record
+    }
+
+def unfreeze_membership(db: Session, membership_id: int, user_id: int):
+    membership = db.query(Membership).filter(Membership.id == membership_id).first()
+    if not membership:
+        raise HTTPException(status_code=404, detail="Абонемент не найден")
+
+    if membership.status != "FROZEN":
+        raise HTTPException(status_code=400, detail="Абонемент не находится в статусе заморозки")
+
+    # Ищем активную запись заморозки
+    active_freeze = db.query(MembershipFreeze).filter(
+        MembershipFreeze.membership_id == membership.id,
+        MembershipFreeze.status == "ACTIVE"
+    ).order_by(MembershipFreeze.id.desc()).first()
+
+    today = date.today()
+    today_str = today.strftime("%Y-%m-%d")
+    restored_days = 0
+
+    if active_freeze:
+        freeze_start = datetime.strptime(active_freeze.start_date, "%Y-%m-%d").date()
+        freeze_end = datetime.strptime(active_freeze.end_date, "%Y-%m-%d").date()
+
+        if today < freeze_end:
+            # Разморозка раньше срока: считаем фактически потраченные дни
+            used_days = max(1, (today - freeze_start).days) if today >= freeze_start else 0
+            restored_days = max(0, active_freeze.duration_days - used_days)
+
+            active_freeze.end_date = today_str if today >= freeze_start else active_freeze.start_date
+            active_freeze.duration_days = used_days
+            active_freeze.cancellation_date = today_str
+            active_freeze.status = "COMPLETED"
+
+            # Возвращаем неиспользованные дни обратно
+            membership.remaining_freeze_days += restored_days
+            membership.total_frozen_days = max(0, membership.total_frozen_days - restored_days)
+
+            # Сдвигаем дату окончания абонемента обратно на количество неиспользованных дней
+            cur_end = datetime.strptime(membership.end_date, "%Y-%m-%d").date()
+            new_end = cur_end - timedelta(days=restored_days)
+            membership.end_date = new_end.strftime("%Y-%m-%d")
+        else:
+            active_freeze.status = "COMPLETED"
+    
+    membership.status = "ACTIVE"
+
+    notif = Notification(
+        user_id=membership.client_id,
+        notification_type="FREEZE_STATUS",
+        title="Абонемент разморожен",
+        message=f"Ваш абонемент #{membership.contract_number} успешно разморожен. Статус: АКТИВЕН. Дата окончания: {membership.end_date}." + (f" Возвращено {restored_days} дн. заморозки." if restored_days > 0 else ""),
+        is_read=0,
+        created_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    )
+    db.add(notif)
+    db.commit()
+    db.refresh(membership)
+
+    return {
+        "success": True,
+        "message": f"Абонемент успешно разморожен. Возвращено {restored_days} неиспользованных дней заморозки." if restored_days > 0 else "Абонемент успешно разморожен.",
+        "status": membership.status,
+        "end_date": membership.end_date,
+        "remaining_freeze_days": membership.remaining_freeze_days
     }

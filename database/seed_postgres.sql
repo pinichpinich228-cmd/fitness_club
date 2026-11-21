@@ -145,10 +145,10 @@ INSERT INTO workout_categories (id, name, code, description, age_group, min_age,
 (4, 'Детские программы (Kids)', 'KIDS', 'Спортивная подготовка и развитие координации для детей', 'CHILD', 6, 12, 'ALL', FALSE);
 
 INSERT INTO workouts (id, category_id, name, description, duration_minutes, intensity_level, is_active) VALUES
-(1, 1, 'Body Pump Extreme', 'Силовая тренировка со штангой под зажигательную музыку', 55, 4, TRUE),
-(2, 2, 'Hatha Yoga & Pranayama', 'Классическая йога: асаны, дыхание и глубокое расслабление', 60, 2, TRUE),
-(3, 3, 'Aqua Power & Core', 'Аэробно-силовой комплекс в воде с аква-гантелями', 45, 3, TRUE),
-(4, 4, 'Junior Swim Academy', 'Обучение технике спортивного плавания для детей 6-12 лет', 45, 3, TRUE);
+(1, 1, 'Силовая тренировка Body Pump', 'Силовая тренировка со штангой под зажигательную музыку', 55, 4, TRUE),
+(2, 2, 'Хатха-йога и пранаяма', 'Классическая йога: асаны, дыхание и глубокое расслабление', 60, 2, TRUE),
+(3, 3, 'Аква-аэробика и пресс', 'Аэробно-силовой комплекс в воде с аква-гантелями', 45, 3, TRUE),
+(4, 4, 'Академия детского плавания', 'Обучение технике спортивного плавания для детей 6-12 лет', 45, 3, TRUE);
 
 -- 12. СЕАНСЫ В РАСПИСАНИИ
 INSERT INTO workout_sessions (id, club_id, room_id, workout_id, trainer_id, start_time, end_time, capacity, booked_count, status, booking_open_before_hours, booking_cancel_cutoff_hours) VALUES

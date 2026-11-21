@@ -67,7 +67,43 @@ export interface Client {
   middle_name?: string;
   is_active: number;
   created_at: string;
+  age?: number;
+  active_tariff_name?: string;
+  membership_status?: string;
   profile?: ClientProfile;
+}
+
+export interface Specialization {
+  id: number;
+  name: string;
+  description?: string;
+}
+
+export interface Trainer {
+  user_id: number;
+  full_name: string;
+  email: string;
+  phone: string;
+  home_club_id: number;
+  home_club_name?: string;
+  title: string;
+  bio?: string;
+  experience_years: number;
+  rating: number;
+  avatar_url?: string;
+  is_personal: number;
+  is_group: number;
+  is_active: number;
+  specializations: Specialization[];
+}
+
+export interface Workout {
+  id: number;
+  category_id?: number;
+  name: string;
+  description?: string;
+  duration_minutes: number;
+  intensity_level: number;
 }
 
 export interface FamilyMember {

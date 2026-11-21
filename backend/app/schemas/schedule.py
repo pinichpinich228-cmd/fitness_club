@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 class WorkoutResponse(BaseModel):
     id: int
+    category_id: Optional[int] = None
     name: str
     description: Optional[str] = None
     duration_minutes: int
@@ -10,6 +11,22 @@ class WorkoutResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class WorkoutCreate(BaseModel):
+    category_id: int = 1
+    name: str
+    description: Optional[str] = None
+    duration_minutes: int = 55
+    intensity_level: int = 3
+
+class SessionCreate(BaseModel):
+    club_id: int
+    room_id: int
+    workout_id: int
+    trainer_id: int
+    start_time: str
+    end_time: str
+    capacity: Optional[int] = None
 
 class SessionResponse(BaseModel):
     id: int

@@ -1,12 +1,13 @@
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timedelta
+import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import get_password_hash
 from app.models.users import User, ClientProfile, FamilyRelation
-from app.models.memberships import Membership
-from app.schemas.clients import ClientResponse, ClientCreate, FamilyMemberResponse
+from app.models.memberships import Membership, MembershipTariff
+from app.schemas.clients import ClientResponse, ClientCreate, ClientUpdate, FamilyMemberResponse
 from app.schemas.memberships import MembershipResponse
 from app.api.deps import get_current_user, require_roles
 
@@ -31,8 +32,25 @@ def list_clients(
         )
     users = query.offset(skip).limit(limit).all()
 
+    today = datetime.now().date()
     result = []
     for u in users:
+        age = None
+        if u.client_profile and u.client_profile.birth_date:
+            try:
+                b_date = datetime.strptime(u.client_profile.birth_date, "%Y-%m-%d").date()
+                age = (today - b_date).days // 365
+            except Exception:
+                pass
+
+        active_mem = db.query(Membership).filter(
+            Membership.client_id == u.id,
+            Membership.status.in_(["ACTIVE", "FROZEN"])
+        ).order_by(Membership.id.desc()).first()
+
+        active_tariff_name = active_mem.tariff.name if (active_mem and active_mem.tariff) else None
+        membership_status = active_mem.status if active_mem else None
+
         result.append({
             "id": u.id,
             "email": u.email,
@@ -42,6 +60,9 @@ def list_clients(
             "middle_name": u.middle_name,
             "is_active": u.is_active,
             "created_at": u.created_at,
+            "age": age,
+            "active_tariff_name": active_tariff_name,
+            "membership_status": membership_status,
             "profile": u.client_profile
         })
     return result
@@ -80,11 +101,55 @@ def create_client(
         emergency_contact_phone=payload.emergency_contact_phone,
         medical_clearance=payload.medical_clearance,
         medical_notes=payload.medical_notes,
+        notes=payload.notes,
         created_at=now_str
     )
     db.add(profile)
     db.commit()
     db.refresh(new_user)
+
+    active_tariff_name = None
+    membership_status = None
+
+    # Оформление абонемента при регистрации, если указан тариф
+    if payload.tariff_id and payload.home_club_id:
+        tariff = db.query(MembershipTariff).filter(MembershipTariff.id == payload.tariff_id).first()
+        if tariff:
+            try:
+                s_date = datetime.strptime(payload.start_date, "%Y-%m-%d").date() if payload.start_date else datetime.now().date()
+            except Exception:
+                s_date = datetime.now().date()
+            e_date = s_date + timedelta(days=tariff.duration_days)
+            s_date_str = s_date.strftime("%Y-%m-%d")
+            e_date_str = e_date.strftime("%Y-%m-%d")
+            contract_num = f"PF-{datetime.now().strftime('%y%m')}-{uuid.uuid4().hex[:5].upper()}"
+
+            new_mem = Membership(
+                contract_number=contract_num,
+                client_id=new_user.id,
+                tariff_id=tariff.id,
+                home_club_id=payload.home_club_id,
+                start_date=s_date_str,
+                end_date=e_date_str,
+                original_end_date=e_date_str,
+                status="ACTIVE",
+                remaining_freeze_days=tariff.max_freeze_days if tariff.is_freeze_allowed else 0,
+                total_frozen_days=0,
+                purchased_at=now_str,
+                created_at=now_str
+            )
+            db.add(new_mem)
+            db.commit()
+            active_tariff_name = tariff.name
+            membership_status = "ACTIVE"
+
+    age = None
+    if payload.birth_date:
+        try:
+            b_date = datetime.strptime(payload.birth_date, "%Y-%m-%d").date()
+            age = (datetime.now().date() - b_date).days // 365
+        except Exception:
+            pass
 
     return {
         "id": new_user.id,
@@ -95,6 +160,99 @@ def create_client(
         "middle_name": new_user.middle_name,
         "is_active": new_user.is_active,
         "created_at": new_user.created_at,
+        "age": age,
+        "active_tariff_name": active_tariff_name,
+        "membership_status": membership_status,
+        "profile": profile
+    }
+
+@router.put("/{client_id}", response_model=ClientResponse, summary="Редактировать данные клиента")
+def update_client(
+    client_id: int,
+    payload: ClientUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN", "SALES_MANAGER"))
+):
+    user = db.query(User).filter(User.id == client_id, User.role_id == 1).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Клиент не найден")
+
+    # Проверка на конфликт email
+    if payload.email and payload.email != user.email:
+        conflict = db.query(User).filter(User.email == payload.email, User.id != client_id).first()
+        if conflict:
+            raise HTTPException(status_code=400, detail="Этот email уже используется другим клиентом")
+        user.email = payload.email
+
+    # Проверка на конфликт телефона
+    if payload.phone and payload.phone != user.phone:
+        conflict = db.query(User).filter(User.phone == payload.phone, User.id != client_id).first()
+        if conflict:
+            raise HTTPException(status_code=400, detail="Этот телефон уже используется другим клиентом")
+        user.phone = payload.phone
+
+    if payload.first_name is not None:
+        user.first_name = payload.first_name
+    if payload.last_name is not None:
+        user.last_name = payload.last_name
+    if payload.middle_name is not None:
+        user.middle_name = payload.middle_name
+    if payload.is_active is not None:
+        user.is_active = payload.is_active
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    user.updated_at = now_str
+
+    profile = user.client_profile
+    if not profile:
+        profile = ClientProfile(user_id=user.id, created_at=now_str)
+        db.add(profile)
+
+    if payload.birth_date is not None:
+        profile.birth_date = payload.birth_date
+    if payload.gender is not None:
+        profile.gender = payload.gender
+    if payload.emergency_contact_name is not None:
+        profile.emergency_contact_name = payload.emergency_contact_name
+    if payload.emergency_contact_phone is not None:
+        profile.emergency_contact_phone = payload.emergency_contact_phone
+    if payload.medical_clearance is not None:
+        profile.medical_clearance = payload.medical_clearance
+    if payload.medical_notes is not None:
+        profile.medical_notes = payload.medical_notes
+    if payload.notes is not None:
+        profile.notes = payload.notes
+
+    db.commit()
+    db.refresh(user)
+    db.refresh(profile)
+
+    today = datetime.now().date()
+    age = None
+    if profile.birth_date:
+        try:
+            b_date = datetime.strptime(profile.birth_date, "%Y-%m-%d").date()
+            age = (today - b_date).days // 365
+        except Exception:
+            pass
+
+    active_mem = db.query(Membership).filter(
+        Membership.client_id == user.id,
+        Membership.status.in_(["ACTIVE", "FROZEN"])
+    ).order_by(Membership.id.desc()).first()
+
+    return {
+        "id": user.id,
+        "email": user.email,
+        "phone": user.phone,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "middle_name": user.middle_name,
+        "is_active": user.is_active,
+        "created_at": user.created_at,
+        "age": age,
+        "active_tariff_name": active_mem.tariff.name if (active_mem and active_mem.tariff) else None,
+        "membership_status": active_mem.status if active_mem else None,
         "profile": profile
     }
 

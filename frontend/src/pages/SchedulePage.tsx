@@ -7,10 +7,13 @@ import {
   Button,
   Space,
   Select,
+  DatePicker,
   Drawer,
   Tabs,
   Modal,
   Form,
+  Input,
+  InputNumber,
   message,
   Popconfirm,
   Typography,
@@ -22,17 +25,48 @@ import {
   EyeOutlined,
   CloseCircleOutlined,
   ClockCircleOutlined,
+  CalendarOutlined,
+  AppstoreAddOutlined,
 } from '@ant-design/icons';
+import dayjs, { Dayjs } from 'dayjs';
 import { api } from '../api/client';
-import { WorkoutSession, Club, Client, Booking, WaitlistEntry } from '../types';
+import { WorkoutSession, Club, Client, Booking, WaitlistEntry, Trainer, Workout, Room } from '../types';
 
 const { Text } = Typography;
+
+const SESSION_STATUS_MAP: Record<string, { label: string; color: string }> = {
+  SCHEDULED: { label: 'Запланировано', color: 'blue' },
+  IN_PROGRESS: { label: 'Идёт сейчас', color: 'green' },
+  COMPLETED: { label: 'Завершено', color: 'default' },
+  CANCELLED: { label: 'Отменено', color: 'red' },
+};
+
+const BOOKING_STATUS_MAP: Record<string, { label: string; color: string }> = {
+  CONFIRMED: { label: 'Подтверждено', color: 'green' },
+  CANCELLED: { label: 'Отменено', color: 'default' },
+  ATTENDED: { label: 'Посетил', color: 'blue' },
+  NO_SHOW: { label: 'Не явился', color: 'red' },
+};
+
+const WAITLIST_STATUS_MAP: Record<string, { label: string; color: string }> = {
+  WAITING: { label: 'В очереди (FIFO)', color: 'blue' },
+  OFFERED: { label: 'Место предложено', color: 'gold' },
+  CONVERTED: { label: 'Записан', color: 'green' },
+  EXPIRED: { label: 'Истекло', color: 'default' },
+  CANCELLED: { label: 'Отменено', color: 'red' },
+};
 
 export const SchedulePage: React.FC = () => {
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
+  const [trainers, setTrainers] = useState<Trainer[]>([]);
+  const [workouts, setWorkouts] = useState<Workout[]>([]);
+
+  // Filters
   const [selectedClub, setSelectedClub] = useState<number | undefined>();
+  const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null);
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [loading, setLoading] = useState(false);
 
   // Drawer details
@@ -46,11 +80,24 @@ export const SchedulePage: React.FC = () => {
   const [bookForm] = Form.useForm();
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
 
-  const loadSessions = async (clubId?: number) => {
+  // Create Session Modal
+  const [sessionModalOpen, setSessionModalOpen] = useState(false);
+  const [sessionSubmitting, setSessionSubmitting] = useState(false);
+  const [sessionForm] = Form.useForm();
+  const [availableRooms, setAvailableRooms] = useState<Room[]>([]);
+
+  // Create Workout Program Modal
+  const [workoutModalOpen, setWorkoutModalOpen] = useState(false);
+  const [workoutSubmitting, setWorkoutSubmitting] = useState(false);
+  const [workoutForm] = Form.useForm();
+
+  const loadSessions = async (clubId?: number, date?: Dayjs | null, order: 'asc' | 'desc' = 'asc') => {
     setLoading(true);
     try {
-      const params: Record<string, any> = {};
+      const params: Record<string, any> = { sort_order: order };
       if (clubId) params.club_id = clubId;
+      if (date) params.date = date.format('YYYY-MM-DD');
+
       const res = await api.get<WorkoutSession[]>('/schedule/sessions', { params });
       setSessions(res.data);
     } catch {
@@ -62,16 +109,20 @@ export const SchedulePage: React.FC = () => {
 
   const loadInitial = async () => {
     try {
-      const [clubsRes, clientsRes] = await Promise.all([
+      const [clubsRes, clientsRes, trainersRes, workoutsRes] = await Promise.all([
         api.get<Club[]>('/clubs/'),
         api.get<Client[]>('/clients/').catch(() => ({ data: [] as Client[] })),
+        api.get<Trainer[]>('/trainers/').catch(() => ({ data: [] as Trainer[] })),
+        api.get<Workout[]>('/schedule/workouts').catch(() => ({ data: [] as Workout[] })),
       ]);
       setClubs(clubsRes.data);
       setClients(clientsRes.data);
+      setTrainers(trainersRes.data);
+      setWorkouts(workoutsRes.data);
     } catch {
-      // ignore optional errors
+      // ignore
     }
-    loadSessions(selectedClub);
+    loadSessions(selectedClub, selectedDate, sortOrder);
   };
 
   useEffect(() => {
@@ -89,7 +140,7 @@ export const SchedulePage: React.FC = () => {
       setSessionBookings(bookingsRes.data);
       setSessionWaitlist(waitlistRes.data);
     } catch {
-      message.error('Ошибка загрузки записей сессии');
+      message.error('Ошибка загрузки участников сессии');
     } finally {
       setDrawerLoading(false);
     }
@@ -109,7 +160,7 @@ export const SchedulePage: React.FC = () => {
       }
       setBookModalOpen(false);
       bookForm.resetFields();
-      await loadSessions(selectedClub);
+      await loadSessions(selectedClub, selectedDate, sortOrder);
       if (activeSession && activeSession.id === values.session_id) {
         const updated = (await api.get<WorkoutSession[]>('/schedule/sessions')).data.find(
           (s) => s.id === activeSession.id
@@ -130,12 +181,12 @@ export const SchedulePage: React.FC = () => {
       });
       if (res.data.promoted_client_id) {
         message.success(
-          `Запись отменена! Клиент #${res.data.promoted_client_id} из FIFO-очереди получил предложение (OFFERED на 2 часа).`
+          `Запись отменена. Клиент #${res.data.promoted_client_id} из FIFO-очереди получил предложение (статус: Место предложено на 2 часа).`
         );
       } else {
         message.success('Запись успешно отменена');
       }
-      await loadSessions(selectedClub);
+      await loadSessions(selectedClub, selectedDate, sortOrder);
       if (activeSession) {
         const updated = (await api.get<WorkoutSession[]>('/schedule/sessions')).data.find(
           (s) => s.id === activeSession.id
@@ -147,28 +198,102 @@ export const SchedulePage: React.FC = () => {
     }
   };
 
+  const handleClubChangeInSessionModal = (clubId: number) => {
+    const club = clubs.find((c) => c.id === clubId);
+    setAvailableRooms(club?.rooms || []);
+    sessionForm.setFieldsValue({ room_id: undefined });
+  };
+
+  const handleCreateSession = async (values: any) => {
+    setSessionSubmitting(true);
+    try {
+      const payload = {
+        club_id: values.club_id,
+        room_id: values.room_id,
+        workout_id: values.workout_id,
+        trainer_id: values.trainer_id,
+        start_time: dayjs(values.time_range[0]).format('YYYY-MM-DD HH:mm:00'),
+        end_time: dayjs(values.time_range[1]).format('YYYY-MM-DD HH:mm:00'),
+        capacity: values.capacity,
+      };
+      await api.post('/schedule/sessions', payload);
+      message.success('Новое занятие успешно добавлено в расписание!');
+      setSessionModalOpen(false);
+      sessionForm.resetFields();
+      loadSessions(selectedClub, selectedDate, sortOrder);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Ошибка при создании сеанса тренировки');
+    } finally {
+      setSessionSubmitting(false);
+    }
+  };
+
+  const handleCreateWorkout = async (values: any) => {
+    setWorkoutSubmitting(true);
+    try {
+      await api.post('/schedule/workouts', values);
+      message.success('Новая программа тренировок успешно добавлена в каталог!');
+      setWorkoutModalOpen(false);
+      workoutForm.resetFields();
+      const updatedWorkouts = await api.get<Workout[]>('/schedule/workouts');
+      setWorkouts(updatedWorkouts.data);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Ошибка при добавлении программы');
+    } finally {
+      setWorkoutSubmitting(false);
+    }
+  };
+
   return (
     <Card
       title="Расписание групповых программ и лист ожидания (FIFO)"
       extra={
-        <Space>
+        <Space wrap>
+          <DatePicker
+            placeholder="Фильтр по дате"
+            allowClear
+            value={selectedDate}
+            onChange={(d) => {
+              setSelectedDate(d);
+              loadSessions(selectedClub, d, sortOrder);
+            }}
+            format="YYYY-MM-DD"
+          />
           <Select
             allowClear
             placeholder="Все клубы сети"
-            style={{ width: 220 }}
+            style={{ width: 200 }}
             value={selectedClub}
             onChange={(val) => {
               setSelectedClub(val);
-              loadSessions(val);
+              loadSessions(val, selectedDate, sortOrder);
             }}
             options={clubs.map((c) => ({ label: c.name, value: c.id }))}
           />
-          <Button icon={<ReloadOutlined />} onClick={() => loadSessions(selectedClub)}>
+          <Select
+            value={sortOrder}
+            style={{ width: 180 }}
+            onChange={(ord) => {
+              setSortOrder(ord);
+              loadSessions(selectedClub, selectedDate, ord);
+            }}
+            options={[
+              { label: 'Сначала ближайшие ↑', value: 'asc' },
+              { label: 'Сначала поздние ↓', value: 'desc' },
+            ]}
+          />
+          <Button icon={<ReloadOutlined />} onClick={() => loadSessions(selectedClub, selectedDate, sortOrder)}>
             Обновить
+          </Button>
+          <Button icon={<AppstoreAddOutlined />} onClick={() => setWorkoutModalOpen(true)}>
+            + Программа
+          </Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setSessionModalOpen(true)}>
+            + Тренировка
           </Button>
           <Button
             type="primary"
-            icon={<PlusOutlined />}
+            ghost
             onClick={() => {
               bookForm.resetFields();
               setBookModalOpen(true);
@@ -186,7 +311,7 @@ export const SchedulePage: React.FC = () => {
         pagination={{ pageSize: 10 }}
         columns={[
           {
-            title: 'Тренировка',
+            title: 'Программа тренировки',
             dataIndex: 'workout_name',
             key: 'workout_name',
             render: (name: string, record) => (
@@ -197,14 +322,19 @@ export const SchedulePage: React.FC = () => {
             ),
           },
           { title: 'Зал / Студия', dataIndex: 'room_name', key: 'room_name' },
-          { title: 'Тренер', dataIndex: 'trainer_name', key: 'trainer_name' },
+          { title: 'Инструктор', dataIndex: 'trainer_name', key: 'trainer_name' },
           {
             title: 'Дата и время',
             dataIndex: 'start_time',
             key: 'start_time',
+            sorter: (a, b) => a.start_time.localeCompare(b.start_time),
+            defaultSortOrder: 'ascend',
             render: (start: string, record) => (
               <div>
-                <div>{start}</div>
+                <div>
+                  <CalendarOutlined style={{ marginRight: 6, color: '#1677ff' }} />
+                  <b>{start}</b>
+                </div>
                 <Text type="secondary" style={{ fontSize: 12 }}>
                   до {record.end_time.split(' ')[1] || record.end_time}
                 </Text>
@@ -212,7 +342,7 @@ export const SchedulePage: React.FC = () => {
             ),
           },
           {
-            title: 'Заполняемость',
+            title: 'Заполняемость зала',
             key: 'capacity',
             width: 190,
             render: (_, record) => {
@@ -223,8 +353,11 @@ export const SchedulePage: React.FC = () => {
                     percent={pct}
                     size="small"
                     status={pct >= 100 ? 'exception' : 'active'}
-                    format={() => `${record.booked_count}/${record.capacity}`}
+                    format={() => `${record.booked_count} из ${record.capacity}`}
                   />
+                  <div style={{ fontSize: 11, color: '#8c8c8c' }}>
+                    Свободно: {Math.max(0, record.capacity - record.booked_count)} мест
+                  </div>
                 </div>
               );
             },
@@ -236,11 +369,20 @@ export const SchedulePage: React.FC = () => {
             render: (cnt: number) =>
               cnt > 0 ? (
                 <Tag color="orange" icon={<ClockCircleOutlined />}>
-                  В очереди: {cnt}
+                  В очереди: {cnt} чел.
                 </Tag>
               ) : (
-                <Tag color="default">Нет</Tag>
+                <Tag color="default">Очередь пуста</Tag>
               ),
+          },
+          {
+            title: 'Статус',
+            dataIndex: 'status',
+            key: 'status',
+            render: (st: string) => {
+              const info = SESSION_STATUS_MAP[st] || { label: st, color: 'default' };
+              return <Tag color={info.color}>{info.label}</Tag>;
+            },
           },
           {
             title: 'Действия',
@@ -267,13 +409,14 @@ export const SchedulePage: React.FC = () => {
         ]}
       />
 
+      {/* Drawer участников и листа ожидания */}
       <Drawer
         title={
           activeSession
-            ? `${activeSession.workout_name} (${activeSession.booked_count}/${activeSession.capacity})`
+            ? `${activeSession.workout_name} (${activeSession.booked_count}/${activeSession.capacity} мест)`
             : 'Детали сессии'
         }
-        width={620}
+        width={640}
         open={!!activeSession}
         onClose={() => setActiveSession(null)}
       >
@@ -296,15 +439,16 @@ export const SchedulePage: React.FC = () => {
                     size="small"
                     pagination={false}
                     columns={[
-                      { title: 'Клиент', dataIndex: 'client_name', key: 'client_name' },
-                      { title: 'Время записи', dataIndex: 'booked_at', key: 'booked_at' },
+                      { title: 'Клиент', dataIndex: 'client_name', key: 'client_name', render: (v) => <b>{v}</b> },
+                      { title: 'Время бронирования', dataIndex: 'booked_at', key: 'booked_at' },
                       {
                         title: 'Статус',
                         dataIndex: 'status',
                         key: 'status',
-                        render: (st: string) => (
-                          <Tag color={st === 'CONFIRMED' ? 'green' : 'default'}>{st}</Tag>
-                        ),
+                        render: (st: string) => {
+                          const info = BOOKING_STATUS_MAP[st] || { label: st, color: 'default' };
+                          return <Tag color={info.color}>{info.label}</Tag>;
+                        },
                       },
                       {
                         title: 'Действие',
@@ -312,11 +456,11 @@ export const SchedulePage: React.FC = () => {
                         render: (_, b) =>
                           b.status === 'CONFIRMED' ? (
                             <Popconfirm
-                              title="Отменить бронь?"
-                              description="Место освободится, и первый клиент в FIFO-очереди получит приглашение."
+                              title="Отменить бронь клиента?"
+                              description="Место освободится, и первый клиент из FIFO-очереди получит предложение."
                               onConfirm={() => handleCancelBooking(b.id)}
-                              okText="Да, отменить"
-                              cancelText="Нет"
+                              okText="Отменить бронь"
+                              cancelText="Назад"
                             >
                               <Button size="small" danger icon={<CloseCircleOutlined />}>
                                 Отменить
@@ -344,20 +488,25 @@ export const SchedulePage: React.FC = () => {
                     size="small"
                     pagination={false}
                     columns={[
-                      { title: 'Поз.', dataIndex: 'queue_position', key: 'pos', width: 60 },
-                      { title: 'Клиент', dataIndex: 'client_name', key: 'client_name' },
                       {
-                        title: 'Статус',
+                        title: 'Позиция',
+                        dataIndex: 'queue_position',
+                        key: 'pos',
+                        width: 90,
+                        render: (p: number) => <Tag color="blue">#{p}</Tag>,
+                      },
+                      { title: 'Клиент', dataIndex: 'client_name', key: 'client_name', render: (v) => <b>{v}</b> },
+                      {
+                        title: 'Статус в очереди',
                         dataIndex: 'status',
                         key: 'status',
-                        render: (st: string) => (
-                          <Tag color={st === 'OFFERED' ? 'gold' : st === 'WAITING' ? 'blue' : 'default'}>
-                            {st}
-                          </Tag>
-                        ),
+                        render: (st: string) => {
+                          const info = WAITLIST_STATUS_MAP[st] || { label: st, color: 'default' };
+                          return <Tag color={info.color}>{info.label}</Tag>;
+                        },
                       },
                       {
-                        title: 'Предложение до',
+                        title: 'Срок подтверждения',
                         dataIndex: 'offer_expires_at',
                         key: 'expires',
                         render: (v) => v || '—',
@@ -371,6 +520,7 @@ export const SchedulePage: React.FC = () => {
         )}
       </Drawer>
 
+      {/* Модалка: Записать клиента */}
       <Modal
         title="Записать клиента на тренировку"
         open={bookModalOpen}
@@ -382,28 +532,28 @@ export const SchedulePage: React.FC = () => {
       >
         <Form form={bookForm} layout="vertical" onFinish={handleBookSubmit}>
           <Form.Item
-            label="Тренировка (сессия)"
+            label="Тренировка (сессия в расписании)"
             name="session_id"
             rules={[{ required: true, message: 'Выберите сессию' }]}
           >
             <Select
               placeholder="Выберите тренировку"
               options={sessions.map((s) => ({
-                label: `${s.workout_name} — ${s.start_time} (${s.booked_count}/${s.capacity})`,
+                label: `${s.workout_name} — ${s.start_time} (${s.booked_count}/${s.capacity} мест)`,
                 value: s.id,
               }))}
             />
           </Form.Item>
 
           <Form.Item
-            label="Клиент"
+            label="Клиент клуба"
             name="client_id"
             rules={[{ required: true, message: 'Выберите клиента' }]}
           >
             <Select
               showSearch
               optionFilterProp="label"
-              placeholder="Выберите клиента"
+              placeholder="Поиск клиента по ФИО или телефону"
               options={clients.map((c) => ({
                 label: `${c.last_name} ${c.first_name} (${c.phone})`,
                 value: c.id,
@@ -411,8 +561,151 @@ export const SchedulePage: React.FC = () => {
             />
           </Form.Item>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            * Если все места на тренировке уже заняты, система автоматически поставит клиента в конец FIFO листа ожидания.
+            * Если все места на занятии уже заняты, система автоматически поставит клиента в конец FIFO листа ожидания.
           </Text>
+        </Form>
+      </Modal>
+
+      {/* Модалка: Добавить сеанс в расписание */}
+      <Modal
+        title="Добавить тренировку в расписание"
+        open={sessionModalOpen}
+        onCancel={() => setSessionModalOpen(false)}
+        onOk={() => sessionForm.submit()}
+        confirmLoading={sessionSubmitting}
+        okText="Добавить в расписание"
+        cancelText="Отмена"
+        width={560}
+      >
+        <Form form={sessionForm} layout="vertical" onFinish={handleCreateSession}>
+          <Form.Item
+            label="Клуб"
+            name="club_id"
+            rules={[{ required: true, message: 'Выберите клуб' }]}
+          >
+            <Select
+              placeholder="Выберите клуб"
+              onChange={handleClubChangeInSessionModal}
+              options={clubs.map((c) => ({ label: c.name, value: c.id }))}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Зал / Студия"
+            name="room_id"
+            rules={[{ required: true, message: 'Выберите зал' }]}
+          >
+            <Select
+              placeholder="Сначала выберите клуб"
+              options={availableRooms.map((r) => ({
+                label: `${r.name} (вместимость ${r.capacity} чел.)`,
+                value: r.id,
+              }))}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Программа тренировки"
+            name="workout_id"
+            rules={[{ required: true, message: 'Выберите программу' }]}
+          >
+            <Select
+              placeholder="Выберите программу"
+              options={workouts.map((w) => ({
+                label: `${w.name} (${w.duration_minutes} мин)`,
+                value: w.id,
+              }))}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Инструктор"
+            name="trainer_id"
+            rules={[{ required: true, message: 'Выберите инструктора' }]}
+          >
+            <Select
+              placeholder="Выберите инструктора"
+              options={trainers.map((t) => ({
+                label: `${t.full_name} (${t.title})`,
+                value: t.user_id,
+              }))}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Дата и время проведения (Начало — Окончание)"
+            name="time_range"
+            rules={[{ required: true, message: 'Выберите время начала и окончания' }]}
+          >
+            <DatePicker.RangePicker
+              showTime={{ format: 'HH:mm' }}
+              format="YYYY-MM-DD HH:mm"
+              style={{ width: '100%' }}
+              placeholder={['Начало занятия', 'Окончание']}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Лимит вместимости (человек)"
+            name="capacity"
+            extra="Оставьте пустым, чтобы использовать стандартную вместимость выбранного зала"
+          >
+            <InputNumber min={1} max={100} style={{ width: '100%' }} placeholder="По умолчанию из зала" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Модалка: Создать программу тренировок */}
+      <Modal
+        title="Создать новую программу тренировок (вид занятий)"
+        open={workoutModalOpen}
+        onCancel={() => setWorkoutModalOpen(false)}
+        onOk={() => workoutForm.submit()}
+        confirmLoading={workoutSubmitting}
+        okText="Создать программу"
+        cancelText="Отмена"
+      >
+        <Form
+          form={workoutForm}
+          layout="vertical"
+          onFinish={handleCreateWorkout}
+          initialValues={{
+            category_id: 1,
+            duration_minutes: 55,
+            intensity_level: 3,
+          }}
+        >
+          <Form.Item
+            label="Название программы на русском"
+            name="name"
+            rules={[{ required: true, message: 'Введите название программы' }]}
+          >
+            <Input placeholder="Сайкл-марафон / Пилатес на реформерах / Стретчинг" />
+          </Form.Item>
+
+          <Form.Item label="Категория" name="category_id" rules={[{ required: true }]}>
+            <Select
+              options={[
+                { label: 'Силовой и функциональный тренинг', value: 1 },
+                { label: 'Mind & Body (Йога, пилатес, стретчинг)', value: 2 },
+                { label: 'Водные программы и плавание', value: 3 },
+                { label: 'Детские программы (Kids)', value: 4 },
+              ]}
+            />
+          </Form.Item>
+
+          <Space style={{ width: '100%' }} size={12}>
+            <Form.Item label="Длительность (минут)" name="duration_minutes" rules={[{ required: true }]} style={{ flex: 1 }}>
+              <InputNumber min={15} max={180} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item label="Уровень интенсивности (1-5)" name="intensity_level" rules={[{ required: true }]} style={{ flex: 1 }}>
+              <InputNumber min={1} max={5} style={{ width: '100%' }} />
+            </Form.Item>
+          </Space>
+
+          <Form.Item label="Описание программы" name="description">
+            <Input.TextArea rows={2} placeholder="Подробное описание упражнений, пользы и целевой аудитории" />
+          </Form.Item>
         </Form>
       </Modal>
     </Card>

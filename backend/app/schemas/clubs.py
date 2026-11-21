@@ -40,6 +40,28 @@ class ClubResponse(BaseModel):
     class Config:
         from_attributes = True
 
+class ClubCreate(BaseModel):
+    city_id: int
+    name: str
+    slug: Optional[str] = None
+    address: str
+    phone: str
+    email: str
+    opening_hours: str = "07:00 - 23:00"
+    description: Optional[str] = None
+    main_photo_url: Optional[str] = None
+
+class ClubUpdate(BaseModel):
+    city_id: Optional[int] = None
+    name: Optional[str] = None
+    address: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    opening_hours: Optional[str] = None
+    description: Optional[str] = None
+    main_photo_url: Optional[str] = None
+    is_active: Optional[int] = None
+
 class CityResponse(BaseModel):
     id: int
     name: str
