@@ -144,6 +144,7 @@ export const ClientDashboard: React.FC = () => {
                       <span>{formatDateTime(booking.start_time)}</span>
                       <span>{booking.club_name || 'Клуб'}</span>
                       <span>{booking.trainer_name || 'Тренер'}</span>
+                      {booking.is_child && booking.client_name && <span>Ребёнок: {booking.client_name}</span>}
                     </div>
                   </div>
                   <span className={`client-chip client-chip-${statusTone(booking.status)}`}>

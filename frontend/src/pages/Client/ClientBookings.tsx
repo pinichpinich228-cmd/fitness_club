@@ -75,6 +75,7 @@ export const ClientBookings: React.FC = () => {
           <span>{formatDateTime(item.start_time)}</span>
           <span>{item.club_name || 'Клуб'}</span>
           <span>{item.trainer_name || 'Тренер'}</span>
+          {item.is_child && item.client_name && <span>Ребёнок: {item.client_name}</span>}
           {item.cancellation_reason && <span>Причина: {item.cancellation_reason}</span>}
         </div>
       </div>
