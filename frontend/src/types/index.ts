@@ -179,6 +179,7 @@ export interface WorkoutSession {
   available_spots: number;
   status: string;
   waitlist_count: number;
+  is_child?: boolean;
 }
 
 export interface Booking {

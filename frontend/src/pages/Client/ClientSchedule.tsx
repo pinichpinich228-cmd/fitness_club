@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../../api/client';
 import { Club, Trainer, WorkoutSession } from '../../types';
-import { ClientBooking, ClientWaitlistEntry } from './types';
+import { ClientBooking, ClientWaitlistEntry, FamilyMember } from './types';
 import { apiError, formatDate, formatMoney, formatTime, statusLabel, statusTone } from './utils';
 import './client.css';
 
@@ -25,6 +25,10 @@ export const ClientSchedule: React.FC = () => {
   const [actingId, setActingId] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [family, setFamily] = useState<FamilyMember[]>([]);
+  const [childSelectorSessionId, setChildSelectorSessionId] = useState<number | null>(null);
+  const [selectedChildId, setSelectedChildId] = useState('');
+  const [childBookingId, setChildBookingId] = useState<number | null>(null);
 
   const loadSessions = async () => {
     const params = new URLSearchParams();
@@ -39,16 +43,18 @@ export const ClientSchedule: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [clubsRes, trainersRes, bookingsRes, waitlistRes] = await Promise.all([
+      const [clubsRes, trainersRes, bookingsRes, waitlistRes, familyRes] = await Promise.all([
         api.get<Club[]>('/clubs'),
         api.get<Trainer[]>('/trainers'),
         api.get<ClientBooking[]>('/client-portal/bookings'),
         api.get<ClientWaitlistEntry[]>('/client-portal/waitlist'),
+        api.get<FamilyMember[]>('/client-portal/family'),
       ]);
       setClubs(clubsRes.data);
       setTrainers(trainersRes.data.filter((item) => item.is_active === 1));
       setBookings(bookingsRes.data);
       setWaitlist(waitlistRes.data);
+      setFamily(familyRes.data);
       await loadSessions();
     } catch (err) {
       setError(apiError(err, 'Не удалось загрузить расписание.'));
@@ -81,6 +87,22 @@ export const ClientSchedule: React.FC = () => {
     return map;
   }, [waitlist]);
 
+  const manageableChildren = useMemo(
+    () => family.filter((member) => member.can_manage_bookings === 1),
+    [family],
+  );
+
+  const childBookingsBySession = useMemo(() => {
+    const childIds = new Set(manageableChildren.map((member) => member.child_id));
+    const map = new Map<number, ClientBooking[]>();
+    bookings
+      .filter((item) => item.status === 'CONFIRMED' && childIds.has(item.client_id))
+      .forEach((item) => map.set(item.session_id, [...(map.get(item.session_id) || []), item]));
+    return map;
+  }, [bookings, manageableChildren]);
+
+  const selectedChildSession = sessions.find((session) => session.id === childSelectorSessionId);
+
   const handleBook = async (sessionId: number) => {
     setActingId(sessionId);
     setError(null);
@@ -102,6 +124,40 @@ export const ClientSchedule: React.FC = () => {
       setError(apiError(err, 'Не удалось записаться на тренировку.'));
     } finally {
       setActingId(null);
+    }
+  };
+
+  const openChildSelector = (sessionId: number) => {
+    setSelectedChildId('');
+    setChildSelectorSessionId(sessionId);
+    setError(null);
+    setMessage(null);
+  };
+
+  const handleChildBook = async (sessionId: number, childId: number) => {
+    setChildBookingId(sessionId);
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await api.post<{ type: string; message: string }>(
+        `/schedule/sessions/${sessionId}/book`,
+        { session_id: sessionId, client_id: childId },
+      );
+      const childName = manageableChildren.find((member) => member.child_id === childId)?.child_name || 'Ребёнок';
+      setMessage(`${childName}: ${response.data.message}`);
+      setChildSelectorSessionId(null);
+      setSelectedChildId('');
+      const [bookingsRes, waitlistRes] = await Promise.all([
+        api.get<ClientBooking[]>('/client-portal/bookings'),
+        api.get<ClientWaitlistEntry[]>('/client-portal/waitlist'),
+      ]);
+      setBookings(bookingsRes.data);
+      setWaitlist(waitlistRes.data);
+      await loadSessions();
+    } catch (err) {
+      setError(apiError(err, 'Не удалось записать ребёнка на тренировку.'));
+    } finally {
+      setChildBookingId(null);
     }
   };
 
@@ -176,8 +232,11 @@ export const ClientSchedule: React.FC = () => {
             {sessions.map((session) => {
               const booking = confirmedBySession.get(session.id);
               const waiting = waitlistBySession.get(session.id);
+              const childBookings = childBookingsBySession.get(session.id) || [];
               const isPast = isPastSession(session.start_time);
-              const isActing = actingId === session.id || actingId === booking?.id;
+              const isActing = actingId === session.id
+                || actingId === booking?.id
+                || childBookings.some((item) => item.id === actingId);
               return (
                 <div className="client-card" key={session.id}>
                   <div className="client-card-head">
@@ -191,6 +250,7 @@ export const ClientSchedule: React.FC = () => {
                       <span className={`client-chip client-chip-${statusTone(session.status)}`}>
                         {statusLabel(session.status)}
                       </span>
+                      {session.is_child && <span className="client-chip client-chip-child">Детская</span>}
                       {isPast && <span className="client-chip client-chip-danger">Время прошло</span>}
                     </div>
                   </div>
@@ -212,7 +272,44 @@ export const ClientSchedule: React.FC = () => {
                     )}
                   </div>
 
-                  {booking ? (
+                  {session.is_child ? (
+                    <div className="client-child-actions">
+                      {childBookings.length > 0 && (
+                        <div className="client-badge-row" style={{ marginBottom: 10 }}>
+                          {childBookings.map((childBooking) => {
+                            const childName = manageableChildren.find(
+                              (member) => member.child_id === childBooking.client_id,
+                            )?.child_name || childBooking.client_name || 'Ребёнок';
+                            return (
+                              <span className="client-chip client-chip-success" key={childBooking.id}>
+                                {childName}: записан
+                                <button
+                                  type="button"
+                                  className="client-chip-remove"
+                                  aria-label={`Отменить запись: ${childName}`}
+                                  disabled={isActing || isPast}
+                                  onClick={() => handleCancel(childBooking.id)}
+                                >
+                                  ×
+                                </button>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        className="client-btn client-btn-primary"
+                        disabled={isPast || session.status !== 'SCHEDULED' || childBookingId === session.id}
+                        onClick={() => openChildSelector(session.id)}
+                      >
+                        {isPast ? 'Тренировка завершилась' : 'Записать ребенка'}
+                      </button>
+                      {manageableChildren.length === 0 && (
+                        <p className="client-hint">Сначала добавьте ребёнка в разделе «Моя семья».</p>
+                      )}
+                    </div>
+                  ) : booking ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                       <span className="client-chip client-chip-success">Вы записаны</span>
                       <button
@@ -244,6 +341,70 @@ export const ClientSchedule: React.FC = () => {
           </div>
         )}
       </div>
+
+      {selectedChildSession && (
+        <div className="client-modal-backdrop" onClick={() => setChildSelectorSessionId(null)}>
+          <div
+            className="client-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="child-selector-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="client-card-head">
+              <div>
+                <h2 className="client-card-title" id="child-selector-title">Записать ребенка</h2>
+                <p className="client-card-subtitle">
+                  {selectedChildSession.workout_name || 'Детская тренировка'} · {formatDate(selectedChildSession.start_time)} · {formatTime(selectedChildSession.start_time)}
+                </p>
+              </div>
+            </div>
+
+            {manageableChildren.length === 0 ? (
+              <div className="client-empty">
+                У вас пока нет добавленных детей. Откройте раздел «Моя семья» и добавьте профиль ребёнка.
+              </div>
+            ) : (
+              <div className="client-form">
+                <div className="client-field">
+                  <label className="client-label" htmlFor="child-select">Выберите ребёнка</label>
+                  <select
+                    id="child-select"
+                    className="client-select"
+                    value={selectedChildId}
+                    onChange={(event) => setSelectedChildId(event.target.value)}
+                  >
+                    <option value="">Выберите ребёнка</option>
+                    {manageableChildren.map((member) => (
+                      <option key={member.relation_id} value={member.child_id}>{member.child_name}</option>
+                    ))}
+                  </select>
+                </div>
+                {selectedChildSession.available_spots === 0 && (
+                  <p className="client-hint">Свободных мест нет — ребёнок попадёт в лист ожидания.</p>
+                )}
+                <div className="client-modal-actions">
+                  <button
+                    type="button"
+                    className="client-btn client-btn-outline"
+                    onClick={() => setChildSelectorSessionId(null)}
+                  >
+                    Отмена
+                  </button>
+                  <button
+                    type="button"
+                    className="client-btn client-btn-primary"
+                    disabled={!selectedChildId || childBookingId === selectedChildSession.id}
+                    onClick={() => handleChildBook(selectedChildSession.id, Number(selectedChildId))}
+                  >
+                    {childBookingId === selectedChildSession.id ? 'Записываем…' : 'Записать'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

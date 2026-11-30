@@ -797,6 +797,66 @@
   line-height: 1.55;
 }
 
+.client-chip-child {
+  background: #e7f0ff;
+  color: #2563a6;
+}
+
+.client-child-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.client-chip-remove {
+  margin-left: 2px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.client-chip-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.client-hint {
+  margin: 0;
+  color: var(--pf-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.client-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 42, 36, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.client-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 22px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(16, 42, 36, 0.22);
+}
+
+.client-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 980px) {
   .client-header {
     flex-wrap: wrap;
@@ -993,6 +1053,15 @@
   .client-empty,
   .client-loading {
     padding: 24px 18px;
+  }
+
+  .client-modal {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .client-modal-actions {
+    flex-direction: column;
   }
 
   .client-section-gap {

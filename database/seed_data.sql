@@ -86,18 +86,25 @@ INSERT INTO users (id, role_id, email, phone, password_hash, first_name, last_na
 -- Тренеры других клубов
 (15, 2, 'i.ivanova@primefitness.ru', '+79991110005', 'pbkdf2_sha256$hash_tr5', 'Ирина', 'Иванова', 'Петровна', 1),
 (16, 2, 'p.vasilev@primefitness.ru', '+79991110006', 'pbkdf2_sha256$hash_tr6', 'Павел', 'Васильев', 'Сергеевич', 1),
-(17, 2, 'e.orlova@primefitness.ru', '+79991110007', 'pbkdf2_sha256$hash_tr7', 'Елена', 'Орлова', 'Дмитриевна', 1);
+(17, 2, 'e.orlova@primefitness.ru', '+79991110007', 'pbkdf2_sha256$hash_tr7', 'Елена', 'Орлова', 'Дмитриевна', 1),
+-- Дети Ивана Петрова (демо-клиент)
+(20, 1, 'a.petrov.child@gmail.com', '+79992220020', 'pbkdf2_sha256$hash_child1', 'Артём', 'Петров', 'Иванович', 1),
+(21, 1, 'm.petrova.child@gmail.com', '+79992220021', 'pbkdf2_sha256$hash_child2', 'Милана', 'Петрова', 'Ивановна', 1);
 
 -- Профили клиентов
 INSERT INTO client_profiles (user_id, birth_date, gender, avatar_url, emergency_contact_name, emergency_contact_phone, medical_clearance, medical_notes) VALUES
 (8, '1988-04-12', 'MALE', 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde', 'Ольга Петрова (жена)', '+79992229901', 1, 'Травма колена в 2021 году, восстановился'),
 (9, '1990-09-25', 'FEMALE', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330', 'Алексей Сидоров (муж)', '+79992229902', 1, 'Без ограничений'),
 (10, '2016-06-15', 'MALE', 'https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1', 'Анна Сидорова (мама)', '+79992220002', 1, 'Детская медицинская справка для бассейна действует до 2027-01-01'),
-(11, '1995-11-03', 'MALE', 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61', 'Екатерина Морозова', '+79992229904', 1, 'Без ограничений');
+(11, '1995-11-03', 'MALE', 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61', 'Екатерина Морозова', '+79992229904', 1, 'Без ограничений'),
+(20, '2017-03-08', 'MALE', NULL, 'Иван Петров (папа)', '+79992220001', 0, NULL),
+(21, '2019-07-19', 'FEMALE', NULL, 'Иван Петров (папа)', '+79992220001', 0, NULL);
 
 -- Связь родителя и ребенка (Анна Сидорова -> Михаил Сидоров)
 INSERT INTO family_relations (parent_user_id, child_user_id, relationship_type, can_manage_bookings, can_manage_membership) VALUES
-(9, 10, 'PARENT', 1, 1);
+(9, 10, 'PARENT', 1, 1),
+(8, 20, 'PARENT', 1, 1),
+(8, 21, 'PARENT', 1, 1);
 
 -- 7. ПРОФИЛИ ТРЕНЕРОВ
 INSERT INTO trainer_profiles (user_id, home_club_id, title, bio, experience_years, rating, avatar_url, is_personal, is_group, is_active) VALUES
@@ -170,7 +177,8 @@ INSERT INTO workouts (id, category_id, name, description, duration_minutes, inte
 (1, 1, 'Силовая тренировка Body Pump', 'Силовая тренировка со штангой под зажигательную музыку', 55, 4, 1),
 (2, 2, 'Хатха-йога и пранаяма', 'Классическая йога: асаны, дыхание и глубокое расслабление', 60, 2, 1),
 (3, 3, 'Аква-аэробика и пресс', 'Аэробно-силовой комплекс в воде с аква-гантелями', 45, 3, 1),
-(4, 4, 'Академия детского плавания', 'Обучение технике спортивного плавания для детей 6-12 лет', 45, 3, 1);
+(4, 4, 'Академия детского плавания', 'Обучение технике спортивного плавания для детей 6-12 лет', 45, 3, 1),
+(5, 4, 'Детская гимнастика и координация', 'Игровая программа для развития координации, гибкости и осанки', 45, 2, 1);
 
 -- 12. СЕАНСЫ ТРЕНИРОВОК В РАСПИСАНИИ (Специально делаем одну с лимитом 2 для демонстрации листа ожидания)
 INSERT INTO workout_sessions (id, club_id, room_id, workout_id, trainer_id, start_time, end_time, capacity, booked_count, status, booking_open_before_hours, booking_cancel_cutoff_hours) VALUES
@@ -182,7 +190,11 @@ INSERT INTO workout_sessions (id, club_id, room_id, workout_id, trainer_id, star
 (5, 1, 1, 1, 4, '2026-12-05 19:00:00', '2026-12-05 19:55:00', 20, 0, 'SCHEDULED', 168, 2),
 (6, 2, 6, 1, 15, '2026-12-12 18:30:00', '2026-12-12 19:25:00', 16, 0, 'SCHEDULED', 168, 2),
 (7, 3, 8, 3, 16, '2027-01-15 12:00:00', '2027-01-15 12:45:00', 15, 0, 'SCHEDULED', 168, 2),
-(8, 4, 12, 2, 17, '2027-01-22 10:00:00', '2027-01-22 11:00:00', 16, 0, 'SCHEDULED', 168, 2);
+(8, 4, 12, 2, 17, '2027-01-22 10:00:00', '2027-01-22 11:00:00', 16, 0, 'SCHEDULED', 168, 2),
+
+-- Детские занятия с кнопкой «Записать ребенка»
+(9, 1, 5, 4, 7, '2026-12-06 11:00:00', '2026-12-06 11:45:00', 12, 0, 'SCHEDULED', 168, 2),
+(10, 1, 5, 5, 7, '2026-12-20 11:00:00', '2026-12-20 11:45:00', 12, 0, 'SCHEDULED', 168, 2);
 
 -- 13. БРОНИРОВАНИЯ И ЛИСТ ОЖИДАНИЯ
 -- Записываем клиента 8 и клиента 9 на сессию #1 (заполняем оба доступных места)
