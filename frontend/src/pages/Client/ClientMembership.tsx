@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api/client';
-import { Club, Tariff } from '../../types';
-import { ClientMembership as ClientMembershipItem } from './types';
+import { Tariff } from '../../types';
+import { ClientClub, ClientMembership as ClientMembershipItem } from './types';
 import { apiError, formatDate, formatMoney, statusLabel, statusTone } from './utils';
 import './client.css';
 
@@ -13,10 +13,13 @@ const addDays = (value: string, days: number): string => {
   return date.toISOString().slice(0, 10);
 };
 
+const clubLabel = (club: Pick<ClientClub, 'name' | 'city_name'>): string =>
+  club.city_name ? `${club.name} (${club.city_name})` : club.name;
+
 export const ClientMembership: React.FC = () => {
   const [memberships, setMemberships] = useState<ClientMembershipItem[]>([]);
   const [tariffs, setTariffs] = useState<Tariff[]>([]);
-  const [clubs, setClubs] = useState<Club[]>([]);
+  const [clubs, setClubs] = useState<ClientClub[]>([]);
   const [freezeId, setFreezeId] = useState<number | null>(null);
   const [startDate, setStartDate] = useState(today());
   const [endDate, setEndDate] = useState(addDays(today(), 7));
@@ -35,7 +38,7 @@ export const ClientMembership: React.FC = () => {
       const [membershipsRes, tariffsRes, clubsRes] = await Promise.all([
         api.get<ClientMembershipItem[]>('/client-portal/memberships'),
         api.get<Tariff[]>('/memberships/tariffs'),
-        api.get<Club[]>('/clubs'),
+        api.get<ClientClub[]>('/client-portal/clubs'),
       ]);
       setMemberships(membershipsRes.data);
       setTariffs(tariffsRes.data.filter((item) => item.is_active === 1));
@@ -126,7 +129,12 @@ export const ClientMembership: React.FC = () => {
         <div className="client-grid client-grid-2">
           {memberships.length === 0 ? (
             <div className="client-empty">У вас пока нет абонемента. Выберите тариф ниже и оставьте заявку.</div>
-          ) : memberships.map((membership) => (
+          ) : memberships.map((membership) => {
+            const homeClub = clubs.find((club) => club.id === membership.home_club_id);
+            const homeClubName = membership.home_club_name
+              ? clubLabel({ name: membership.home_club_name, city_name: homeClub?.city_name })
+              : '—';
+            return (
             <div className="client-card" key={membership.id}>
               <div className="client-card-head">
                 <div>
@@ -139,7 +147,7 @@ export const ClientMembership: React.FC = () => {
               </div>
 
               <div className="client-list-meta" style={{ marginBottom: 14 }}>
-                <span>Клуб: {membership.home_club_name || '—'}</span>
+                <span>Клуб: {homeClubName}</span>
                 <span>С {formatDate(membership.start_date)}</span>
                 <span>По {formatDate(membership.end_date)}</span>
                 <span>{formatMoney(membership.price)}</span>
@@ -221,7 +229,8 @@ export const ClientMembership: React.FC = () => {
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -260,7 +269,7 @@ export const ClientMembership: React.FC = () => {
             <div className="client-field">
               <label className="client-label" htmlFor="request-club">Клуб</label>
               <select id="request-club" className="client-select" value={requestClub} onChange={(e) => setRequestClub(e.target.value)} required>
-                {clubs.map((club) => <option key={club.id} value={club.id}>{club.name}</option>)}
+                {clubs.map((club) => <option key={club.id} value={club.id}>{clubLabel(club)}</option>)}
               </select>
             </div>
           </div>

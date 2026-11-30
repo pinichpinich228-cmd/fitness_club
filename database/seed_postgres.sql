@@ -21,7 +21,8 @@ INSERT INTO cities (id, name, slug, timezone, is_active) VALUES
 INSERT INTO clubs (id, city_id, name, slug, address, phone, email, opening_hours, latitude, longitude, description, main_photo_url, is_active) VALUES
 (1, 1, 'Prime Fitness Сити', 'prime-city', 'Москва, Пресненская наб., 12, Башня Федерация', '+7 (495) 100-20-01', 'city@primefitness.ru', '06:30 - 23:30', 55.7494, 37.5370, 'Флагманский клуб с панорамным 25-метровым бассейном на 60 этаже', 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48', TRUE),
 (2, 1, 'Prime Fitness Пресненский', 'prime-presnya', 'Москва, Рочдельская ул., 15, стр. 8', '+7 (495) 100-20-02', 'presnya@primefitness.ru', '07:00 - 23:00', 55.7569, 37.5684, 'Премиальный лофт-клуб с зоной кроссфита и авторскими спа-программами', 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f', TRUE),
-(3, 2, 'Prime Fitness Невский', 'prime-nevsky', 'Санкт-Петербург, Невский пр-т, 114', '+7 (812) 200-30-01', 'nevsky@primefitness.ru', '07:00 - 23:00', 59.9320, 30.3600, 'Исторический особняк, термальный комплекс и бассейн с морской водой', 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f', TRUE);
+(3, 2, 'Prime Fitness Невский', 'prime-nevsky', 'Санкт-Петербург, Невский пр-т, 114', '+7 (812) 200-30-01', 'nevsky@primefitness.ru', '07:00 - 23:00', 59.9320, 30.3600, 'Исторический особняк, термальный комплекс и бассейн с морской водой', 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f', TRUE),
+(4, 3, 'Prime Fitness Сочи', 'prime-sochi', 'Сочи, ул. Виноградная, 24', '+7 (862) 300-40-01', 'sochi@primefitness.ru', '07:00 - 23:00', 43.5855, 39.7231, 'Курортный клуб с панорамной аква-зоной и йога-студией с видом на море', 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f', TRUE);
 
 -- 3. ИНФРАСТРУКТУРА
 INSERT INTO facilities (id, code, name, icon, description) VALUES
@@ -45,7 +46,10 @@ INSERT INTO club_facilities (club_id, facility_id, description_override) VALUES
 (2, 7, 'Парковка во внутреннем дворе'),
 (3, 1, 'Бассейн с подогреваемой морской водой'),
 (3, 2, 'Хаммам и соляная пещера'),
-(3, 3, 'Детский клуб плавания');
+(3, 3, 'Детский клуб плавания'),
+(4, 1, 'Панорамный бассейн с подогревом'),
+(4, 2, 'SPA с морской солью'),
+(4, 7, 'Парковка для членов клуба');
 
 -- 4. ЗАЛЫ И СТУДИИ
 INSERT INTO rooms (id, club_id, name, capacity, room_type, is_active) VALUES
@@ -57,7 +61,10 @@ INSERT INTO rooms (id, club_id, name, capacity, room_type, is_active) VALUES
 (6, 2, 'Кроссфит Бокс', 16, 'CROSSFIT', TRUE),
 (7, 2, 'Зал боевых искусств', 14, 'MARTIAL_ARTS', TRUE),
 (8, 3, 'Аква-комплекс Невский', 15, 'POOL', TRUE),
-(9, 3, 'Зал группового фитнеса', 22, 'GROUP_STUDIO', TRUE);
+(9, 3, 'Зал группового фитнеса', 22, 'GROUP_STUDIO', TRUE),
+(10, 4, 'Зал групповых программ Сочи', 20, 'GROUP_STUDIO', TRUE),
+(11, 4, 'Аква-студия Сочи', 15, 'POOL', TRUE),
+(12, 4, 'Йога-студия с видом на море', 16, 'MIND_BODY', TRUE);
 
 -- 5. РОЛИ
 INSERT INTO roles (id, code, name, description) VALUES
@@ -80,7 +87,11 @@ INSERT INTO users (id, role_id, email, phone, password_hash, first_name, last_na
 (8, 1, 'i.petrov@gmail.com', '+79992220001', 'pbkdf2_sha256$hash_cl1', 'Иван', 'Петров', 'Владимирович', TRUE),
 (9, 1, 'a.sidorova@yandex.ru', '+79992220002', 'pbkdf2_sha256$hash_cl2', 'Анна', 'Сидорова', 'Михайловна', TRUE),
 (10, 1, 'm.sidorov.child@yandex.ru', '+79992220003', 'pbkdf2_sha256$hash_cl3', 'Михаил', 'Сидоров', 'Алексеевич', TRUE),
-(11, 1, 's.morozov@mail.ru', '+79992220004', 'pbkdf2_sha256$hash_cl4', 'Сергей', 'Морозов', 'Артемович', TRUE);
+(11, 1, 's.morozov@mail.ru', '+79992220004', 'pbkdf2_sha256$hash_cl4', 'Сергей', 'Морозов', 'Артемович', TRUE),
+-- Тренеры других клубов
+(15, 2, 'i.ivanova@primefitness.ru', '+79991110005', 'pbkdf2_sha256$hash_tr5', 'Ирина', 'Иванова', 'Петровна', TRUE),
+(16, 2, 'p.vasilev@primefitness.ru', '+79991110006', 'pbkdf2_sha256$hash_tr6', 'Павел', 'Васильев', 'Сергеевич', TRUE),
+(17, 2, 'e.orlova@primefitness.ru', '+79991110007', 'pbkdf2_sha256$hash_tr7', 'Елена', 'Орлова', 'Дмитриевна', TRUE);
 
 INSERT INTO client_profiles (user_id, birth_date, gender, avatar_url, emergency_contact_name, emergency_contact_phone, medical_clearance, medical_notes) VALUES
 (8, '1988-04-12', 'MALE', 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde', 'Ольга Петрова (жена)', '+79992229901', TRUE, 'Травма колена в 2021 году, восстановился'),
@@ -96,7 +107,10 @@ INSERT INTO trainer_profiles (user_id, home_club_id, title, bio, experience_year
 (4, 1, 'Мастер-тренер', 'Мастер спорта по пауэрлифтингу. Специализация: набор мышечной массы, функциональный тренинг', 8, 4.95, 'https://images.unsplash.com/photo-1567013127542-490d757e51fc', TRUE, TRUE, TRUE),
 (5, 1, 'Элит-инструктор', 'Сертифицированный преподаватель хатха-йоги (RYT 500) и пилатеса на реформере', 6, 4.98, 'https://images.unsplash.com/photo-1518611012118-696072aa579a', TRUE, TRUE, TRUE),
 (6, 1, 'Старший тренер водных программ', 'Мастер спорта международного класса по плаванию, подготовка к триатлону', 10, 4.92, 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d', TRUE, TRUE, TRUE),
-(7, 1, 'Инструктор детского фитнеса', 'Педагогическое образование, мастер спорта по художественной гимнастике', 5, 5.00, 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2', TRUE, TRUE, TRUE);
+(7, 1, 'Инструктор детского фитнеса', 'Педагогическое образование, мастер спорта по художественной гимнастике', 5, 5.00, 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2', TRUE, TRUE, TRUE),
+(15, 2, 'Тренер функционального тренинга', 'Сертифицированный тренер кроссфита и функциональной подготовки', 7, 4.88, 'https://images.unsplash.com/photo-1594381898411-846e7d193883', TRUE, TRUE, TRUE),
+(16, 3, 'Инструктор водных программ', 'Преподаватель плавания и аква-аэробики, работа с разными возрастными группами', 9, 4.91, 'https://images.unsplash.com/photo-1530549387789-4c1017266635', TRUE, TRUE, TRUE),
+(17, 4, 'Йога-тренер', 'Преподаватель хатха-йоги и пилатеса, индивидуальные и групповые занятия', 6, 4.96, 'https://images.unsplash.com/photo-1599901860904-17e6ed7083a0', TRUE, TRUE, TRUE);
 
 INSERT INTO specializations (id, name, description) VALUES
 (1, 'Силовой тренинг', 'Увеличение силы и гипертрофия мышц'),
@@ -107,7 +121,8 @@ INSERT INTO specializations (id, name, description) VALUES
 (6, 'Детская гимнастика', 'Развитие координации, гибкости и правильной осанки у детей');
 
 INSERT INTO trainer_specializations (trainer_id, specialization_id) VALUES
-(4, 1), (4, 2), (5, 3), (5, 4), (6, 5), (7, 6);
+(4, 1), (4, 2), (5, 3), (5, 4), (6, 5), (7, 6),
+(15, 1), (15, 2), (16, 5), (16, 4), (17, 3), (17, 4);
 
 -- 8. ТАРИФЫ
 INSERT INTO membership_tariffs (id, name, code, description, duration_days, price, is_multiclub, access_start_time, access_end_time, is_freeze_allowed, max_freeze_days, min_freeze_duration, is_children_only, is_active) VALUES
@@ -118,7 +133,9 @@ INSERT INTO membership_tariffs (id, name, code, description, duration_days, pric
 (5, 'Test Drive (1 мес)', 'PROMO_1M', 'Пробный абонемент на 30 дней без возможности заморозки', 30, 12000.00, FALSE, '07:00:00', '23:00:00', FALSE, 0, 0, FALSE, TRUE);
 
 INSERT INTO tariff_allowed_clubs (tariff_id, club_id) VALUES
-(2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (4, 1), (4, 3);
+(2, 1), (2, 2), (2, 3), (2, 4),
+(3, 1), (3, 2), (3, 4),
+(4, 1), (4, 3), (4, 4);
 
 -- 9. АБОНЕМЕНТЫ
 INSERT INTO memberships (id, contract_number, client_id, tariff_id, home_club_id, start_date, end_date, original_end_date, status, remaining_freeze_days, total_frozen_days, purchased_at, created_by_user_id) VALUES
@@ -155,7 +172,12 @@ INSERT INTO workout_sessions (id, club_id, room_id, workout_id, trainer_id, star
 (1, 1, 1, 1, 4, '2026-11-10 19:00:00+03', '2026-11-10 19:55:00+03', 2, 0, 'SCHEDULED', 168, 2),
 (2, 1, 2, 2, 5, '2026-11-11 10:00:00+03', '2026-11-11 11:00:00+03', 15, 0, 'SCHEDULED', 168, 2),
 (3, 1, 4, 3, 6, '2026-11-11 12:00:00+03', '2026-11-11 12:45:00+03', 10, 0, 'SCHEDULED', 168, 2),
-(4, 1, 5, 4, 7, '2026-11-12 16:00:00+03', '2026-11-12 16:45:00+03', 12, 0, 'SCHEDULED', 168, 2);
+(4, 1, 5, 4, 7, '2026-11-12 16:00:00+03', '2026-11-12 16:45:00+03', 12, 0, 'SCHEDULED', 168, 2),
+-- Будущие занятия: декабрь 2026 и январь 2027
+(5, 1, 1, 1, 4, '2026-12-05 19:00:00+03', '2026-12-05 19:55:00+03', 20, 0, 'SCHEDULED', 168, 2),
+(6, 2, 6, 1, 15, '2026-12-12 18:30:00+03', '2026-12-12 19:25:00+03', 16, 0, 'SCHEDULED', 168, 2),
+(7, 3, 8, 3, 16, '2027-01-15 12:00:00+03', '2027-01-15 12:45:00+03', 15, 0, 'SCHEDULED', 168, 2),
+(8, 4, 12, 2, 17, '2027-01-22 10:00:00+03', '2027-01-22 11:00:00+03', 16, 0, 'SCHEDULED', 168, 2);
 
 -- 13. БРОНИРОВАНИЯ И ОЧЕРЕДЬ
 INSERT INTO bookings (id, session_id, client_id, booked_by_user_id, status, booked_at) VALUES

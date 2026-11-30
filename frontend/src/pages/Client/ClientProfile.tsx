@@ -59,18 +59,16 @@ export const ClientProfile: React.FC = () => {
     setError(null);
     setMessage(null);
     try {
+      // Клиент может менять только ФИО, остальные поля доступны только для просмотра.
       const response = await api.put<ClientMe>('/client-portal/me', {
-        ...form,
+        first_name: form.first_name,
+        last_name: form.last_name,
         middle_name: form.middle_name || null,
-        birth_date: form.birth_date || null,
-        gender: form.gender || null,
-        emergency_contact_name: form.emergency_contact_name || null,
-        emergency_contact_phone: form.emergency_contact_phone || null,
       });
       setProfile(response.data);
-      setMessage('Данные профиля сохранены.');
+      setMessage('ФИО сохранено.');
     } catch (err) {
-      setError(apiError(err, 'Не удалось сохранить профиль.'));
+      setError(apiError(err, 'Не удалось сохранить ФИО.'));
     } finally {
       setSaving(false);
     }
@@ -95,7 +93,7 @@ export const ClientProfile: React.FC = () => {
           <div className="client-card-head">
             <div>
               <h2 className="client-card-title">Основные данные</h2>
-              <p className="client-card-subtitle">Измените ФИО, телефон или дату рождения</p>
+              <p className="client-card-subtitle">Доступно редактирование только ФИО</p>
             </div>
             <div className="client-avatar" style={{ width: 52, height: 52, fontSize: 16 }}>
               {profile ? initials(profile.first_name, profile.last_name) : 'PF'}
@@ -117,27 +115,32 @@ export const ClientProfile: React.FC = () => {
               <label className="client-label" htmlFor="profile-middle">Отчество</label>
               <input id="profile-middle" className="client-input" value={form.middle_name} onChange={(e) => setField('middle_name', e.target.value)} />
             </div>
+
             <div className="client-form-row">
               <div className="client-field">
-                <label className="client-label" htmlFor="profile-phone">Телефон *</label>
-                <input id="profile-phone" className="client-input" value={form.phone} onChange={(e) => setField('phone', e.target.value)} required />
+                <label className="client-label" htmlFor="profile-phone">Телефон</label>
+                <input id="profile-phone" className="client-input" value={form.phone} disabled />
+                <span className="client-field-hint">Изменение телефона — через администратора клуба</span>
               </div>
               <div className="client-field">
                 <label className="client-label" htmlFor="profile-birth">Дата рождения</label>
-                <input id="profile-birth" type="date" className="client-input" value={form.birth_date} onChange={(e) => setField('birth_date', e.target.value)} />
+                <input id="profile-birth" type="date" className="client-input" value={form.birth_date} disabled />
+                <span className="client-field-hint">Только для просмотра</span>
               </div>
             </div>
             <div className="client-field">
               <label className="client-label" htmlFor="profile-gender">Пол</label>
-              <select id="profile-gender" className="client-select" value={form.gender} onChange={(e) => setField('gender', e.target.value)}>
+              <select id="profile-gender" className="client-select" value={form.gender} disabled>
                 <option value="">Не указан</option>
                 <option value="MALE">Мужской</option>
                 <option value="FEMALE">Женский</option>
                 <option value="OTHER">Другое</option>
               </select>
+              <span className="client-field-hint">Только для просмотра</span>
             </div>
+
             <button type="submit" className="client-btn client-btn-primary" disabled={saving}>
-              {saving ? 'Сохраняем…' : 'Сохранить изменения'}
+              {saving ? 'Сохраняем…' : 'Сохранить ФИО'}
             </button>
           </form>
         </div>
@@ -146,7 +149,7 @@ export const ClientProfile: React.FC = () => {
           <div className="client-card-head">
             <div>
               <h2 className="client-card-title">Безопасность и контакты</h2>
-              <p className="client-card-subtitle">Данные для связи и экстренный контакт</p>
+              <p className="client-card-subtitle">Данные доступны только для просмотра</p>
             </div>
           </div>
 
@@ -173,17 +176,18 @@ export const ClientProfile: React.FC = () => {
             </div>
           </div>
 
-          <form className="client-form" onSubmit={handleSave}>
+          <div className="client-form">
             <div className="client-field">
               <label className="client-label" htmlFor="profile-emergency-name">Экстренный контакт</label>
-              <input id="profile-emergency-name" className="client-input" value={form.emergency_contact_name} onChange={(e) => setField('emergency_contact_name', e.target.value)} />
+              <input id="profile-emergency-name" className="client-input" value={form.emergency_contact_name} disabled />
+              <span className="client-field-hint">Изменение контактов — через администратора клуба</span>
             </div>
             <div className="client-field">
               <label className="client-label" htmlFor="profile-emergency-phone">Телефон экстренного контакта</label>
-              <input id="profile-emergency-phone" className="client-input" value={form.emergency_contact_phone} onChange={(e) => setField('emergency_contact_phone', e.target.value)} />
+              <input id="profile-emergency-phone" className="client-input" value={form.emergency_contact_phone} disabled />
+              <span className="client-field-hint">Только для просмотра</span>
             </div>
-            <button type="submit" className="client-btn client-btn-outline" disabled={saving}>Сохранить контакты</button>
-          </form>
+          </div>
         </div>
       </div>
     </div>

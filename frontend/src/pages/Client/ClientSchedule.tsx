@@ -5,7 +5,12 @@ import { ClientBooking, ClientWaitlistEntry } from './types';
 import { apiError, formatDate, formatMoney, formatTime, statusLabel, statusTone } from './utils';
 import './client.css';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const isPastSession = (startTime?: string | null): boolean => {
+  if (!startTime) return false;
+  const normalized = startTime.replace(' ', 'T').slice(0, 19);
+  const value = new Date(normalized).getTime();
+  return !Number.isNaN(value) && value <= Date.now();
+};
 
 export const ClientSchedule: React.FC = () => {
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
@@ -14,7 +19,7 @@ export const ClientSchedule: React.FC = () => {
   const [clubs, setClubs] = useState<Club[]>([]);
   const [trainers, setTrainers] = useState<Trainer[]>([]);
   const [clubId, setClubId] = useState('');
-  const [date, setDate] = useState(today());
+  const [date, setDate] = useState('');
   const [trainerId, setTrainerId] = useState('');
   const [loading, setLoading] = useState(true);
   const [actingId, setActingId] = useState<number | null>(null);
@@ -81,7 +86,10 @@ export const ClientSchedule: React.FC = () => {
     setError(null);
     setMessage(null);
     try {
-      const response = await api.post<{ type: string; message: string }>(`/schedule/sessions/${sessionId}/book`, {});
+      const response = await api.post<{ type: string; message: string }>(
+        `/schedule/sessions/${sessionId}/book`,
+        { session_id: sessionId },
+      );
       setMessage(response.data.message);
       const [bookingsRes, waitlistRes] = await Promise.all([
         api.get<ClientBooking[]>('/client-portal/bookings'),
@@ -168,6 +176,7 @@ export const ClientSchedule: React.FC = () => {
             {sessions.map((session) => {
               const booking = confirmedBySession.get(session.id);
               const waiting = waitlistBySession.get(session.id);
+              const isPast = isPastSession(session.start_time);
               const isActing = actingId === session.id || actingId === booking?.id;
               return (
                 <div className="client-card" key={session.id}>
@@ -178,9 +187,12 @@ export const ClientSchedule: React.FC = () => {
                         {formatDate(session.start_time)} · {formatTime(session.start_time)} — {formatTime(session.end_time)}
                       </p>
                     </div>
-                    <span className={`client-chip client-chip-${statusTone(session.status)}`}>
-                      {statusLabel(session.status)}
-                    </span>
+                    <div className="client-badge-row">
+                      <span className={`client-chip client-chip-${statusTone(session.status)}`}>
+                        {statusLabel(session.status)}
+                      </span>
+                      {isPast && <span className="client-chip client-chip-danger">Время прошло</span>}
+                    </div>
                   </div>
 
                   <div className="client-list-meta" style={{ marginBottom: 16 }}>
@@ -206,7 +218,7 @@ export const ClientSchedule: React.FC = () => {
                       <button
                         type="button"
                         className="client-btn client-btn-danger client-btn-small"
-                        disabled={isActing}
+                        disabled={isActing || isPast}
                         onClick={() => handleCancel(booking.id)}
                       >
                         Отменить запись
@@ -216,10 +228,14 @@ export const ClientSchedule: React.FC = () => {
                     <button
                       type="button"
                       className="client-btn client-btn-primary"
-                      disabled={isActing || session.status !== 'SCHEDULED'}
+                      disabled={isActing || isPast || session.status !== 'SCHEDULED'}
                       onClick={() => handleBook(session.id)}
                     >
-                      {session.available_spots > 0 ? 'Записаться' : 'Встать в лист ожидания'}
+                      {isPast
+                        ? 'Тренировка завершилась'
+                        : session.available_spots > 0
+                          ? 'Записаться'
+                          : 'Встать в лист ожидания'}
                     </button>
                   )}
                 </div>

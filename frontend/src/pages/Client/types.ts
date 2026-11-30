@@ -47,6 +47,19 @@ export interface ClientWaitlistEntry {
   offer_expires_at?: string | null;
 }
 
+export interface ClientClub {
+  id: number;
+  name: string;
+  city_name?: string | null;
+  address: string;
+  phone: string;
+  email: string;
+  opening_hours: string;
+  description?: string | null;
+  main_photo_url?: string | null;
+  is_active: number;
+}
+
 export interface ClientMembership {
   id: number;
   contract_number: string;

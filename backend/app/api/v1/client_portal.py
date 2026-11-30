@@ -192,46 +192,15 @@ def update_my_profile(
 ):
     _ensure_client_user(current_user)
 
-    if payload.phone and payload.phone != current_user.phone:
-        conflict = db.query(User).filter(
-            User.phone == payload.phone,
-            User.id != current_user.id,
-        ).first()
-        if conflict:
-            raise HTTPException(status_code=400, detail="Этот телефон уже используется")
-        current_user.phone = payload.phone
-
+    # Клиенту разрешено редактировать только ФИО. Остальные поля меняет администратор клуба.
     for field in ("first_name", "last_name", "middle_name"):
         value = getattr(payload, field)
         if value is not None:
             setattr(current_user, field, value.strip())
 
     current_user.updated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    profile = current_user.client_profile
-    if not profile:
-        profile = ClientProfile(
-            user_id=current_user.id,
-            created_at=current_user.created_at,
-        )
-        db.add(profile)
-
-    profile_fields = (
-        "birth_date",
-        "gender",
-        "emergency_contact_name",
-        "emergency_contact_phone",
-        "medical_clearance",
-        "medical_notes",
-    )
-    for field in profile_fields:
-        value = getattr(payload, field)
-        if value is not None:
-            setattr(profile, field, value)
-
     db.commit()
     db.refresh(current_user)
-    db.refresh(profile)
     return _profile_payload(current_user)
 
 
