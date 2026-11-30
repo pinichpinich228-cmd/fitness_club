@@ -11,20 +11,56 @@ import { TrainersPage } from './pages/TrainersPage';
 import { MembershipsPage } from './pages/MembershipsPage';
 import { ClubsPage } from './pages/ClubsPage';
 import { PaymentsPage } from './pages/PaymentsPage';
+import { ClientLayout } from './pages/Client/ClientLayout';
+import { ClientDashboard } from './pages/Client/ClientDashboard';
+import { ClientSchedule } from './pages/Client/ClientSchedule';
+import { ClientBookings } from './pages/Client/ClientBookings';
+import { ClientMembership } from './pages/Client/ClientMembership';
+import { ClientClubs } from './pages/Client/ClientClubs';
+import { ClientTrainers } from './pages/Client/ClientTrainers';
+import { ClientFamily } from './pages/Client/ClientFamily';
+import { ClientNotifications } from './pages/Client/ClientNotifications';
+import { ClientProfile } from './pages/Client/ClientProfile';
+import { RoleSelectPage } from './pages/Client/RoleSelectPage';
+import { ClientLoginPage, ClientRegisterPage } from './pages/Client/ClientAuthPage';
+
+const LoadingScreen: React.FC = () => (
+  <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <Spin size="large" />
+  </div>
+);
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Spin size="large" />
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (user.role_code === 'CLIENT') {
+    return <Navigate to="/client" replace />;
+  }
+
+  return <>{children}</>;
+};
+
+const ClientProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
+  if (!user) {
+    return <Navigate to="/register" replace />;
+  }
+
+  if (user.role_code !== 'CLIENT') {
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;
@@ -36,6 +72,28 @@ export const App: React.FC = () => {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RoleSelectPage />} />
+          <Route path="/client/register" element={<ClientRegisterPage />} />
+          <Route path="/client/login" element={<ClientLoginPage />} />
+          <Route
+            path="/client"
+            element={
+              <ClientProtectedRoute>
+                <ClientLayout />
+              </ClientProtectedRoute>
+            }
+          >
+            <Route index element={<ClientDashboard />} />
+            <Route path="dashboard" element={<ClientDashboard />} />
+            <Route path="schedule" element={<ClientSchedule />} />
+            <Route path="bookings" element={<ClientBookings />} />
+            <Route path="membership" element={<ClientMembership />} />
+            <Route path="clubs" element={<ClientClubs />} />
+            <Route path="trainers" element={<ClientTrainers />} />
+            <Route path="family" element={<ClientFamily />} />
+            <Route path="notifications" element={<ClientNotifications />} />
+            <Route path="profile" element={<ClientProfile />} />
+          </Route>
           <Route
             path="/"
             element={

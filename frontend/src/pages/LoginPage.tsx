@@ -88,6 +88,12 @@ export const LoginPage: React.FC = () => {
           <Button type="primary" htmlType="submit" block size="large" loading={loading}>
             Войти
           </Button>
+
+          <div style={{ textAlign: 'center', marginTop: 16 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+            </Text>
+          </div>
         </Form>
 
         <Divider plain style={{ fontSize: 12, color: '#8c8c8c' }}>
