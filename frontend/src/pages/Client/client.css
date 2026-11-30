@@ -42,6 +42,48 @@
   backdrop-filter: blur(14px);
 }
 
+.client-menu-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--pf-line);
+  border-radius: 12px;
+  background: #fff;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.client-menu-toggle:hover {
+  border-color: var(--pf-teal);
+  background: var(--pf-mint);
+}
+
+.client-menu-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--pf-ink);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.client-menu-toggle.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.client-menu-toggle.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.client-menu-toggle.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
 .client-brand {
   display: flex;
   align-items: center;
@@ -123,6 +165,10 @@
   place-items: center;
   font-size: 13px;
   font-weight: 800;
+}
+
+.client-user .client-avatar {
+  flex: 0 0 38px;
 }
 
 .client-user-name {
@@ -754,22 +800,32 @@
 @media (max-width: 980px) {
   .client-header {
     flex-wrap: wrap;
-    gap: 10px 16px;
+    gap: 10px 12px;
     padding: 12px 20px;
   }
 
-  .client-nav {
-    order: 3;
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+  .client-menu-toggle {
+    display: flex;
+    order: 2;
+    margin-left: auto;
   }
 
-  .client-nav::-webkit-scrollbar {
+  .client-user {
+    order: 3;
+  }
+
+  .client-nav {
+    order: 4;
     display: none;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 0 2px;
+    border-top: 1px solid var(--pf-line);
+  }
+
+  .client-nav.open {
+    display: flex;
   }
 
   .client-grid-3,
@@ -804,12 +860,21 @@
   }
 
   .client-user {
-    margin-left: auto;
+    margin-left: 0;
+  }
+
+  .client-user .client-btn {
+    width: auto;
+    min-height: 0;
+  }
+
+  .client-nav {
+    padding-top: 10px;
   }
 
   .client-nav-link {
-    padding: 8px 11px;
-    font-size: 12px;
+    padding: 9px 12px;
+    font-size: 13px;
   }
 
   .client-page-head {
@@ -940,7 +1005,8 @@
     display: none;
   }
 
-  .client-avatar {
+  .client-user .client-avatar {
+    flex-basis: 34px;
     width: 34px;
     height: 34px;
     font-size: 12px;

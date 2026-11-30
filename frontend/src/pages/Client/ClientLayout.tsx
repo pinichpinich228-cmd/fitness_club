@@ -1,5 +1,5 @@
-import React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { initials } from './utils';
 import './client.css';
@@ -19,6 +19,12 @@ const NAV_ITEMS = [
 export const ClientLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
@@ -37,13 +43,31 @@ export const ClientLayout: React.FC = () => {
             </span>
           </NavLink>
 
-          <nav className="client-nav" aria-label="Клиентская навигация">
+          <button
+            type="button"
+            className={`client-menu-toggle${menuOpen ? ' open' : ''}`}
+            aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+            aria-expanded={menuOpen}
+            aria-controls="client-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+
+          <nav
+            id="client-nav"
+            className={`client-nav${menuOpen ? ' open' : ''}`}
+            aria-label="Клиентская навигация"
+          >
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) => `client-nav-link${isActive ? ' active' : ''}`}
+                onClick={() => setMenuOpen(false)}
               >
                 {item.label}
               </NavLink>
