@@ -30,7 +30,7 @@ def list_clients(
             (User.phone.ilike(search_filter)) |
             (User.email.ilike(search_filter))
         )
-    users = query.offset(skip).limit(limit).all()
+    users = query.order_by(User.id.desc()).offset(skip).limit(limit).all()
 
     today = datetime.now().date()
     result = []
@@ -44,12 +44,23 @@ def list_clients(
                 pass
 
         active_mem = db.query(Membership).filter(
-            Membership.client_id == u.id,
-            Membership.status.in_(["ACTIVE", "FROZEN"])
+            Membership.client_id == u.id
         ).order_by(Membership.id.desc()).first()
 
         active_tariff_name = active_mem.tariff.name if (active_mem and active_mem.tariff) else None
         membership_status = active_mem.status if active_mem else None
+        days_left = None
+        membership_end_date = None
+        if active_mem and active_mem.end_date:
+            membership_end_date = active_mem.end_date
+            try:
+                e_date = datetime.strptime(active_mem.end_date, "%Y-%m-%d").date()
+                days_left = (e_date - today).days
+                if days_left < 0 and membership_status == "ACTIVE":
+                    membership_status = "EXPIRED"
+                    active_mem.status = "EXPIRED"
+            except Exception:
+                pass
 
         result.append({
             "id": u.id,
@@ -63,6 +74,8 @@ def list_clients(
             "age": age,
             "active_tariff_name": active_tariff_name,
             "membership_status": membership_status,
+            "days_left": days_left,
+            "membership_end_date": membership_end_date,
             "profile": u.client_profile
         })
     return result
@@ -73,19 +86,28 @@ def create_client(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN", "SALES_MANAGER"))
 ):
-    existing = db.query(User).filter((User.email == payload.email) | (User.phone == payload.phone)).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="Пользователь с таким email или телефоном уже существует")
+    clean_email = payload.email.strip()
+    clean_phone = payload.phone.strip()
+
+    existing_email = db.query(User).filter(User.email == clean_email).first()
+    if existing_email:
+        name_hint = f" ({existing_email.last_name} {existing_email.first_name})" if existing_email.first_name else ""
+        raise HTTPException(status_code=400, detail=f"Клиент с email '{clean_email}' уже зарегистрирован в базе{name_hint}")
+
+    existing_phone = db.query(User).filter(User.phone == clean_phone).first()
+    if existing_phone:
+        name_hint = f" ({existing_phone.last_name} {existing_phone.first_name})" if existing_phone.first_name else ""
+        raise HTTPException(status_code=400, detail=f"Клиент с телефоном '{clean_phone}' уже зарегистрирован в базе{name_hint}")
 
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     new_user = User(
         role_id=1,  # CLIENT
-        email=payload.email,
-        phone=payload.phone,
+        email=clean_email,
+        phone=clean_phone,
         password_hash=get_password_hash(payload.password),
-        first_name=payload.first_name,
-        last_name=payload.last_name,
-        middle_name=payload.middle_name,
+        first_name=payload.first_name.strip(),
+        last_name=payload.last_name.strip(),
+        middle_name=payload.middle_name.strip() if payload.middle_name else None,
         is_active=1,
         created_at=now_str,
         updated_at=now_str
@@ -110,6 +132,8 @@ def create_client(
 
     active_tariff_name = None
     membership_status = None
+    days_left = None
+    membership_end_date = None
 
     # Оформление абонемента при регистрации, если указан тариф
     if payload.tariff_id and payload.home_club_id:
@@ -142,6 +166,8 @@ def create_client(
             db.commit()
             active_tariff_name = tariff.name
             membership_status = "ACTIVE"
+            membership_end_date = e_date_str
+            days_left = (e_date - datetime.now().date()).days
 
     age = None
     if payload.birth_date:
@@ -163,6 +189,8 @@ def create_client(
         "age": age,
         "active_tariff_name": active_tariff_name,
         "membership_status": membership_status,
+        "days_left": days_left,
+        "membership_end_date": membership_end_date,
         "profile": profile
     }
 
@@ -237,9 +265,23 @@ def update_client(
             pass
 
     active_mem = db.query(Membership).filter(
-        Membership.client_id == user.id,
-        Membership.status.in_(["ACTIVE", "FROZEN"])
+        Membership.client_id == user.id
     ).order_by(Membership.id.desc()).first()
+
+    days_left = None
+    membership_end_date = None
+    membership_status = active_mem.status if active_mem else None
+    if active_mem and active_mem.end_date:
+        membership_end_date = active_mem.end_date
+        try:
+            e_date = datetime.strptime(active_mem.end_date, "%Y-%m-%d").date()
+            days_left = (e_date - today).days
+            if days_left < 0 and membership_status == "ACTIVE":
+                membership_status = "EXPIRED"
+                active_mem.status = "EXPIRED"
+                db.commit()
+        except Exception:
+            pass
 
     return {
         "id": user.id,
@@ -252,7 +294,9 @@ def update_client(
         "created_at": user.created_at,
         "age": age,
         "active_tariff_name": active_mem.tariff.name if (active_mem and active_mem.tariff) else None,
-        "membership_status": active_mem.status if active_mem else None,
+        "membership_status": membership_status,
+        "days_left": days_left,
+        "membership_end_date": membership_end_date,
         "profile": profile
     }
 
@@ -275,8 +319,23 @@ def get_family_members(client_id: int, db: Session = Depends(get_db)):
 @router.get("/{client_id}/memberships", response_model=List[MembershipResponse], summary="Абонементы конкретного клиента")
 def get_client_memberships(client_id: int, db: Session = Depends(get_db)):
     memberships = db.query(Membership).filter(Membership.client_id == client_id).all()
+    today = datetime.now().date()
     res = []
+    has_status_updates = False
     for m in memberships:
+        days_left = None
+        cur_status = m.status
+        if m.end_date:
+            try:
+                e_date = datetime.strptime(m.end_date, "%Y-%m-%d").date()
+                days_left = (e_date - today).days
+                if days_left < 0 and cur_status == "ACTIVE":
+                    cur_status = "EXPIRED"
+                    m.status = "EXPIRED"
+                    has_status_updates = True
+            except Exception:
+                pass
+
         res.append({
             "id": m.id,
             "contract_number": m.contract_number,
@@ -289,10 +348,50 @@ def get_client_memberships(client_id: int, db: Session = Depends(get_db)):
             "start_date": m.start_date,
             "end_date": m.end_date,
             "original_end_date": m.original_end_date,
-            "status": m.status,
+            "status": cur_status,
+            "days_left": days_left,
             "remaining_freeze_days": m.remaining_freeze_days,
             "total_frozen_days": m.total_frozen_days,
             "purchased_at": m.purchased_at,
             "freezes": m.freezes
         })
+    if has_status_updates:
+        db.commit()
     return res
+    return res
+
+@router.delete("/{client_id}", summary="Удалить клиента")
+def delete_client(
+    client_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN", "SALES_MANAGER"))
+):
+    user = db.query(User).filter(User.id == client_id, User.role_id == 1).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Клиент не найден")
+
+    # Удаляем связанные записи профиля
+    if user.client_profile:
+        db.delete(user.client_profile)
+
+    # Семейные связи
+    db.query(FamilyRelation).filter(
+        (FamilyRelation.parent_user_id == client_id) | (FamilyRelation.child_user_id == client_id)
+    ).delete()
+
+    # Абонементы
+    for m in db.query(Membership).filter(Membership.client_id == client_id).all():
+        db.delete(m)
+
+    # Бронирования
+    from app.models.schedule import Booking
+    db.query(Booking).filter(Booking.client_id == client_id).delete()
+
+    # Платежи
+    from app.models.payments import Payment
+    db.query(Payment).filter(Payment.client_id == client_id).delete()
+
+    db.delete(user)
+    db.commit()
+
+    return {"success": True, "message": f"Клиент #{client_id} успешно удален из базы"}

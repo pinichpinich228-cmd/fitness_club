@@ -70,6 +70,8 @@ export interface Client {
   age?: number;
   active_tariff_name?: string;
   membership_status?: string;
+  days_left?: number;
+  membership_end_date?: string;
   profile?: ClientProfile;
 }
 
@@ -156,6 +158,7 @@ export interface Membership {
   end_date: string;
   original_end_date: string;
   status: string;
+  days_left?: number;
   remaining_freeze_days: number;
   total_frozen_days: number;
   purchased_at: string;
@@ -179,6 +182,7 @@ export interface WorkoutSession {
   available_spots: number;
   status: string;
   waitlist_count: number;
+  is_child?: boolean;
 }
 
 export interface Booking {

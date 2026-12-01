@@ -6,7 +6,7 @@ from app.core.database import get_db
 from app.models.schedule import WorkoutSession, Booking, Waitlist, Workout
 from app.models.clubs import Room
 from app.models.trainers import TrainerProfile
-from app.models.users import User
+from app.models.users import FamilyRelation, User
 from app.schemas.schedule import (
     SessionResponse,
     BookingResponse,
@@ -67,7 +67,8 @@ def list_sessions(
             "booked_count": s.booked_count,
             "available_spots": max(0, s.capacity - s.booked_count),
             "status": s.status,
-            "waitlist_count": waitlist_cnt
+            "waitlist_count": waitlist_cnt,
+            "is_child": bool(s.workout and s.workout.category and s.workout.category.code == "KIDS"),
         })
     return res
 
@@ -117,7 +118,8 @@ def create_session(
         "booked_count": session.booked_count,
         "available_spots": session.capacity,
         "status": session.status,
-        "waitlist_count": 0
+        "waitlist_count": 0,
+        "is_child": bool(session.workout and session.workout.category and session.workout.category.code == "KIDS"),
     }
 
 @router.get("/workouts", response_model=List[WorkoutResponse], summary="Каталог программ тренировок")
@@ -150,10 +152,32 @@ def create_booking(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    role_code = current_user.role.code if current_user.role else ""
+    if role_code == "SALES_MANAGER":
+        raise HTTPException(
+            status_code=403,
+            detail="Отдел продаж не может записывать клиентов на тренировки",
+        )
+
     # Если передан client_id (админ записывает клиента или родитель ребенка)
     target_client_id = current_user.id
-    if payload and payload.client_id:
-        target_client_id = payload.client_id
+    if payload:
+        if payload.session_id != session_id:
+            raise HTTPException(status_code=400, detail="Несовпадение сессии в адресе и теле запроса")
+
+        if payload.client_id and payload.client_id != current_user.id:
+            if role_code == "CLIENT":
+                allowed_child = db.query(FamilyRelation).filter(
+                    FamilyRelation.parent_user_id == current_user.id,
+                    FamilyRelation.child_user_id == payload.client_id,
+                    FamilyRelation.can_manage_bookings == 1,
+                ).first()
+                if not allowed_child:
+                    raise HTTPException(
+                        status_code=403,
+                        detail="Записывать можно только своего ребёнка",
+                    )
+            target_client_id = payload.client_id
 
     result = book_session(
         db=db,

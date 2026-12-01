@@ -45,6 +45,7 @@ class SessionResponse(BaseModel):
     available_spots: int
     status: str
     waitlist_count: Optional[int] = 0
+    is_child: bool = False
 
     class Config:
         from_attributes = True

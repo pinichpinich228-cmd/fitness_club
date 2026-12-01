@@ -22,7 +22,7 @@ def list_clubs(city_id: int = None, db: Session = Depends(get_db)):
 def create_club(
     payload: ClubCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN"))
+    current_user: User = Depends(require_roles("NETWORK_ADMIN"))
 ):
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     slug = payload.slug

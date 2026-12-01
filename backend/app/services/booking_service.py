@@ -5,6 +5,22 @@ from app.models.schedule import WorkoutSession, Booking, Waitlist
 from app.models.cms import Notification
 from app.models.users import User
 
+
+def _session_start(session: WorkoutSession) -> datetime:
+    """Приводит время начала сессии к datetime: в БД оно хранится строкой, иногда с таймзоной."""
+    value = session.start_time
+    if isinstance(value, datetime):
+        return value
+
+    text = str(value).strip().replace(" ", "T")
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        return datetime.fromisoformat(text)
+    except ValueError:
+        return datetime.fromisoformat(text[:19])
+
+
 def book_session(db: Session, session_id: int, client_id: int, booked_by_user_id: int):
     # 1. Проверяем существование сессии
     session = db.query(WorkoutSession).filter(WorkoutSession.id == session_id).first()
@@ -13,6 +29,14 @@ def book_session(db: Session, session_id: int, client_id: int, booked_by_user_id
 
     if session.status != "SCHEDULED":
         raise HTTPException(status_code=400, detail=f"Нельзя записаться на сессию со статусом {session.status}")
+
+    start_time = _session_start(session)
+    now = datetime.now(start_time.tzinfo) if start_time.tzinfo else datetime.now()
+    if start_time <= now:
+        raise HTTPException(
+            status_code=400,
+            detail="Нельзя записаться на тренировку, время проведения которой уже прошло",
+        )
 
     # 2. Проверяем, не записан ли уже клиент
     existing_booking = db.query(Booking).filter(

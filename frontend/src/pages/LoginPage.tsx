@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Form, Input, Button, Typography, Alert, Divider, Space, Tag } from 'antd';
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const { Title, Text } = Typography;
@@ -88,6 +88,12 @@ export const LoginPage: React.FC = () => {
           <Button type="primary" htmlType="submit" block size="large" loading={loading}>
             Войти
           </Button>
+
+          <div style={{ textAlign: 'center', marginTop: 14 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              Клиент клуба? <Link to="/client/login">Войти в личный кабинет</Link> · <Link to="/register">Регистрация</Link>
+            </Text>
+          </div>
         </Form>
 
         <Divider plain style={{ fontSize: 12, color: '#8c8c8c' }}>

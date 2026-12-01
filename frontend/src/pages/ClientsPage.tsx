@@ -19,12 +19,14 @@ import {
   Typography,
   Row,
   Col,
+  Popconfirm,
 } from 'antd';
 import {
   PlusOutlined,
   SearchOutlined,
   EyeOutlined,
   EditOutlined,
+  DeleteOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
   ReloadOutlined,
@@ -32,10 +34,14 @@ import {
   PhoneOutlined,
   MailOutlined,
   UserOutlined,
+  DollarOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { api } from '../api/client';
 import { Client, FamilyMember, Membership, Tariff, Club } from '../types';
+import { RenewMembershipModal } from '../components/RenewMembershipModal';
+import { IssueMembershipModal } from '../components/IssueMembershipModal';
+import { useAuth } from '../context/AuthContext';
 
 const { Text } = Typography;
 
@@ -47,6 +53,27 @@ const formatAge = (age?: number) => {
   if (lastOne === 1) return `${age} год`;
   if (lastOne >= 2 && lastOne <= 4) return `${age} года`;
   return `${age} лет`;
+};
+
+const formatDaysLeft = (days?: number | null) => {
+  if (days === undefined || days === null) return null;
+  if (days > 0) {
+    const lastTwo = days % 100;
+    const lastOne = days % 10;
+    let word = 'дней';
+    if (lastTwo >= 11 && lastTwo <= 19) word = 'дней';
+    else if (lastOne === 1) word = 'день';
+    else if (lastOne >= 2 && lastOne <= 4) word = 'дня';
+
+    if (days <= 7) return { text: `Истекает: ${days} ${word}`, color: 'volcano' };
+    if (days <= 30) return { text: `Осталось: ${days} ${word}`, color: 'orange' };
+    return { text: `Осталось: ${days} ${word}`, color: 'green' };
+  } else if (days === 0) {
+    return { text: 'Истекает сегодня!', color: 'red' };
+  } else {
+    const abs = Math.abs(days);
+    return { text: `Истёк ${abs} дн. назад`, color: 'default' };
+  }
 };
 
 const GENDER_LABELS: Record<string, string> = {
@@ -61,13 +88,16 @@ const RELATION_LABELS: Record<string, string> = {
 };
 
 export const ClientsPage: React.FC = () => {
+  const { user } = useAuth();
+  const canCreateClient = user?.role_code === 'NETWORK_ADMIN' || user?.role_code === 'CLUB_ADMIN';
+
   const [clients, setClients] = useState<Client[]>([]);
   const [tariffs, setTariffs] = useState<Tariff[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Create Modal
+  // Create Modal (for Admin and Club Admin)
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [selectedCreateTariff, setSelectedCreateTariff] = useState<number | undefined>();
@@ -84,6 +114,26 @@ export const ClientsPage: React.FC = () => {
   const [family, setFamily] = useState<FamilyMember[]>([]);
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [drawerLoading, setDrawerLoading] = useState(false);
+
+  // Renew Modal
+  const [renewTarget, setRenewTarget] = useState<Membership | null>(null);
+  const [renewOpen, setRenewOpen] = useState(false);
+
+  // Issue New Membership Modal (for clients without tariffs or new contracts)
+  const [issueModalOpen, setIssueModalOpen] = useState(false);
+  const [issueTargetClient, setIssueTargetClient] = useState<{ id: number; name: string } | null>(null);
+
+  const handleOpenIssue = (client?: Client | null) => {
+    if (client) {
+      setIssueTargetClient({
+        id: client.id,
+        name: `${client.last_name} ${client.first_name} ${client.middle_name || ''}`.trim(),
+      });
+    } else {
+      setIssueTargetClient(null);
+    }
+    setIssueModalOpen(true);
+  };
 
   const loadClients = async (q?: string) => {
     setLoading(true);
@@ -188,7 +238,8 @@ export const ClientsPage: React.FC = () => {
       setCreateOpen(false);
       createForm.resetFields();
       setSelectedCreateTariff(undefined);
-      loadClients(search);
+      setSearch('');
+      loadClients('');
     } catch (err: any) {
       message.error(err?.response?.data?.detail || 'Ошибка регистрации клиента. Проверьте правильность введенных данных.');
     } finally {
@@ -240,6 +291,19 @@ export const ClientsPage: React.FC = () => {
     }
   };
 
+  const handleDeleteClient = async (clientId: number) => {
+    try {
+      await api.delete(`/clients/${clientId}`);
+      message.success('Клиент успешно удален');
+      if (selectedClient && selectedClient.id === clientId) {
+        setSelectedClient(null);
+      }
+      loadClients(search);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Ошибка при удалении клиента');
+    }
+  };
+
   return (
     <Card
       title="База клиентов сети"
@@ -257,9 +321,19 @@ export const ClientsPage: React.FC = () => {
           <Button icon={<ReloadOutlined />} onClick={() => loadClients(search)}>
             Обновить
           </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-            Новый клиент
+          <Button
+            type="primary"
+            ghost
+            icon={<IdcardOutlined />}
+            onClick={() => handleOpenIssue(null)}
+          >
+            Оформить абонемент
           </Button>
+          {canCreateClient && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+              Новый клиент
+            </Button>
+          )}
         </Space>
       }
     >
@@ -297,19 +371,73 @@ export const ClientsPage: React.FC = () => {
           {
             title: 'Текущий тариф',
             key: 'tariff',
-            render: (_, r) =>
-              r.active_tariff_name ? (
-                <div>
-                  <Tag color="gold" icon={<IdcardOutlined />}>
-                    {r.active_tariff_name}
-                  </Tag>
-                  {r.membership_status === 'FROZEN' && <Tag color="cyan">Заморожен</Tag>}
-                </div>
-              ) : (
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  Нет абонемента
-                </Text>
-              ),
+            render: (_, r) => {
+              if (!r.active_tariff_name) {
+                return (
+                  <div>
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      Нет абонемента
+                    </Text>
+                    <div>
+                      <Button
+                        type="link"
+                        size="small"
+                        style={{ padding: 0, height: 'auto', fontSize: 11 }}
+                        onClick={() => handleOpenIssue(r)}
+                      >
+                        + Оформить тариф
+                      </Button>
+                    </div>
+                  </div>
+                );
+              }
+              const isExpired =
+                r.membership_status === 'EXPIRED' ||
+                (r.days_left !== undefined && r.days_left !== null && r.days_left < 0);
+              const daysInfo = formatDaysLeft(r.days_left);
+
+              if (isExpired) {
+                return (
+                  <Space direction="vertical" size={2}>
+                    <Space wrap size={4}>
+                      <Tag color="default" icon={<IdcardOutlined />}>
+                        {r.active_tariff_name}
+                      </Tag>
+                      <Tag color="default">Истёк</Tag>
+                    </Space>
+                    {daysInfo && (
+                      <Tag color="default" style={{ fontSize: 11, margin: 0 }}>
+                        {daysInfo.text}
+                      </Tag>
+                    )}
+                    <Button
+                      type="link"
+                      size="small"
+                      style={{ padding: 0, height: 'auto', fontSize: 11 }}
+                      onClick={() => handleOpenIssue(r)}
+                    >
+                      + Оформить новый
+                    </Button>
+                  </Space>
+                );
+              }
+
+              return (
+                <Space direction="vertical" size={2}>
+                  <Space wrap size={4}>
+                    <Tag color="gold" icon={<IdcardOutlined />}>
+                      {r.active_tariff_name}
+                    </Tag>
+                    {r.membership_status === 'FROZEN' && <Tag color="cyan">Заморожен</Tag>}
+                  </Space>
+                  {daysInfo && (
+                    <Tag color={daysInfo.color} style={{ fontSize: 11, margin: 0 }}>
+                      {daysInfo.text}
+                    </Tag>
+                  )}
+                </Space>
+              );
+            },
           },
           {
             title: 'Мед. допуск',
@@ -342,6 +470,18 @@ export const ClientsPage: React.FC = () => {
                 <Button size="small" icon={<EditOutlined />} onClick={() => openEditModal(r)}>
                   Редактировать
                 </Button>
+                <Popconfirm
+                  title="Удалить клиента?"
+                  description={`Вы уверены, что хотите удалить клиента ${r.last_name} ${r.first_name}?`}
+                  onConfirm={() => handleDeleteClient(r.id)}
+                  okText="Удалить"
+                  cancelText="Отмена"
+                  okButtonProps={{ danger: true }}
+                >
+                  <Button size="small" danger icon={<DeleteOutlined />}>
+                    Удалить
+                  </Button>
+                </Popconfirm>
               </Space>
             ),
           },
@@ -361,13 +501,27 @@ export const ClientsPage: React.FC = () => {
         loading={drawerLoading}
         extra={
           selectedClient && (
-            <Button
-              type="primary"
-              icon={<EditOutlined />}
-              onClick={() => openEditModal(selectedClient)}
-            >
-              Редактировать данные
-            </Button>
+            <Space>
+              <Button
+                type="primary"
+                icon={<EditOutlined />}
+                onClick={() => openEditModal(selectedClient)}
+              >
+                Редактировать
+              </Button>
+              <Popconfirm
+                title="Удалить клиента?"
+                description={`Вы уверены, что хотите удалить клиента ${selectedClient.last_name} ${selectedClient.first_name}?`}
+                onConfirm={() => handleDeleteClient(selectedClient.id)}
+                okText="Удалить"
+                cancelText="Отмена"
+                okButtonProps={{ danger: true }}
+              >
+                <Button danger icon={<DeleteOutlined />}>
+                  Удалить
+                </Button>
+              </Popconfirm>
+            </Space>
           )
         }
       >
@@ -415,7 +569,19 @@ export const ClientsPage: React.FC = () => {
               </Descriptions.Item>
             </Descriptions>
 
-            <Divider orientation="left">Абонементы клиента ({memberships.length})</Divider>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '24px 0 12px' }}>
+              <div style={{ fontSize: 16, fontWeight: 600 }}>
+                Абонементы клиента ({memberships.length})
+              </div>
+              <Button
+                type="primary"
+                size="small"
+                icon={<PlusOutlined />}
+                onClick={() => handleOpenIssue(selectedClient)}
+              >
+                Оформить абонемент
+              </Button>
+            </div>
             {memberships.length > 0 ? (
               <Table
                 dataSource={memberships}
@@ -426,21 +592,86 @@ export const ClientsPage: React.FC = () => {
                   { title: '№ Договора', dataIndex: 'contract_number', key: 'contract', render: (v) => <b>{v}</b> },
                   { title: 'Тариф', dataIndex: 'tariff_name', key: 'tariff' },
                   { title: 'Клуб', dataIndex: 'home_club_name', key: 'club' },
-                  { title: 'Действует до', dataIndex: 'end_date', key: 'end' },
+                  {
+                    title: 'Срок действия',
+                    key: 'dates',
+                    render: (_, m) => {
+                      const daysInfo = formatDaysLeft(m.days_left);
+                      return (
+                        <div>
+                          <div>до <b>{m.end_date}</b></div>
+                          {daysInfo && (
+                            <Tag color={daysInfo.color} style={{ fontSize: 11, margin: '2px 0 0' }}>
+                              {daysInfo.text}
+                            </Tag>
+                          )}
+                        </div>
+                      );
+                    },
+                  },
                   {
                     title: 'Статус',
                     dataIndex: 'status',
                     key: 'status',
-                    render: (s: string) => (
-                      <Tag color={s === 'ACTIVE' ? 'green' : s === 'FROZEN' ? 'cyan' : 'default'}>
-                        {s === 'ACTIVE' ? 'Активен' : s === 'FROZEN' ? 'Заморожен' : s}
-                      </Tag>
+                    render: (s: string, m) => {
+                      const actualStatus =
+                        m.days_left !== undefined && m.days_left !== null && m.days_left < 0 && s === 'ACTIVE'
+                          ? 'EXPIRED'
+                          : s;
+                      return (
+                        <Tag
+                          color={
+                            actualStatus === 'ACTIVE'
+                              ? 'green'
+                              : actualStatus === 'FROZEN'
+                              ? 'cyan'
+                              : 'default'
+                          }
+                        >
+                          {actualStatus === 'ACTIVE'
+                            ? 'Активен'
+                            : actualStatus === 'FROZEN'
+                            ? 'Заморожен'
+                            : actualStatus === 'EXPIRED'
+                            ? 'Истёк'
+                            : actualStatus}
+                        </Tag>
+                      );
+                    },
+                  },
+                  {
+                    title: 'Действия',
+                    key: 'actions',
+                    render: (_, m) => (
+                      <Button
+                        size="small"
+                        type="primary"
+                        icon={<DollarOutlined />}
+                        style={{ backgroundColor: '#52c41a', borderColor: '#52c41a' }}
+                        onClick={() => {
+                          setRenewTarget(m);
+                          setRenewOpen(true);
+                        }}
+                      >
+                        Продлить
+                      </Button>
                     ),
                   },
                 ]}
               />
             ) : (
-              <Empty description="Нет оформленных абонементов" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              <Empty
+                description="Нет оформленных абонементов"
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+              >
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={() => handleOpenIssue(selectedClient)}
+                >
+                  Оформить абонемент
+                </Button>
+              </Empty>
             )}
 
             <Divider orientation="left">
@@ -593,7 +824,7 @@ export const ClientsPage: React.FC = () => {
                   popupMatchSelectWidth={false}
                   onChange={(val) => setSelectedCreateTariff(val)}
                   options={tariffs.map((t) => ({
-                    label: `${t.name} — ${t.price.toLocaleString('ru-RU')} ₽ (${t.duration_days} дн.)`,
+                    label: `${t.name} — ${t.price.toLocaleString('ru-RU')} ₽`,
                     value: t.id,
                   }))}
                 />
@@ -732,6 +963,42 @@ export const ClientsPage: React.FC = () => {
           </Form.Item>
         </Form>
       </Modal>
+
+      {/* Модальное окно продления абонемента */}
+      <RenewMembershipModal
+        membership={renewTarget}
+        tariffs={tariffs}
+        open={renewOpen}
+        onClose={() => {
+          setRenewOpen(false);
+          setRenewTarget(null);
+        }}
+        onSuccess={() => {
+          if (selectedClient) {
+            openClientDetail(selectedClient);
+          }
+          loadClients(search);
+        }}
+      />
+
+      {/* Модальное окно оформления нового абонемента */}
+      <IssueMembershipModal
+        open={issueModalOpen}
+        onClose={() => {
+          setIssueModalOpen(false);
+          setIssueTargetClient(null);
+        }}
+        onSuccess={() => {
+          if (selectedClient) {
+            openClientDetail(selectedClient);
+          }
+          loadClients(search);
+        }}
+        preselectedClient={issueTargetClient}
+        clients={clients}
+        tariffs={tariffs}
+        clubs={clubs}
+      />
     </Card>
   );
 };

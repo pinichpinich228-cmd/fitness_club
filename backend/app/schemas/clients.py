@@ -26,6 +26,8 @@ class ClientResponse(BaseModel):
     age: Optional[int] = None
     active_tariff_name: Optional[str] = None
     membership_status: Optional[str] = None
+    days_left: Optional[int] = None
+    membership_end_date: Optional[str] = None
     profile: Optional[ClientProfileSchema] = None
 
     class Config:

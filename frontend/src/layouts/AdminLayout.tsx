@@ -44,7 +44,9 @@ export const AdminLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const menuItems = [
+  const isSales = user?.role_code === 'SALES_MANAGER';
+
+  const allMenuItems = [
     { key: '/', icon: <DashboardOutlined />, label: 'Дашборд' },
     { key: '/schedule', icon: <CalendarOutlined />, label: 'Расписание' },
     { key: '/clients', icon: <TeamOutlined />, label: 'Клиенты' },
@@ -53,6 +55,11 @@ export const AdminLayout: React.FC = () => {
     { key: '/clubs', icon: <BankOutlined />, label: 'Клубы сети' },
     { key: '/payments', icon: <DollarOutlined />, label: 'Финансы' },
   ];
+
+  const menuItems = allMenuItems.filter((item) => {
+    if (isSales && item.key === '/payments') return false;
+    return true;
+  });
 
   const userMenu = {
     items: [
