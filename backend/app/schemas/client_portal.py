@@ -65,3 +65,18 @@ class FamilyMemberCreate(BaseModel):
     birth_date: Optional[str] = Field(None, max_length=20)
     gender: Optional[str] = Field(None, max_length=10)
     relationship_type: str = Field("PARENT", max_length=50)
+
+
+class FamilyLinkRequestCreate(BaseModel):
+    """Логин (email или телефон) существующего профиля, с которым нужно связаться."""
+
+    login: str = Field(..., min_length=3, max_length=150)
+    relationship_type: str = Field("PARENT", max_length=50)
+
+    @field_validator("login")
+    @classmethod
+    def normalize_login(cls, value: str) -> str:
+        login = value.strip()
+        if len(login) < 3:
+            raise ValueError("Введите логин (email или телефон)")
+        return login

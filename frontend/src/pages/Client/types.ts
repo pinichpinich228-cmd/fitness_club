@@ -102,6 +102,33 @@ export interface FamilyMember {
   can_manage_membership: number;
 }
 
+export interface FamilyParent {
+  relation_id: number;
+  parent_id: number;
+  parent_name: string;
+  parent_email?: string | null;
+  relationship_type: string;
+  can_manage_bookings: number;
+  can_manage_membership: number;
+}
+
+export interface FamilyLinkRequest {
+  id: number;
+  parent_id: number;
+  parent_name: string;
+  child_id: number;
+  child_name: string;
+  relationship_type: string;
+  status: 'PENDING' | 'CONFIRMED' | 'REJECTED';
+  created_at: string;
+  confirmed_at?: string | null;
+}
+
+export interface FamilyLinkRequestsResponse {
+  incoming: FamilyLinkRequest[];
+  outgoing: FamilyLinkRequest[];
+}
+
 export interface ClientNotification {
   id: number;
   type: string;

@@ -79,16 +79,16 @@ export const ClientDashboard: React.FC = () => {
 
       {error && <div className="client-error" style={{ marginBottom: 20 }}>{error}</div>}
 
-      <div className="client-grid client-grid-3">
-        <div className="client-card">
+      <div className="client-grid client-grid-3 client-stats">
+        <div className="client-card client-stat-card">
           <div className="client-stat-value">{memberships.filter((item) => item.status === 'ACTIVE').length}</div>
           <div className="client-stat-label">Активных абонемента</div>
         </div>
-        <div className="client-card">
+        <div className="client-card client-stat-card">
           <div className="client-stat-value">{bookings.filter((booking) => booking.status === 'CONFIRMED').length}</div>
           <div className="client-stat-label">Предстоящих тренировок</div>
         </div>
-        <div className="client-card">
+        <div className="client-card client-stat-card">
           <div className="client-stat-value">{notifications.filter((item) => item.is_read === 0).length}</div>
           <div className="client-stat-label">Непрочитанных уведомлений</div>
         </div>

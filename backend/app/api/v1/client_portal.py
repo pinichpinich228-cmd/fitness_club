@@ -1,9 +1,8 @@
 from datetime import datetime
 from typing import List, Optional
-import random
-import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -14,12 +13,12 @@ from app.models.cms import Notification
 from app.models.memberships import Membership
 from app.models.roles import Role
 from app.models.schedule import Booking, Waitlist
-from app.models.users import ClientProfile, FamilyRelation, User
+from app.models.users import ClientProfile, FamilyLinkRequest, FamilyRelation, User
 from app.schemas.client_portal import (
     ClientProfileUpdate,
     ClientRegisterRequest,
     ClientRegisterResponse,
-    FamilyMemberCreate,
+    FamilyLinkRequestCreate,
 )
 from app.services.booking_service import cancel_booking
 
@@ -43,6 +42,20 @@ def _family_client_ids(user: User, db: Session) -> List[int]:
         .all()
     ]
     return [user.id] + child_ids
+
+
+def _link_request_payload(request: FamilyLinkRequest) -> dict:
+    return {
+        "id": request.id,
+        "parent_id": request.parent_user_id,
+        "parent_name": request.parent.full_name if request.parent else "Родитель",
+        "child_id": request.child_user_id,
+        "child_name": request.child.full_name if request.child else "Ребёнок",
+        "relationship_type": request.relationship_type,
+        "status": request.status,
+        "created_at": request.created_at,
+        "confirmed_at": request.confirmed_at,
+    }
 
 
 def _profile_payload(user: User) -> dict:
@@ -378,68 +391,215 @@ def list_my_family(
     return result
 
 
-@router.post("/family", summary="Добавить ребёнка в профиль")
-def add_family_member(
-    payload: FamilyMemberCreate,
+@router.get("/family/parents", summary="Мои родители (для профиля ребёнка)")
+def list_my_parents(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    _ensure_client_user(current_user)
+    relations = db.query(FamilyRelation).filter(
+        FamilyRelation.child_user_id == current_user.id
+    ).order_by(FamilyRelation.id.asc()).all()
+
+    return [
+        {
+            "relation_id": relation.id,
+            "parent_id": relation.parent_user_id,
+            "parent_name": relation.parent.full_name if relation.parent else "Родитель",
+            "parent_email": relation.parent.email if relation.parent else None,
+            "relationship_type": relation.relationship_type,
+            "can_manage_bookings": relation.can_manage_bookings,
+            "can_manage_membership": relation.can_manage_membership,
+        }
+        for relation in relations
+    ]
+
+
+@router.get("/family/requests", summary="Запросы на семейную связь")
+def list_family_link_requests(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    _ensure_client_user(current_user)
+    incoming = db.query(FamilyLinkRequest).filter(
+        FamilyLinkRequest.child_user_id == current_user.id,
+        FamilyLinkRequest.status == "PENDING",
+    ).order_by(FamilyLinkRequest.id.asc()).all()
+    outgoing = db.query(FamilyLinkRequest).filter(
+        FamilyLinkRequest.parent_user_id == current_user.id,
+        FamilyLinkRequest.status == "PENDING",
+    ).order_by(FamilyLinkRequest.id.asc()).all()
+
+    return {
+        "incoming": [_link_request_payload(item) for item in incoming],
+        "outgoing": [_link_request_payload(item) for item in outgoing],
+    }
+
+
+@router.post("/family/request", summary="Отправить запрос на связывание профиля ребёнка")
+@router.post("/family", summary="Отправить запрос на связывание профиля ребёнка")
+def request_family_link(
+    payload: FamilyLinkRequestCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     _ensure_client_user(current_user)
 
-    role = db.query(Role).filter(Role.code == "CLIENT").first()
-    if not role:
-        raise HTTPException(status_code=500, detail="Роль CLIENT не найдена")
-
-    suffix = uuid.uuid4().hex[:10]
-    child_email = f"child.{suffix}@family.primefitness.local"
-    child_phone = "+7" + "".join(str(random.randint(0, 9)) for _ in range(10))
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    child = User(
-        role_id=role.id,
-        email=child_email,
-        phone=child_phone,
-        password_hash=get_password_hash(uuid.uuid4().hex),
-        first_name=payload.first_name.strip(),
-        last_name=payload.last_name.strip(),
-        is_active=1,
-        created_at=now_str,
-        updated_at=now_str,
-    )
-    db.add(child)
-    db.flush()
-
-    db.add(
-        ClientProfile(
-            user_id=child.id,
-            birth_date=payload.birth_date,
-            gender=payload.gender,
-            medical_clearance=0,
-            created_at=now_str,
+    login = payload.login.strip()
+    phone_login = "".join(ch for ch in login if ch.isdigit() or ch == "+")
+    child = db.query(User).filter(
+        or_(
+            User.email == login.lower(),
+            User.phone == login,
+            User.phone == phone_login,
         )
-    )
-    relation = FamilyRelation(
+    ).first()
+    if not child:
+        raise HTTPException(status_code=404, detail="Пользователь с таким логином не найден")
+
+    child_role = child.role.code if child.role else ""
+    if child_role != "CLIENT":
+        raise HTTPException(status_code=400, detail="Связывать можно только клиентский профиль")
+    if child.id == current_user.id:
+        raise HTTPException(status_code=400, detail="Нельзя добавить самого себя")
+
+    already_related = db.query(FamilyRelation).filter(
+        FamilyRelation.parent_user_id == current_user.id,
+        FamilyRelation.child_user_id == child.id,
+    ).first()
+    if already_related:
+        raise HTTPException(status_code=400, detail="Этот профиль уже связан с вашей семьёй")
+
+    pending = db.query(FamilyLinkRequest).filter(
+        FamilyLinkRequest.parent_user_id == current_user.id,
+        FamilyLinkRequest.child_user_id == child.id,
+        FamilyLinkRequest.status == "PENDING",
+    ).first()
+    if pending:
+        raise HTTPException(status_code=400, detail="Запрос уже отправлен, ожидайте подтверждения")
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    link_request = FamilyLinkRequest(
         parent_user_id=current_user.id,
         child_user_id=child.id,
         relationship_type=payload.relationship_type,
-        can_manage_bookings=1,
-        can_manage_membership=1,
+        status="PENDING",
         created_at=now_str,
     )
-    db.add(relation)
+    db.add(link_request)
+    db.add(
+        Notification(
+            user_id=child.id,
+            notification_type="FAMILY_LINK_REQUEST",
+            title="Запрос на семейную связь",
+            message=(
+                f"{current_user.full_name} хочет добавить ваш профиль в семью. "
+                "Откройте раздел «Моя семья», чтобы подтвердить или отклонить запрос."
+            ),
+            is_read=0,
+            created_at=now_str,
+        )
+    )
     db.commit()
-    db.refresh(relation)
+    db.refresh(link_request)
+    return {
+        "request": _link_request_payload(link_request),
+        "message": "Запрос отправлен. Профиль появится в семье после подтверждения ребёнком.",
+    }
+
+
+@router.post("/family/requests/{request_id}/confirm", summary="Подтвердить, что это ваш родитель")
+def confirm_family_link(
+    request_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    _ensure_client_user(current_user)
+    link_request = db.query(FamilyLinkRequest).filter(
+        FamilyLinkRequest.id == request_id,
+        FamilyLinkRequest.child_user_id == current_user.id,
+        FamilyLinkRequest.status == "PENDING",
+    ).first()
+    if not link_request:
+        raise HTTPException(status_code=404, detail="Запрос не найден или уже обработан")
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    relation = db.query(FamilyRelation).filter(
+        FamilyRelation.parent_user_id == link_request.parent_user_id,
+        FamilyRelation.child_user_id == link_request.child_user_id,
+    ).first()
+    if not relation:
+        relation = FamilyRelation(
+            parent_user_id=link_request.parent_user_id,
+            child_user_id=link_request.child_user_id,
+            relationship_type=link_request.relationship_type,
+            can_manage_bookings=1,
+            can_manage_membership=1,
+            created_at=now_str,
+        )
+        db.add(relation)
+
+    link_request.status = "CONFIRMED"
+    link_request.confirmed_at = now_str
+    parent = db.query(User).filter(User.id == link_request.parent_user_id).first()
+    db.add(
+        Notification(
+            user_id=link_request.parent_user_id,
+            notification_type="FAMILY_LINK_CONFIRMED",
+            title="Запрос подтверждён",
+            message=f"{current_user.full_name} подтвердил семейную связь. Профиль добавлен в вашу семью.",
+            is_read=0,
+            created_at=now_str,
+        )
+    )
+    db.commit()
+    if relation.id is None:
+        db.refresh(relation)
 
     return {
-        "relation_id": relation.id,
-        "child_id": child.id,
-        "child_name": child.full_name,
-        "birth_date": payload.birth_date,
-        "gender": payload.gender,
-        "relationship_type": relation.relationship_type,
-        "can_manage_bookings": relation.can_manage_bookings,
-        "can_manage_membership": relation.can_manage_membership,
+        "message": "Связь подтверждена. Родитель появился в вашем профиле, а вы — в профиле родителя.",
+        "relation": {
+            "relation_id": relation.id,
+            "child_id": relation.child_user_id,
+            "child_name": current_user.full_name,
+            "parent_id": relation.parent_user_id,
+            "parent_name": parent.full_name if parent else "Родитель",
+            "relationship_type": relation.relationship_type,
+            "can_manage_bookings": relation.can_manage_bookings,
+            "can_manage_membership": relation.can_manage_membership,
+        },
     }
+
+
+@router.post("/family/requests/{request_id}/reject", summary="Отклонить запрос на семейную связь")
+def reject_family_link(
+    request_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    _ensure_client_user(current_user)
+    link_request = db.query(FamilyLinkRequest).filter(
+        FamilyLinkRequest.id == request_id,
+        FamilyLinkRequest.child_user_id == current_user.id,
+        FamilyLinkRequest.status == "PENDING",
+    ).first()
+    if not link_request:
+        raise HTTPException(status_code=404, detail="Запрос не найден или уже обработан")
+
+    link_request.status = "REJECTED"
+    link_request.confirmed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    db.add(
+        Notification(
+            user_id=link_request.parent_user_id,
+            notification_type="FAMILY_LINK_REJECTED",
+            title="Запрос отклонён",
+            message=f"{current_user.full_name} отклонил запрос на семейную связь.",
+            is_read=0,
+            created_at=link_request.confirmed_at,
+        )
+    )
+    db.commit()
+    return {"message": "Запрос отклонён."}
 
 
 @router.get("/notifications", summary="Уведомления клиента")

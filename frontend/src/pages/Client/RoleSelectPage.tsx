@@ -13,33 +13,40 @@ export const RoleSelectPage: React.FC = () => {
             <div className="client-brand" style={{ justifyContent: 'center' }}>
               <span className="client-brand-mark">PF</span>
             </div>
-            <h1>Добро пожаловать в Prime Fitness</h1>
-            <p>Выберите роль, под которой вы хотите продолжить</p>
+            <h1>Prime Fitness</h1>
+            <p>Войдите в личный кабинет клуба или откройте админ-панель</p>
           </div>
 
           <div className="client-role-grid">
-            <button type="button" className="client-role-card" onClick={() => navigate('/login')}>
-              <span className="client-role-icon">🛡️</span>
-              <strong>Администратор</strong>
-              <span>Панель управления сетью клубов: клиенты, расписание, абонементы и финансы.</span>
+            <button
+              type="button"
+              className="client-role-card client-role-card-primary"
+              onClick={() => navigate('/client/login')}
+            >
+              <span className="client-role-icon">💚</span>
+              <strong>Войти в личный кабинет</strong>
+              <span>Запись на тренировки, абонемент, семья и уведомления</span>
             </button>
 
             <button type="button" className="client-role-card" onClick={() => navigate('/client/register')}>
-              <span className="client-role-icon">💚</span>
-              <strong>Клиент</strong>
-              <span>Личный кабинет: запись на тренировки, абонемент, семья и уведомления.</span>
+              <span className="client-role-icon">📝</span>
+              <strong>Зарегистрироваться как клиент</strong>
+              <span>Создать профиль участника клуба</span>
             </button>
           </div>
 
           <div className="client-auth-note">
-            Регистрация администраторов выполняется через приглашение сети. Если вы уже являетесь
-            сотрудником, перейдите в админ-панель через кнопку «Администратор».
+            Сотрудники клуба входят через{' '}
+            <button type="button" className="client-link" onClick={() => navigate('/login')}>
+              админ-панель
+            </button>
+            . Регистрация сотрудников выполняется по приглашению сети.
           </div>
 
           <div className="client-auth-switch">
-            Уже есть клиентский аккаунт?{' '}
-            <button type="button" className="client-link" onClick={() => navigate('/client/login')}>
-              Войти как клиент
+            Хотите просто посмотреть клубы и расписание?{' '}
+            <button type="button" className="client-link" onClick={() => navigate('/')}>
+              Открыть гостевую версию
             </button>
           </div>
         </div>

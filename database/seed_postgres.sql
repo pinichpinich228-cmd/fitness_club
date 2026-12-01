@@ -7,7 +7,7 @@ TRUNCATE TABLE
     site_news, site_pages, notifications, personal_trainings, waitlists, bookings,
     workout_sessions, workouts, workout_categories, payments, membership_freezes,
     memberships, tariff_allowed_clubs, membership_tariffs, trainer_specializations,
-    specializations, trainer_profiles, family_relations, client_profiles, users,
+    specializations, trainer_profiles, family_link_requests, family_relations, client_profiles, users,
     roles, rooms, club_facilities, facilities, clubs, cities
 RESTART IDENTITY CASCADE;
 

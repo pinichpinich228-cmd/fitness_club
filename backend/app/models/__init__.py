@@ -1,6 +1,6 @@
 from app.models.roles import Role
 from app.models.clubs import City, Club, Facility, ClubFacility, Room
-from app.models.users import User, ClientProfile, FamilyRelation
+from app.models.users import User, ClientProfile, FamilyRelation, FamilyLinkRequest
 from app.models.trainers import TrainerProfile, Specialization, TrainerSpecialization
 from app.models.memberships import MembershipTariff, TariffAllowedClub, Membership, MembershipFreeze
 from app.models.schedule import WorkoutCategory, Workout, WorkoutSession, Booking, Waitlist, PersonalTraining
@@ -17,6 +17,7 @@ __all__ = [
     "User",
     "ClientProfile",
     "FamilyRelation",
+    "FamilyLinkRequest",
     "TrainerProfile",
     "Specialization",
     "TrainerSpecialization",

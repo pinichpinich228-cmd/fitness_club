@@ -29,13 +29,13 @@ const ROLE_COLORS: Record<string, string> = {
 };
 
 const PAGE_TITLES: Record<string, string> = {
-  '/': 'Дашборд сети',
-  '/schedule': 'Расписание и записи (FIFO)',
-  '/clients': 'Клиенты и семейный доступ',
-  '/trainers': 'Тренерский состав',
-  '/memberships': 'Абонементы и заморозки',
-  '/clubs': 'Клубы и инфраструктура',
-  '/payments': 'Финансы и касса',
+  '/admin': 'Дашборд сети',
+  '/admin/schedule': 'Расписание и записи (FIFO)',
+  '/admin/clients': 'Клиенты и семейный доступ',
+  '/admin/trainers': 'Тренерский состав',
+  '/admin/memberships': 'Абонементы и заморозки',
+  '/admin/clubs': 'Клубы и инфраструктура',
+  '/admin/payments': 'Финансы и касса',
 };
 
 export const AdminLayout: React.FC = () => {
@@ -47,17 +47,17 @@ export const AdminLayout: React.FC = () => {
   const isSales = user?.role_code === 'SALES_MANAGER';
 
   const allMenuItems = [
-    { key: '/', icon: <DashboardOutlined />, label: 'Дашборд' },
-    { key: '/schedule', icon: <CalendarOutlined />, label: 'Расписание' },
-    { key: '/clients', icon: <TeamOutlined />, label: 'Клиенты' },
-    { key: '/trainers', icon: <TrophyOutlined />, label: 'Тренеры' },
-    { key: '/memberships', icon: <IdcardOutlined />, label: 'Абонементы' },
-    { key: '/clubs', icon: <BankOutlined />, label: 'Клубы сети' },
-    { key: '/payments', icon: <DollarOutlined />, label: 'Финансы' },
+    { key: '/admin', icon: <DashboardOutlined />, label: 'Дашборд' },
+    { key: '/admin/schedule', icon: <CalendarOutlined />, label: 'Расписание' },
+    { key: '/admin/clients', icon: <TeamOutlined />, label: 'Клиенты' },
+    { key: '/admin/trainers', icon: <TrophyOutlined />, label: 'Тренеры' },
+    { key: '/admin/memberships', icon: <IdcardOutlined />, label: 'Абонементы' },
+    { key: '/admin/clubs', icon: <BankOutlined />, label: 'Клубы сети' },
+    { key: '/admin/payments', icon: <DollarOutlined />, label: 'Финансы' },
   ];
 
   const menuItems = allMenuItems.filter((item) => {
-    if (isSales && item.key === '/payments') return false;
+    if (isSales && item.key === '/admin/payments') return false;
     return true;
   });
 
@@ -83,7 +83,7 @@ export const AdminLayout: React.FC = () => {
         danger: true,
         onClick: () => {
           logout();
-          navigate('/login');
+          navigate('/');
         },
       },
     ],

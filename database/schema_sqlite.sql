@@ -111,6 +111,18 @@ CREATE TABLE IF NOT EXISTS family_relations (
     CHECK (parent_user_id <> child_user_id)
 );
 
+-- Запрос на семейную связь: ребёнок подтверждает родителя перед появлением связи
+CREATE TABLE IF NOT EXISTS family_link_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parent_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    child_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    relationship_type TEXT NOT NULL DEFAULT 'PARENT',
+    status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'CONFIRMED', 'REJECTED')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    confirmed_at TEXT,
+    CHECK (parent_user_id <> child_user_id)
+);
+
 -- ============================================================================
 -- 3. ТРЕНЕРЫ И СПЕЦИАЛИЗАЦИИ
 -- ============================================================================

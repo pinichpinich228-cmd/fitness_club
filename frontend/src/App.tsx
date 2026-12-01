@@ -23,6 +23,12 @@ import { ClientNotifications } from './pages/Client/ClientNotifications';
 import { ClientProfile } from './pages/Client/ClientProfile';
 import { RoleSelectPage } from './pages/Client/RoleSelectPage';
 import { ClientLoginPage, ClientRegisterPage } from './pages/Client/ClientAuthPage';
+import { GuestLayout } from './pages/Guest/GuestLayout';
+import { GuestHome } from './pages/Guest/GuestHome';
+import { GuestClubs } from './pages/Guest/GuestClubs';
+import { GuestSchedule } from './pages/Guest/GuestSchedule';
+import { GuestTrainers } from './pages/Guest/GuestTrainers';
+import { GuestTrainerProfile } from './pages/Guest/GuestTrainerProfile';
 
 const LoadingScreen: React.FC = () => (
   <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -56,14 +62,28 @@ const ClientProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childre
   }
 
   if (!user) {
-    return <Navigate to="/register" replace />;
+    return <Navigate to="/client/login" replace />;
   }
 
   if (user.role_code !== 'CLIENT') {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/admin" replace />;
   }
 
   return <>{children}</>;
+};
+
+const HomeGate: React.FC = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
+  if (!user) {
+    return <GuestHome />;
+  }
+
+  return <Navigate to={user.role_code === 'CLIENT' ? '/client' : '/admin'} replace />;
 };
 
 export const App: React.FC = () => {
@@ -71,10 +91,19 @@ export const App: React.FC = () => {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route element={<GuestLayout />}>
+            <Route index element={<HomeGate />} />
+            <Route path="clubs" element={<GuestClubs />} />
+            <Route path="schedule" element={<GuestSchedule />} />
+            <Route path="trainers" element={<GuestTrainers />} />
+            <Route path="trainers/:id" element={<GuestTrainerProfile />} />
+          </Route>
+
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RoleSelectPage />} />
           <Route path="/client/register" element={<ClientRegisterPage />} />
           <Route path="/client/login" element={<ClientLoginPage />} />
+
           <Route
             path="/client"
             element={
@@ -94,8 +123,9 @@ export const App: React.FC = () => {
             <Route path="notifications" element={<ClientNotifications />} />
             <Route path="profile" element={<ClientProfile />} />
           </Route>
+
           <Route
-            path="/"
+            path="/admin"
             element={
               <ProtectedRoute>
                 <AdminLayout />
@@ -110,6 +140,7 @@ export const App: React.FC = () => {
             <Route path="clubs" element={<ClubsPage />} />
             <Route path="payments" element={<PaymentsPage />} />
           </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

@@ -18,9 +18,9 @@ export const LoginPage: React.FC = () => {
     setError(null);
     try {
       await login(values.email, values.password);
-      navigate('/');
+      navigate('/admin');
     } catch (err: any) {
-      setError(err?.response?.data?.detail || 'Ошибка подключения к серверу API (проверьте, запущен ли бэкенд на порту 8000)');
+      setError(err?.response?.data?.detail || 'Ошибка подключения к серверу API (проверьте, запущен ли бэкенд на порту 8002)');
     } finally {
       setLoading(false);
     }
@@ -63,8 +63,14 @@ export const LoginPage: React.FC = () => {
           <Title level={3} style={{ margin: 0 }}>
             Prime Fitness CRM
           </Title>
-          <Text type="secondary">Вход в панель управления сетью клубов</Text>
+          <Text type="secondary">Вход в админ-панель сети клубов</Text>
         </div>
+
+        <Link to="/client/login" style={{ display: 'block', marginBottom: 18 }}>
+          <Button type="primary" block size="large" style={{ background: '#0f766e', borderColor: '#0f766e' }}>
+            Войти в личный кабинет
+          </Button>
+        </Link>
 
         {error && <Alert type="error" message={error} showIcon style={{ marginBottom: 16 }} />}
 

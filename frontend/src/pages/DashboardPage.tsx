@@ -70,7 +70,7 @@ export const DashboardPage: React.FC = () => {
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
-          <Card hoverable onClick={() => navigate('/memberships')}>
+          <Card hoverable onClick={() => navigate('/admin/memberships')}>
             <Statistic
               title="Активные абонементы"
               value={data?.total_active_members || 0}
@@ -79,7 +79,7 @@ export const DashboardPage: React.FC = () => {
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card hoverable onClick={() => navigate('/payments')}>
+          <Card hoverable onClick={() => navigate('/admin/payments')}>
             <Statistic
               title="Выручка (успешные оплаты)"
               value={data?.total_revenue_month || 0}
@@ -90,7 +90,7 @@ export const DashboardPage: React.FC = () => {
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card hoverable onClick={() => navigate('/schedule')}>
+          <Card hoverable onClick={() => navigate('/admin/schedule')}>
             <Statistic
               title="Сеансов в расписании"
               value={data?.today_sessions_count || 0}
@@ -121,7 +121,7 @@ export const DashboardPage: React.FC = () => {
           <Card
             title="Ближайшие групповые тренировки"
             extra={
-              <Button type="link" onClick={() => navigate('/schedule')}>
+              <Button type="link" onClick={() => navigate('/admin/schedule')}>
                 Все расписание
               </Button>
             }
@@ -150,7 +150,7 @@ export const DashboardPage: React.FC = () => {
           <Card
             title="Последние кассовые операции"
             extra={
-              <Button type="link" onClick={() => navigate('/payments')}>
+              <Button type="link" onClick={() => navigate('/admin/payments')}>
                 Журнал оплат
               </Button>
             }

@@ -57,3 +57,20 @@ class FamilyRelation(Base):
 
     parent = relationship("User", foreign_keys=[parent_user_id])
     child = relationship("User", foreign_keys=[child_user_id])
+
+
+class FamilyLinkRequest(Base):
+    """Запрос на связывание профилей: ребёнок должен подтвердить родителя."""
+
+    __tablename__ = "family_link_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    parent_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    child_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    relationship_type = Column(String(50), default="PARENT", nullable=False)
+    status = Column(String(20), default="PENDING", nullable=False)  # PENDING / CONFIRMED / REJECTED
+    created_at = Column(String(50), nullable=False)
+    confirmed_at = Column(String(50), nullable=True)
+
+    parent = relationship("User", foreign_keys=[parent_user_id])
+    child = relationship("User", foreign_keys=[child_user_id])

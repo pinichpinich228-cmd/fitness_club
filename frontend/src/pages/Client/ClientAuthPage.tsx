@@ -108,15 +108,15 @@ export const ClientAuthPage: React.FC<ClientAuthPageProps> = ({ mode }) => {
           </div>
 
           <div className="client-role-grid" style={{ marginBottom: 22 }}>
+            <button type="button" className="client-role-card client-role-card-primary">
+              <span className="client-role-icon">💚</span>
+              <strong>Клиент</strong>
+              <span>Личный кабинет участника клуба</span>
+            </button>
             <button type="button" className="client-role-card" onClick={() => navigate('/login')}>
               <span className="client-role-icon">🛡️</span>
               <strong>Администратор</strong>
               <span>Открыть админ-панель</span>
-            </button>
-            <button type="button" className="client-role-card" style={{ borderColor: 'var(--pf-teal)' }}>
-              <span className="client-role-icon">💚</span>
-              <strong>Клиент</strong>
-              <span>Личный кабинет участника клуба</span>
             </button>
           </div>
 

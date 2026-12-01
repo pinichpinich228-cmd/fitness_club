@@ -30,6 +30,7 @@ DROP TABLE IF EXISTS membership_tariffs CASCADE;
 DROP TABLE IF EXISTS trainer_specializations CASCADE;
 DROP TABLE IF EXISTS specializations CASCADE;
 DROP TABLE IF EXISTS trainer_profiles CASCADE;
+DROP TABLE IF EXISTS family_link_requests CASCADE;
 DROP TABLE IF EXISTS family_relations CASCADE;
 DROP TABLE IF EXISTS client_profiles CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
@@ -265,6 +266,18 @@ CREATE TABLE family_relations (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_parent_child UNIQUE (parent_user_id, child_user_id),
     CONSTRAINT chk_parent_not_child CHECK (parent_user_id <> child_user_id)
+);
+
+-- Запрос на семейную связь: ребёнок подтверждает родителя перед появлением связи
+CREATE TABLE family_link_requests (
+    id SERIAL PRIMARY KEY,
+    parent_user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    child_user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    relationship_type VARCHAR(50) NOT NULL DEFAULT 'PARENT',
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'CONFIRMED', 'REJECTED')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    confirmed_at TIMESTAMPTZ,
+    CONSTRAINT chk_request_parent_not_child CHECK (parent_user_id <> child_user_id)
 );
 
 -- ============================================================================

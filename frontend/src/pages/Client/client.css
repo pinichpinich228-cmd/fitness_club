@@ -328,6 +328,10 @@
   font-size: 13px;
 }
 
+.client-stat-card {
+  text-align: center;
+}
+
 .client-btn {
   appearance: none;
   border: 1px solid transparent;
@@ -639,6 +643,16 @@
   transform: translateY(-2px);
   border-color: var(--pf-teal);
   box-shadow: 0 12px 24px rgba(15, 118, 110, 0.1);
+}
+
+.client-role-card-primary {
+  border-color: var(--pf-teal);
+  background: linear-gradient(145deg, #f0fdfa 0%, #ffffff 70%);
+  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.12);
+}
+
+.client-role-card-primary strong {
+  color: var(--pf-teal-dark);
 }
 
 .client-role-card strong {
@@ -1007,8 +1021,25 @@
     gap: 10px;
   }
 
+  .client-stats.client-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .client-stat-card {
+    padding: 10px 6px;
+    border-radius: 12px;
+  }
+
   .client-stat-value {
-    font-size: 26px;
+    font-size: 21px;
+    line-height: 1.15;
+  }
+
+  .client-stat-label {
+    margin-top: 3px;
+    font-size: 10px;
+    line-height: 1.25;
   }
 
   .client-btn {
@@ -1072,6 +1103,14 @@
 @media (max-width: 380px) {
   .client-brand-text strong {
     display: none;
+  }
+
+  .client-stat-value {
+    font-size: 18px;
+  }
+
+  .client-stat-label {
+    font-size: 9px;
   }
 
   .client-user .client-avatar {

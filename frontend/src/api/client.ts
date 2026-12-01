@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8002/api/v1';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -22,8 +22,9 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('pf_access_token');
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
+      const loginPath = window.location.pathname.startsWith('/client') ? '/client/login' : '/login';
+      if (window.location.pathname !== loginPath) {
+        window.location.href = loginPath;
       }
     }
     return Promise.reject(error);
