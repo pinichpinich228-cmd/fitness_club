@@ -302,31 +302,51 @@ def list_my_memberships(
         Membership.client_id.in_(client_ids)
     ).order_by(Membership.id.desc()).all()
 
-    return [
-        {
-            "id": membership.id,
-            "contract_number": membership.contract_number,
-            "client_id": membership.client_id,
-            "client_name": membership.client.full_name if membership.client else None,
-            "tariff_id": membership.tariff_id,
-            "tariff_name": membership.tariff.name if membership.tariff else None,
-            "price": membership.tariff.price if membership.tariff else None,
-            "is_freeze_allowed": membership.tariff.is_freeze_allowed if membership.tariff else 0,
-            "max_freeze_days": membership.tariff.max_freeze_days if membership.tariff else 0,
-            "min_freeze_duration": membership.tariff.min_freeze_duration if membership.tariff else 1,
-            "home_club_id": membership.home_club_id,
-            "home_club_name": membership.home_club.name if membership.home_club else None,
-            "start_date": membership.start_date,
-            "end_date": membership.end_date,
-            "original_end_date": membership.original_end_date,
-            "status": membership.status,
-            "remaining_freeze_days": membership.remaining_freeze_days,
-            "total_frozen_days": membership.total_frozen_days,
-            "purchased_at": membership.purchased_at,
-            "freezes": membership.freezes or [],
-        }
-        for membership in memberships
-    ]
+    today = datetime.now().date()
+    result = []
+    has_updates = False
+    for membership in memberships:
+        days_left = None
+        cur_status = membership.status
+        if membership.end_date:
+            try:
+                e_date = datetime.strptime(membership.end_date, "%Y-%m-%d").date()
+                days_left = (e_date - today).days
+                if days_left < 0 and cur_status == "ACTIVE":
+                    cur_status = "EXPIRED"
+                    membership.status = "EXPIRED"
+                    has_updates = True
+            except Exception:
+                pass
+
+        result.append(
+            {
+                "id": membership.id,
+                "contract_number": membership.contract_number,
+                "client_id": membership.client_id,
+                "client_name": membership.client.full_name if membership.client else None,
+                "tariff_id": membership.tariff_id,
+                "tariff_name": membership.tariff.name if membership.tariff else None,
+                "price": membership.tariff.price if membership.tariff else None,
+                "is_freeze_allowed": membership.tariff.is_freeze_allowed if membership.tariff else 0,
+                "max_freeze_days": membership.tariff.max_freeze_days if membership.tariff else 0,
+                "min_freeze_duration": membership.tariff.min_freeze_duration if membership.tariff else 1,
+                "home_club_id": membership.home_club_id,
+                "home_club_name": membership.home_club.name if membership.home_club else None,
+                "start_date": membership.start_date,
+                "end_date": membership.end_date,
+                "original_end_date": membership.original_end_date,
+                "status": cur_status,
+                "days_left": days_left,
+                "remaining_freeze_days": membership.remaining_freeze_days,
+                "total_frozen_days": membership.total_frozen_days,
+                "purchased_at": membership.purchased_at,
+                "freezes": membership.freezes or [],
+            }
+        )
+    if has_updates:
+        db.commit()
+    return result
 
 
 @router.get("/family", summary="Моя семья (дети)")

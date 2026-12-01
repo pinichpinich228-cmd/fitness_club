@@ -170,7 +170,7 @@ export const ClientSchedule: React.FC = () => {
         `/client-portal/bookings/${bookingId}/cancel?reason=${encodeURIComponent('Отменено клиентом через личный кабинет')}`,
       );
       setMessage(response.data.message || 'Запись отменена');
-      const [bookingsRes, sessionsRes] = await Promise.all([
+      const [bookingsRes] = await Promise.all([
         api.get<ClientBooking[]>('/client-portal/bookings'),
         loadSessions(),
       ]);

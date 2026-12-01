@@ -134,6 +134,13 @@ export const ClientMembership: React.FC = () => {
             const homeClubName = membership.home_club_name
               ? clubLabel({ name: membership.home_club_name, city_name: homeClub?.city_name })
               : '—';
+            const effectiveStatus =
+              membership.status === 'ACTIVE' &&
+              membership.days_left !== undefined &&
+              membership.days_left !== null &&
+              membership.days_left < 0
+                ? 'EXPIRED'
+                : membership.status;
             return (
             <div className="client-card" key={membership.id}>
               <div className="client-card-head">
@@ -141,8 +148,8 @@ export const ClientMembership: React.FC = () => {
                   <h2 className="client-card-title">{membership.tariff_name || 'Абонемент'}</h2>
                   <p className="client-card-subtitle">Договор {membership.contract_number}</p>
                 </div>
-                <span className={`client-chip client-chip-${statusTone(membership.status)}`}>
-                  {statusLabel(membership.status)}
+                <span className={`client-chip client-chip-${statusTone(effectiveStatus)}`}>
+                  {statusLabel(effectiveStatus)}
                 </span>
               </div>
 
@@ -150,6 +157,15 @@ export const ClientMembership: React.FC = () => {
                 <span>Клуб: {homeClubName}</span>
                 <span>С {formatDate(membership.start_date)}</span>
                 <span>По {formatDate(membership.end_date)}</span>
+                {membership.days_left !== undefined && membership.days_left !== null && (
+                  <span>
+                    {membership.days_left > 0
+                      ? `Осталось ${membership.days_left} дн.`
+                      : membership.days_left === 0
+                      ? 'Истекает сегодня'
+                      : `Истёк ${Math.abs(membership.days_left)} дн. назад`}
+                  </span>
+                )}
                 <span>{formatMoney(membership.price)}</span>
                 {membership.client_name && <span>Владелец: {membership.client_name}</span>}
               </div>
@@ -165,12 +181,12 @@ export const ClientMembership: React.FC = () => {
               </div>
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
-                {membership.status === 'ACTIVE' && membership.is_freeze_allowed === 1 && (
+                {effectiveStatus === 'ACTIVE' && membership.is_freeze_allowed === 1 && (
                   <button type="button" className="client-btn client-btn-outline" onClick={() => openFreeze(membership)}>
                     Заморозить
                   </button>
                 )}
-                {membership.status === 'FROZEN' && (
+                {effectiveStatus === 'FROZEN' && (
                   <button type="button" className="client-btn client-btn-primary" onClick={() => handleUnfreeze(membership.id)}>
                     Разморозить
                   </button>

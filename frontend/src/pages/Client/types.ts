@@ -77,6 +77,7 @@ export interface ClientMembership {
   end_date: string;
   original_end_date: string;
   status: string;
+  days_left?: number | null;
   remaining_freeze_days: number;
   total_frozen_days: number;
   purchased_at: string;

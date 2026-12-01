@@ -152,6 +152,13 @@ def create_booking(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    role_code = current_user.role.code if current_user.role else ""
+    if role_code == "SALES_MANAGER":
+        raise HTTPException(
+            status_code=403,
+            detail="Отдел продаж не может записывать клиентов на тренировки",
+        )
+
     # Если передан client_id (админ записывает клиента или родитель ребенка)
     target_client_id = current_user.id
     if payload:
@@ -159,7 +166,6 @@ def create_booking(
             raise HTTPException(status_code=400, detail="Несовпадение сессии в адресе и теле запроса")
 
         if payload.client_id and payload.client_id != current_user.id:
-            role_code = current_user.role.code if current_user.role else ""
             if role_code == "CLIENT":
                 allowed_child = db.query(FamilyRelation).filter(
                     FamilyRelation.parent_user_id == current_user.id,

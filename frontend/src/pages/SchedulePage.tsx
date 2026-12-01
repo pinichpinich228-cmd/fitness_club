@@ -30,6 +30,7 @@ import {
 } from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { WorkoutSession, Club, Client, Booking, WaitlistEntry, Trainer, Workout, Room } from '../types';
 
 const { Text } = Typography;
@@ -57,6 +58,9 @@ const WAITLIST_STATUS_MAP: Record<string, { label: string; color: string }> = {
 };
 
 export const SchedulePage: React.FC = () => {
+  const { user } = useAuth();
+  const canManageSchedule = user?.role_code === 'NETWORK_ADMIN' || user?.role_code === 'CLUB_ADMIN';
+
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -285,22 +289,26 @@ export const SchedulePage: React.FC = () => {
           <Button icon={<ReloadOutlined />} onClick={() => loadSessions(selectedClub, selectedDate, sortOrder)}>
             Обновить
           </Button>
-          <Button icon={<AppstoreAddOutlined />} onClick={() => setWorkoutModalOpen(true)}>
-            + Программа
-          </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setSessionModalOpen(true)}>
-            + Тренировка
-          </Button>
-          <Button
-            type="primary"
-            ghost
-            onClick={() => {
-              bookForm.resetFields();
-              setBookModalOpen(true);
-            }}
-          >
-            Записать клиента
-          </Button>
+          {canManageSchedule && (
+            <>
+              <Button icon={<AppstoreAddOutlined />} onClick={() => setWorkoutModalOpen(true)}>
+                + Программа
+              </Button>
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => setSessionModalOpen(true)}>
+                + Тренировка
+              </Button>
+              <Button
+                type="primary"
+                ghost
+                onClick={() => {
+                  bookForm.resetFields();
+                  setBookModalOpen(true);
+                }}
+              >
+                Записать клиента
+              </Button>
+            </>
+          )}
         </Space>
       }
     >
@@ -392,17 +400,19 @@ export const SchedulePage: React.FC = () => {
                 <Button size="small" icon={<EyeOutlined />} onClick={() => openSessionDetails(record)}>
                   Участники
                 </Button>
-                <Button
-                  size="small"
-                  type="primary"
-                  ghost
-                  onClick={() => {
-                    bookForm.setFieldsValue({ session_id: record.id });
-                    setBookModalOpen(true);
-                  }}
-                >
-                  + Запись
-                </Button>
+                {canManageSchedule && (
+                  <Button
+                    size="small"
+                    type="primary"
+                    ghost
+                    onClick={() => {
+                      bookForm.setFieldsValue({ session_id: record.id });
+                      setBookModalOpen(true);
+                    }}
+                  >
+                    + Запись
+                  </Button>
+                )}
               </Space>
             ),
           },

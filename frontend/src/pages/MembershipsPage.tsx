@@ -16,6 +16,9 @@ import {
   Popconfirm,
   message,
   Typography,
+  Row,
+  Col,
+  Dropdown,
 } from 'antd';
 import {
   PauseCircleOutlined,
@@ -23,10 +26,16 @@ import {
   PlusOutlined,
   ReloadOutlined,
   EditOutlined,
+  DollarOutlined,
+  DownOutlined,
+  IdcardOutlined,
 } from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import { api } from '../api/client';
-import { Membership, Tariff } from '../types';
+import { useAuth } from '../context/AuthContext';
+import { Membership, Tariff, Club, Client } from '../types';
+import { RenewMembershipModal } from '../components/RenewMembershipModal';
+import { IssueMembershipModal } from '../components/IssueMembershipModal';
 
 const { RangePicker } = DatePicker;
 const { Text } = Typography;
@@ -39,9 +48,35 @@ const STATUS_MAP: Record<string, { label: string; color: string }> = {
   TERMINATED: { label: 'Расторгнут', color: 'red' },
 };
 
+const formatDaysLeft = (days?: number | null) => {
+  if (days === undefined || days === null) return null;
+  if (days > 0) {
+    const lastTwo = days % 100;
+    const lastOne = days % 10;
+    let word = 'дней';
+    if (lastTwo >= 11 && lastTwo <= 19) word = 'дней';
+    else if (lastOne === 1) word = 'день';
+    else if (lastOne >= 2 && lastOne <= 4) word = 'дня';
+
+    if (days <= 7) return { text: `Истекает: ${days} ${word}`, color: 'volcano' };
+    if (days <= 30) return { text: `Осталось: ${days} ${word}`, color: 'orange' };
+    return { text: `Осталось: ${days} ${word}`, color: 'green' };
+  } else if (days === 0) {
+    return { text: 'Истекает сегодня!', color: 'red' };
+  } else {
+    const abs = Math.abs(days);
+    return { text: `Истёк ${abs} дн. назад`, color: 'default' };
+  }
+};
+
 export const MembershipsPage: React.FC = () => {
+  const { user } = useAuth();
+  const canManageTariffs = user?.role_code === 'NETWORK_ADMIN' || user?.role_code === 'SALES_MANAGER';
+
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [tariffs, setTariffs] = useState<Tariff[]>([]);
+  const [clubs, setClubs] = useState<Club[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
   const [statusFilter, setStatusFilter] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
 
@@ -49,6 +84,13 @@ export const MembershipsPage: React.FC = () => {
   const [freezeTarget, setFreezeTarget] = useState<Membership | null>(null);
   const [freezing, setFreezing] = useState(false);
   const [freezeForm] = Form.useForm();
+
+  // Renew modal
+  const [renewTarget, setRenewTarget] = useState<Membership | null>(null);
+  const [renewOpen, setRenewOpen] = useState(false);
+
+  // Issue modal
+  const [issueModalOpen, setIssueModalOpen] = useState(false);
 
   // Create Tariff Modal
   const [tariffModalOpen, setTariffModalOpen] = useState(false);
@@ -64,12 +106,16 @@ export const MembershipsPage: React.FC = () => {
   const loadData = async (status?: string) => {
     setLoading(true);
     try {
-      const [memRes, tarRes] = await Promise.all([
+      const [memRes, tarRes, clubRes, clientRes] = await Promise.all([
         api.get<Membership[]>('/memberships/', { params: status ? { status } : undefined }),
         api.get<Tariff[]>('/memberships/tariffs'),
+        api.get<Club[]>('/clubs/'),
+        api.get<Client[]>('/clients/'),
       ]);
       setMemberships(memRes.data);
       setTariffs(tarRes.data);
+      setClubs(clubRes.data);
+      setClients(clientRes.data);
     } catch {
       message.error('Не удалось загрузить абонементы');
     } finally {
@@ -201,6 +247,13 @@ export const MembershipsPage: React.FC = () => {
                       Обновить
                     </Button>
                   </Space>
+                  <Button
+                    type="primary"
+                    icon={<PlusOutlined />}
+                    onClick={() => setIssueModalOpen(true)}
+                  >
+                    Оформить абонемент
+                  </Button>
                 </div>
 
                 <Table
@@ -216,11 +269,21 @@ export const MembershipsPage: React.FC = () => {
                     {
                       title: 'Срок действия',
                       key: 'dates',
-                      render: (_, r) => (
-                        <span>
-                          {r.start_date} → <b>{r.end_date}</b>
-                        </span>
-                      ),
+                      render: (_, r) => {
+                        const daysInfo = formatDaysLeft(r.days_left);
+                        return (
+                          <div>
+                            <div>
+                              {r.start_date} → <b>{r.end_date}</b>
+                            </div>
+                            {daysInfo && (
+                              <Tag color={daysInfo.color} style={{ fontSize: 11, marginTop: 3 }}>
+                                {daysInfo.text}
+                              </Tag>
+                            )}
+                          </div>
+                        );
+                      },
                     },
                     {
                       title: 'Остаток заморозки',
@@ -241,8 +304,12 @@ export const MembershipsPage: React.FC = () => {
                       title: 'Статус',
                       dataIndex: 'status',
                       key: 'status',
-                      render: (st: string) => {
-                        const info = STATUS_MAP[st] || { label: st, color: 'default' };
+                      render: (st: string, r) => {
+                        const actualStatus =
+                          r.days_left !== undefined && r.days_left !== null && r.days_left < 0 && st === 'ACTIVE'
+                            ? 'EXPIRED'
+                            : st;
+                        const info = STATUS_MAP[actualStatus] || { label: actualStatus, color: 'default' };
                         return <Tag color={info.color}>{info.label}</Tag>;
                       },
                     },
@@ -251,6 +318,18 @@ export const MembershipsPage: React.FC = () => {
                       key: 'actions',
                       render: (_, r) => (
                         <Space>
+                          <Button
+                            size="small"
+                            type="primary"
+                            icon={<DollarOutlined />}
+                            style={{ backgroundColor: '#52c41a', borderColor: '#52c41a' }}
+                            onClick={() => {
+                              setRenewTarget(r);
+                              setRenewOpen(true);
+                            }}
+                          >
+                            Продлить
+                          </Button>
                           {r.status === 'FROZEN' ? (
                             <Popconfirm
                               title="Разморозить абонемент?"
@@ -292,27 +371,134 @@ export const MembershipsPage: React.FC = () => {
             label: 'Тарифная сетка сети',
             children: (
               <>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-                  <Button type="primary" icon={<PlusOutlined />} onClick={() => setTariffModalOpen(true)}>
-                    Создать тариф
-                  </Button>
-                </div>
+                {canManageTariffs && (
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+                    <Button type="primary" icon={<PlusOutlined />} onClick={() => setTariffModalOpen(true)}>
+                      Создать тариф
+                    </Button>
+                  </div>
+                )}
 
                 <Table
                   loading={loading}
                   dataSource={tariffs}
                   rowKey="id"
                   pagination={false}
+                  expandable={{
+                    expandedRowRender: (record) => {
+                      const p1m = Math.round(record.price / 12 / 100) * 100 || Math.round(record.price * 0.12);
+                      const p3m = Math.round((record.price * 0.3) / 100) * 100;
+                      const p6m = Math.round((record.price * 0.55) / 100) * 100;
+                      const p1y = record.price;
+                      return (
+                        <div style={{ padding: '12px 16px', background: '#fafafa', borderRadius: 8, border: '1px solid #f0f0f0' }}>
+                          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 10 }}>
+                            Прейскурант тарифа «{record.name}» по срокам действия:
+                          </div>
+                          <Row gutter={16}>
+                            <Col xs={24} sm={12} md={6}>
+                              <Card size="small" title="1 месяц" style={{ marginBottom: 8 }}>
+                                <div style={{ fontSize: 16, fontWeight: 700, color: '#262626' }}>
+                                  {p1m.toLocaleString('ru-RU')} ₽
+                                </div>
+                                <div style={{ fontSize: 11, color: '#8c8c8c' }}>30 дней (пробный)</div>
+                              </Card>
+                            </Col>
+                            <Col xs={24} sm={12} md={6}>
+                              <Card size="small" title="3 месяца" style={{ marginBottom: 8 }}>
+                                <div style={{ fontSize: 16, fontWeight: 700, color: '#262626' }}>
+                                  {p3m.toLocaleString('ru-RU')} ₽
+                                </div>
+                                <div style={{ fontSize: 11, color: '#8c8c8c' }}>90 дней (сезонный)</div>
+                              </Card>
+                            </Col>
+                            <Col xs={24} sm={12} md={6}>
+                              <Card size="small" title="6 месяцев" style={{ marginBottom: 8 }}>
+                                <div style={{ fontSize: 16, fontWeight: 700, color: '#262626' }}>
+                                  {p6m.toLocaleString('ru-RU')} ₽
+                                </div>
+                                <div style={{ fontSize: 11, color: '#8c8c8c' }}>180 дней (полугодовой)</div>
+                              </Card>
+                            </Col>
+                            <Col xs={24} sm={12} md={6}>
+                              <Card size="small" title="1 год (12 мес.)" style={{ borderColor: '#1677ff', marginBottom: 8 }}>
+                                <div style={{ fontSize: 16, fontWeight: 700, color: '#1677ff' }}>
+                                  {p1y.toLocaleString('ru-RU')} ₽
+                                </div>
+                                <div style={{ fontSize: 11, color: '#1677ff' }}>365 дней (базовый годовой)</div>
+                              </Card>
+                            </Col>
+                          </Row>
+                        </div>
+                      );
+                    },
+                    rowExpandable: () => true,
+                  }}
                   columns={[
                     { title: 'Название тарифа', dataIndex: 'name', key: 'name', render: (v) => <b>{v}</b> },
                     { title: 'Код', dataIndex: 'code', key: 'code', render: (v) => <Tag>{v}</Tag> },
                     {
-                      title: 'Стоимость',
-                      dataIndex: 'price',
+                      title: 'Стоимость (раскрывающийся список)',
                       key: 'price',
-                      render: (v: number) => <b>{v.toLocaleString('ru-RU')} ₽</b>,
+                      render: (_, r) => {
+                        const p1m = Math.round(r.price / 12 / 100) * 100 || Math.round(r.price * 0.12);
+                        const p3m = Math.round((r.price * 0.3) / 100) * 100;
+                        const p6m = Math.round((r.price * 0.55) / 100) * 100;
+                        const p1y = r.price;
+
+                        const items = [
+                          {
+                            key: '1m',
+                            label: (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
+                                <span>1 месяц (30 дн.):</span>
+                                <b>{p1m.toLocaleString('ru-RU')} ₽</b>
+                              </div>
+                            ),
+                          },
+                          {
+                            key: '3m',
+                            label: (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
+                                <span>3 месяца (90 дн.):</span>
+                                <b>{p3m.toLocaleString('ru-RU')} ₽</b>
+                              </div>
+                            ),
+                          },
+                          {
+                            key: '6m',
+                            label: (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
+                                <span>6 месяцев (180 дн.):</span>
+                                <b>{p6m.toLocaleString('ru-RU')} ₽</b>
+                              </div>
+                            ),
+                          },
+                          {
+                            key: '1y',
+                            label: (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: '#1677ff' }}>
+                                <span>1 год (365 дн.):</span>
+                                <b>{p1y.toLocaleString('ru-RU')} ₽</b>
+                              </div>
+                            ),
+                          },
+                        ];
+
+                        return (
+                          <div>
+                            <Dropdown menu={{ items }} trigger={['click', 'hover']}>
+                              <Button size="small" type="dashed">
+                                от {p1m.toLocaleString('ru-RU')} ₽ / мес <DownOutlined style={{ fontSize: 10 }} />
+                              </Button>
+                            </Dropdown>
+                            <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 3 }}>
+                              год: <b>{p1y.toLocaleString('ru-RU')} ₽</b>
+                            </div>
+                          </div>
+                        );
+                      },
                     },
-                    { title: 'Срок (дней)', dataIndex: 'duration_days', key: 'duration' },
                     {
                       title: 'Формат посещения',
                       dataIndex: 'is_multiclub',
@@ -332,19 +518,23 @@ export const MembershipsPage: React.FC = () => {
                           <Tag color="red">Запрещена</Tag>
                         ),
                     },
-                    {
-                      title: 'Действия',
-                      key: 'actions',
-                      render: (_, t) => (
-                        <Button
-                          size="small"
-                          icon={<EditOutlined />}
-                          onClick={() => openEditTariffModal(t)}
-                        >
-                          Редактировать
-                        </Button>
-                      ),
-                    },
+                    ...(canManageTariffs
+                      ? [
+                          {
+                            title: 'Действия',
+                            key: 'actions',
+                            render: (_: any, t: Tariff) => (
+                              <Button
+                                size="small"
+                                icon={<EditOutlined />}
+                                onClick={() => openEditTariffModal(t)}
+                              >
+                                Редактировать
+                              </Button>
+                            ),
+                          },
+                        ]
+                      : []),
                   ]}
                 />
               </>
@@ -420,12 +610,12 @@ export const MembershipsPage: React.FC = () => {
           }}
         >
           <Form.Item label="Название тарифа" name="name" rules={[{ required: true, message: 'Введите название' }]}>
-            <Input placeholder="Prime Platinum 12M" />
+            <Input placeholder="Prime Platinum" />
           </Form.Item>
 
           <Space style={{ width: '100%' }} size={12}>
             <Form.Item label="Код тарифа (системный)" name="code" rules={[{ required: true, message: 'Введите код' }]} style={{ flex: 1 }}>
-              <Input placeholder="PLATINUM_12M" />
+              <Input placeholder="PLATINUM" />
             </Form.Item>
             <Form.Item label="Стоимость (RUB)" name="price" rules={[{ required: true, message: 'Укажите цену' }]} style={{ width: 180 }}>
               <InputNumber min={0} step={1000} style={{ width: '100%' }} />
@@ -514,6 +704,30 @@ export const MembershipsPage: React.FC = () => {
           </Form.Item>
         </Form>
       </Modal>
+
+      {/* Модальное окно продления абонемента */}
+      <RenewMembershipModal
+        membership={renewTarget}
+        tariffs={tariffs}
+        open={renewOpen}
+        onClose={() => {
+          setRenewOpen(false);
+          setRenewTarget(null);
+        }}
+        onSuccess={() => {
+          loadData(statusFilter);
+        }}
+      />
+
+      {/* Модальное окно оформления нового абонемента */}
+      <IssueMembershipModal
+        open={issueModalOpen}
+        onClose={() => setIssueModalOpen(false)}
+        onSuccess={() => loadData(statusFilter)}
+        clients={clients}
+        tariffs={tariffs}
+        clubs={clubs}
+      />
     </Card>
   );
 };

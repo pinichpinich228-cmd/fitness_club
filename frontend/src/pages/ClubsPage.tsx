@@ -28,6 +28,7 @@ import {
   MailOutlined,
 } from '@ant-design/icons';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { Club, Facility } from '../types';
 
 const { Title, Text, Paragraph } = Typography;
@@ -48,6 +49,9 @@ interface City {
 }
 
 export const ClubsPage: React.FC = () => {
+  const { user } = useAuth();
+  const isNetworkAdmin = user?.role_code === 'NETWORK_ADMIN';
+
   const [clubs, setClubs] = useState<Club[]>([]);
   const [cities, setCities] = useState<City[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
@@ -154,9 +158,11 @@ export const ClubsPage: React.FC = () => {
           <Button icon={<ReloadOutlined />} onClick={loadData}>
             Обновить
           </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-            Добавить клуб
-          </Button>
+          {isNetworkAdmin && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+              Добавить клуб
+            </Button>
+          )}
         </Space>
       </div>
 
@@ -170,14 +176,16 @@ export const ClubsPage: React.FC = () => {
                   <Tag color={club.is_active === 1 ? 'green' : 'default'}>
                     {club.is_active === 1 ? 'Открыт' : 'Закрыт'}
                   </Tag>
-                  <Button
-                    size="small"
-                    type="text"
-                    icon={<EditOutlined />}
-                    onClick={() => openEditModal(club)}
-                  >
-                    Редактировать
-                  </Button>
+                  {isNetworkAdmin && (
+                    <Button
+                      size="small"
+                      type="text"
+                      icon={<EditOutlined />}
+                      onClick={() => openEditModal(club)}
+                    >
+                      Редактировать
+                    </Button>
+                  )}
                 </Space>
               }
               style={{ height: '100%', borderRadius: 10 }}

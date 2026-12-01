@@ -66,6 +66,32 @@ class FreezeRequest(BaseModel):
     end_date: str
     reason: str
 
+class MembershipCreateRequest(BaseModel):
+    client_id: int
+    tariff_id: int
+    home_club_id: int
+    start_date: Optional[str] = None
+    duration_days: int = 365
+    amount: float
+    payment_method: str = "CARD_POS"
+
+class MembershipRenewRequest(BaseModel):
+    tariff_id: Optional[int] = None
+    duration_days: int
+    amount: float
+    payment_method: str = "CARD_POS"
+
+class MembershipRenewResponse(BaseModel):
+    success: bool
+    message: str
+    membership_id: int
+    contract_number: str
+    previous_end_date: str
+    new_end_date: str
+    payment_id: int
+    order_number: str
+    amount: float
+
 class MembershipResponse(BaseModel):
     id: int
     contract_number: str
@@ -79,6 +105,7 @@ class MembershipResponse(BaseModel):
     end_date: str
     original_end_date: str
     status: str
+    days_left: Optional[int] = None
     remaining_freeze_days: int
     total_frozen_days: int
     purchased_at: str

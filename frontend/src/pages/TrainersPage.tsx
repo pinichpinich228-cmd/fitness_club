@@ -29,11 +29,15 @@ import {
   EditOutlined,
 } from '@ant-design/icons';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { Trainer, Club, Specialization } from '../types';
 
 const { Title, Text, Paragraph } = Typography;
 
 export const TrainersPage: React.FC = () => {
+  const { user } = useAuth();
+  const canManageTrainers = user?.role_code === 'NETWORK_ADMIN' || user?.role_code === 'CLUB_ADMIN';
+
   const [trainers, setTrainers] = useState<Trainer[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [specializations, setSpecializations] = useState<Specialization[]>([]);
@@ -170,9 +174,11 @@ export const TrainersPage: React.FC = () => {
           <Button icon={<ReloadOutlined />} onClick={() => loadData(selectedClub)}>
             Обновить
           </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-            Добавить тренера
-          </Button>
+          {canManageTrainers && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+              Добавить тренера
+            </Button>
+          )}
         </Space>
       }
     >
@@ -184,14 +190,16 @@ export const TrainersPage: React.FC = () => {
               style={{ height: '100%', borderRadius: 10, display: 'flex', flexDirection: 'column' }}
               bodyStyle={{ flex: 1, display: 'flex', flexDirection: 'column' }}
               extra={
-                <Button
-                  size="small"
-                  type="text"
-                  icon={<EditOutlined />}
-                  onClick={() => openEditModal(tr)}
-                >
-                  Редактировать
-                </Button>
+                canManageTrainers ? (
+                  <Button
+                    size="small"
+                    type="text"
+                    icon={<EditOutlined />}
+                    onClick={() => openEditModal(tr)}
+                  >
+                    Редактировать
+                  </Button>
+                ) : null
               }
             >
               <div style={{ display: 'flex', gap: 16, marginBottom: 12 }}>
