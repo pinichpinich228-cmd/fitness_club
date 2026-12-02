@@ -490,7 +490,7 @@ def request_family_link(
     db.add(
         Notification(
             user_id=child.id,
-            notification_type="FAMILY_LINK_REQUEST",
+            notification_type="SYSTEM",
             title="Запрос на семейную связь",
             message=(
                 f"{current_user.full_name} хочет добавить ваш профиль в семью. "
@@ -545,7 +545,7 @@ def confirm_family_link(
     db.add(
         Notification(
             user_id=link_request.parent_user_id,
-            notification_type="FAMILY_LINK_CONFIRMED",
+            notification_type="SYSTEM",
             title="Запрос подтверждён",
             message=f"{current_user.full_name} подтвердил семейную связь. Профиль добавлен в вашу семью.",
             is_read=0,
@@ -591,7 +591,7 @@ def reject_family_link(
     db.add(
         Notification(
             user_id=link_request.parent_user_id,
-            notification_type="FAMILY_LINK_REJECTED",
+            notification_type="SYSTEM",
             title="Запрос отклонён",
             message=f"{current_user.full_name} отклонил запрос на семейную связь.",
             is_read=0,

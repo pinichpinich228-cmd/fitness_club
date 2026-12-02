@@ -9,6 +9,9 @@ const typeLabels: Record<string, string> = {
   SCHEDULE_CHANGE: 'Изменение расписания',
   BOOKING_CONFIRMED: 'Подтверждение записи',
   FREEZE_END: 'Окончание заморозки',
+  FREEZE_STATUS: 'Статус заморозки',
+  MEMBERSHIP_EXPIRING: 'Истекает абонемент',
+  SYSTEM: 'Системное',
 };
 
 export const ClientNotifications: React.FC = () => {

@@ -20,7 +20,7 @@ export const LoginPage: React.FC = () => {
       await login(values.email, values.password);
       navigate('/admin');
     } catch (err: any) {
-      setError(err?.response?.data?.detail || 'Ошибка подключения к серверу API (проверьте, запущен ли бэкенд на порту 8002)');
+      setError(err?.response?.data?.detail || 'Ошибка подключения к серверу API (проверьте, запущен ли бэкенд на порту 8000)');
     } finally {
       setLoading(false);
     }
