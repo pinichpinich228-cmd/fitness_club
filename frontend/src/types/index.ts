@@ -226,6 +226,7 @@ export interface DashboardKPIs {
   total_active_members: number;
   today_sessions_count: number;
   frozen_memberships_count: number;
+  pending_requests_count?: number;
   total_revenue_month: number;
   waitlist_active_count: number;
   recent_payments: {

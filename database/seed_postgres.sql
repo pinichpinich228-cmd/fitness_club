@@ -133,11 +133,11 @@ INSERT INTO trainer_specializations (trainer_id, specialization_id) VALUES
 
 -- 8. ТАРИФЫ
 INSERT INTO membership_tariffs (id, name, code, description, duration_days, price, is_multiclub, access_start_time, access_end_time, is_freeze_allowed, max_freeze_days, min_freeze_duration, is_children_only, is_active) VALUES
-(1, 'Prime Gold Multiclub', 'GOLD_MULTI', 'Безлимитный доступ во все клубы сети, бассейн, спа, 45 дней заморозки', 365, 120000.00, TRUE, '06:30:00', '23:30:00', TRUE, 45, 7, FALSE, TRUE),
-(2, 'Prime Silver Club', 'SILVER_SINGLE', 'Полный день в одном выбранном клубе сети, 30 дней заморозки', 365, 85000.00, FALSE, '07:00:00', '23:00:00', TRUE, 30, 7, FALSE, TRUE),
-(3, 'Morning Club', 'MORNING', 'Утреннее посещение до 16:00 в выбранном клубе, 14 дней заморозки', 180, 45000.00, FALSE, '07:00:00', '16:00:00', TRUE, 14, 7, FALSE, TRUE),
-(4, 'Prime Junior Kids', 'KIDS', 'Детская карта: доступ в детские студии, детский бассейн и секции', 180, 36000.00, FALSE, '09:00:00', '20:00:00', TRUE, 20, 5, TRUE, TRUE),
-(5, 'Test Drive', 'PROMO', 'Пробный абонемент без возможности заморозки', 30, 12000.00, FALSE, '07:00:00', '23:00:00', FALSE, 0, 0, FALSE, TRUE);
+(1, 'Золотой мультиклуб', 'GOLD_MULTI', 'Безлимитный доступ во все клубы сети, бассейн, спа, 45 дней заморозки', 365, 120000.00, TRUE, '06:30:00', '23:30:00', TRUE, 45, 7, FALSE, TRUE),
+(2, 'Серебряный клубный', 'SILVER_SINGLE', 'Полный день в одном выбранном клубе сети, 30 дней заморозки', 365, 85000.00, FALSE, '07:00:00', '23:00:00', TRUE, 30, 7, FALSE, TRUE),
+(3, 'Утренний клуб', 'MORNING', 'Утреннее посещение до 16:00 в выбранном клубе, 14 дней заморозки', 180, 45000.00, FALSE, '07:00:00', '16:00:00', TRUE, 14, 7, FALSE, TRUE),
+(4, 'Детский Юниор', 'KIDS', 'Детская карта: доступ в детские студии, детский бассейн и секции', 180, 36000.00, FALSE, '09:00:00', '20:00:00', TRUE, 20, 5, TRUE, TRUE),
+(5, 'Пробный визит', 'PROMO', 'Пробный абонемент без возможности заморозки', 30, 12000.00, FALSE, '07:00:00', '23:00:00', FALSE, 0, 0, FALSE, TRUE);
 
 INSERT INTO tariff_allowed_clubs (tariff_id, club_id) VALUES
 (2, 1), (2, 2), (2, 3), (2, 4),

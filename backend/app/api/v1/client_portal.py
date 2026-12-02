@@ -1,20 +1,23 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Optional
+import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.api.v1.memberships import validate_client_tariff_age
 from app.core.database import get_db
 from app.core.security import create_access_token, get_password_hash
 from app.models.clubs import Club, ClubFacility
 from app.models.cms import Notification
-from app.models.memberships import Membership
+from app.models.memberships import Membership, MembershipTariff
 from app.models.roles import Role
 from app.models.schedule import Booking, Waitlist
 from app.models.users import ClientProfile, FamilyLinkRequest, FamilyRelation, User
 from app.schemas.client_portal import (
+    ClientMembershipRequestCreate,
     ClientProfileUpdate,
     ClientRegisterRequest,
     ClientRegisterResponse,
@@ -360,6 +363,114 @@ def list_my_memberships(
     if has_updates:
         db.commit()
     return result
+
+
+@router.post("/membership-requests", summary="Подать заявку на оформление абонемента (без онлайн-оплаты)")
+def create_membership_request(
+    payload: ClientMembershipRequestCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    _ensure_client_user(current_user)
+    allowed_client_ids = _family_client_ids(current_user, db)
+    target_client_id = payload.client_id or current_user.id
+    if target_client_id not in allowed_client_ids:
+        raise HTTPException(status_code=403, detail="Можно подать заявку только на себя или своего ребёнка")
+
+    target_client = db.query(User).filter(User.id == target_client_id, User.is_active == 1).first()
+    if not target_client:
+        raise HTTPException(status_code=404, detail="Профиль клиента не найден")
+
+    tariff = db.query(MembershipTariff).filter(MembershipTariff.id == payload.tariff_id, MembershipTariff.is_active == 1).first()
+    if not tariff:
+        raise HTTPException(status_code=404, detail="Выбранный тариф не найден или неактивен")
+
+    club = db.query(Club).filter(Club.id == payload.home_club_id, Club.is_active == 1).first()
+    if not club:
+        raise HTTPException(status_code=404, detail="Выбранный клуб не найден")
+
+    validate_client_tariff_age(target_client, tariff)
+
+    existing_pending = db.query(Membership).filter(
+        Membership.client_id == target_client.id,
+        Membership.tariff_id == tariff.id,
+        Membership.status == "PENDING",
+    ).first()
+    if existing_pending:
+        raise HTTPException(
+            status_code=400,
+            detail="Заявка на этот тариф уже отправлена и ожидает подтверждения администратором",
+        )
+
+    now = datetime.now()
+    now_str = now.strftime("%Y-%m-%d %H:%M:%S")
+    today_date = now.date()
+    duration_days = payload.duration_days or tariff.duration_days or 30
+    end_date = today_date + timedelta(days=duration_days)
+    start_str = today_date.strftime("%Y-%m-%d")
+    end_str = end_date.strftime("%Y-%m-%d")
+    contract_num = f"REQ-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+
+    mem = Membership(
+        contract_number=contract_num,
+        client_id=target_client.id,
+        tariff_id=tariff.id,
+        home_club_id=club.id,
+        start_date=start_str,
+        end_date=end_str,
+        original_end_date=end_str,
+        status="PENDING",
+        remaining_freeze_days=tariff.max_freeze_days if tariff.is_freeze_allowed else 0,
+        total_frozen_days=0,
+        purchased_at=now_str,
+    )
+    db.add(mem)
+    db.flush()
+
+    staff_users = (
+        db.query(User)
+        .join(Role, User.role_id == Role.id)
+        .filter(
+            User.is_active == 1,
+            Role.code.in_(["NETWORK_ADMIN", "CLUB_ADMIN", "SALES_MANAGER"]),
+        )
+        .all()
+    )
+    comment_suffix = f" Комментарий: {payload.comment.strip()}" if payload.comment and payload.comment.strip() else ""
+    for staff in staff_users:
+        db.add(
+            Notification(
+                user_id=staff.id,
+                notification_type="SYSTEM",
+                title="Новая заявка на абонемент",
+                message=(
+                    f"Клиент {target_client.full_name} оставил(а) заявку {contract_num} на тариф «{tariff.name}» "
+                    f"(клуб «{club.name}», {duration_days} дн.).{comment_suffix}"
+                ),
+                is_read=0,
+                created_at=now_str,
+            )
+        )
+
+    db.commit()
+    db.refresh(mem)
+
+    return {
+        "success": True,
+        "message": "Заявка отправлена администратору клуба. После подтверждения абонемент станет активным.",
+        "id": mem.id,
+        "contract_number": mem.contract_number,
+        "status": mem.status,
+        "client_id": target_client.id,
+        "client_name": target_client.full_name,
+        "tariff_id": tariff.id,
+        "tariff_name": tariff.name,
+        "home_club_id": club.id,
+        "home_club_name": club.name,
+        "start_date": mem.start_date,
+        "end_date": mem.end_date,
+        "duration_days": duration_days,
+    }
 
 
 @router.get("/family", summary="Моя семья (дети)")

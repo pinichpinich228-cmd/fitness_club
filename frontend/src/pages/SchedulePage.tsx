@@ -27,6 +27,7 @@ import {
   ClockCircleOutlined,
   CalendarOutlined,
   AppstoreAddOutlined,
+  EditOutlined,
 } from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import { api } from '../api/client';
@@ -94,6 +95,16 @@ export const SchedulePage: React.FC = () => {
   const [workoutModalOpen, setWorkoutModalOpen] = useState(false);
   const [workoutSubmitting, setWorkoutSubmitting] = useState(false);
   const [workoutForm] = Form.useForm();
+
+  // Reschedule Session Modal
+  const [rescheduleTarget, setRescheduleTarget] = useState<WorkoutSession | null>(null);
+  const [rescheduleSubmitting, setRescheduleSubmitting] = useState(false);
+  const [rescheduleForm] = Form.useForm();
+
+  // Cancel Session Modal
+  const [cancelTarget, setCancelTarget] = useState<WorkoutSession | null>(null);
+  const [cancelSubmitting, setCancelSubmitting] = useState(false);
+  const [cancelForm] = Form.useForm();
 
   const loadSessions = async (clubId?: number, date?: Dayjs | null, order: 'asc' | 'desc' = 'asc') => {
     setLoading(true);
@@ -248,6 +259,58 @@ export const SchedulePage: React.FC = () => {
     }
   };
 
+  const openRescheduleModal = (session: WorkoutSession) => {
+    setRescheduleTarget(session);
+    const club = clubs.find((c) => c.id === session.club_id);
+    setAvailableRooms(club?.rooms || []);
+    rescheduleForm.setFieldsValue({
+      time_range: [dayjs(session.start_time), dayjs(session.end_time)],
+      room_id: session.room_id,
+      trainer_id: session.trainer_id,
+      reason: '',
+    });
+  };
+
+  const handleRescheduleSession = async (values: any) => {
+    if (!rescheduleTarget) return;
+    setRescheduleSubmitting(true);
+    try {
+      await api.post(`/schedule/sessions/${rescheduleTarget.id}/reschedule`, {
+        start_time: dayjs(values.time_range[0]).format('YYYY-MM-DD HH:mm:00'),
+        end_time: dayjs(values.time_range[1]).format('YYYY-MM-DD HH:mm:00'),
+        room_id: values.room_id,
+        trainer_id: values.trainer_id,
+        reason: values.reason || undefined,
+      });
+      message.success('Тренировка успешно перенесена! Клиенты получили уведомление.');
+      setRescheduleTarget(null);
+      rescheduleForm.resetFields();
+      loadSessions(selectedClub, selectedDate, sortOrder);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Не удалось перенести тренировку');
+    } finally {
+      setRescheduleSubmitting(false);
+    }
+  };
+
+  const handleCancelSession = async (values: any) => {
+    if (!cancelTarget) return;
+    setCancelSubmitting(true);
+    try {
+      const res = await api.post(`/schedule/sessions/${cancelTarget.id}/cancel`, {
+        reason: values.reason || 'Отменено администратором клуба',
+      });
+      message.success(res.data?.message || 'Тренировка отменена');
+      setCancelTarget(null);
+      cancelForm.resetFields();
+      loadSessions(selectedClub, selectedDate, sortOrder);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Не удалось отменить тренировку');
+    } finally {
+      setCancelSubmitting(false);
+    }
+  };
+
   return (
     <Card
       title="Расписание групповых программ и лист ожидания (FIFO)"
@@ -355,16 +418,21 @@ export const SchedulePage: React.FC = () => {
             width: 190,
             render: (_, record) => {
               const pct = Math.round((record.booked_count / record.capacity) * 100);
+              const isClosed = record.status === 'COMPLETED' || record.status === 'CANCELLED';
               return (
                 <div>
                   <Progress
                     percent={pct}
                     size="small"
-                    status={pct >= 100 ? 'exception' : 'active'}
+                    status={isClosed ? 'normal' : pct >= 100 ? 'exception' : 'active'}
                     format={() => `${record.booked_count} из ${record.capacity}`}
                   />
                   <div style={{ fontSize: 11, color: '#8c8c8c' }}>
-                    Свободно: {Math.max(0, record.capacity - record.booked_count)} мест
+                    {record.status === 'COMPLETED'
+                      ? 'Занятие завершено'
+                      : record.status === 'CANCELLED'
+                      ? 'Занятие отменено'
+                      : `Свободно: ${Math.max(0, record.capacity - record.booked_count)} мест`}
                   </div>
                 </div>
               );
@@ -374,14 +442,18 @@ export const SchedulePage: React.FC = () => {
             title: 'Лист ожидания',
             dataIndex: 'waitlist_count',
             key: 'waitlist_count',
-            render: (cnt: number) =>
-              cnt > 0 ? (
+            render: (cnt: number, record) => {
+              if (record.status === 'COMPLETED' || record.status === 'CANCELLED') {
+                return <Tag color="default">Закрыта</Tag>;
+              }
+              return cnt > 0 ? (
                 <Tag color="orange" icon={<ClockCircleOutlined />}>
                   В очереди: {cnt} чел.
                 </Tag>
               ) : (
                 <Tag color="default">Очередь пуста</Tag>
-              ),
+              );
+            },
           },
           {
             title: 'Статус',
@@ -395,26 +467,50 @@ export const SchedulePage: React.FC = () => {
           {
             title: 'Действия',
             key: 'actions',
-            render: (_, record) => (
-              <Space>
-                <Button size="small" icon={<EyeOutlined />} onClick={() => openSessionDetails(record)}>
-                  Участники
-                </Button>
-                {canManageSchedule && (
-                  <Button
-                    size="small"
-                    type="primary"
-                    ghost
-                    onClick={() => {
-                      bookForm.setFieldsValue({ session_id: record.id });
-                      setBookModalOpen(true);
-                    }}
-                  >
-                    + Запись
+            render: (_, record) => {
+              const canModifySession =
+                canManageSchedule && record.status !== 'COMPLETED' && record.status !== 'CANCELLED';
+              return (
+                <Space wrap size={[6, 6]}>
+                  <Button size="small" icon={<EyeOutlined />} onClick={() => openSessionDetails(record)}>
+                    Участники
                   </Button>
-                )}
-              </Space>
-            ),
+                  {canModifySession && (
+                    <>
+                      <Button
+                        size="small"
+                        type="primary"
+                        ghost
+                        onClick={() => {
+                          bookForm.setFieldsValue({ session_id: record.id });
+                          setBookModalOpen(true);
+                        }}
+                      >
+                        + Запись
+                      </Button>
+                      <Button
+                        size="small"
+                        icon={<EditOutlined />}
+                        onClick={() => openRescheduleModal(record)}
+                      >
+                        Перенести
+                      </Button>
+                      <Button
+                        size="small"
+                        danger
+                        icon={<CloseCircleOutlined />}
+                        onClick={() => {
+                          setCancelTarget(record);
+                          cancelForm.setFieldsValue({ reason: 'Отменено администратором клуба' });
+                        }}
+                      >
+                        Отменить
+                      </Button>
+                    </>
+                  )}
+                </Space>
+              );
+            },
           },
         ]}
       />
@@ -715,6 +811,84 @@ export const SchedulePage: React.FC = () => {
 
           <Form.Item label="Описание программы" name="description">
             <Input.TextArea rows={2} placeholder="Подробное описание упражнений, пользы и целевой аудитории" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Модалка: Перенос тренировки */}
+      <Modal
+        title={rescheduleTarget ? `Перенести тренировку: ${rescheduleTarget.workout_name}` : 'Перенести тренировку'}
+        open={!!rescheduleTarget}
+        onCancel={() => {
+          setRescheduleTarget(null);
+          rescheduleForm.resetFields();
+        }}
+        onOk={() => rescheduleForm.submit()}
+        confirmLoading={rescheduleSubmitting}
+        okText="Сохранить перенос"
+        cancelText="Назад"
+        width={520}
+      >
+        <Form form={rescheduleForm} layout="vertical" onFinish={handleRescheduleSession}>
+          <Form.Item
+            label="Новые дата и время (Начало — Окончание)"
+            name="time_range"
+            rules={[{ required: true, message: 'Выберите новое время тренировки' }]}
+          >
+            <DatePicker.RangePicker
+              showTime={{ format: 'HH:mm' }}
+              format="YYYY-MM-DD HH:mm"
+              style={{ width: '100%' }}
+              placeholder={['Новое начало', 'Новое окончание']}
+            />
+          </Form.Item>
+          <Form.Item label="Зал / Студия" name="room_id" rules={[{ required: true, message: 'Выберите зал' }]}>
+            <Select
+              options={availableRooms.map((r) => ({
+                label: `${r.name} (вместимость ${r.capacity} чел.)`,
+                value: r.id,
+              }))}
+            />
+          </Form.Item>
+          <Form.Item label="Инструктор" name="trainer_id" rules={[{ required: true, message: 'Выберите инструктора' }]}>
+            <Select
+              options={trainers.map((t) => ({
+                label: `${t.full_name} (${t.title})`,
+                value: t.user_id,
+              }))}
+            />
+          </Form.Item>
+          <Form.Item label="Причина / комментарий для клиентов" name="reason">
+            <Input placeholder="Например: замена инструктора или техническое обслуживание зала" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Модалка: Отмена тренировки */}
+      <Modal
+        title={cancelTarget ? `Отменить тренировку: ${cancelTarget.workout_name}` : 'Отменить тренировку'}
+        open={!!cancelTarget}
+        onCancel={() => {
+          setCancelTarget(null);
+          cancelForm.resetFields();
+        }}
+        onOk={() => cancelForm.submit()}
+        confirmLoading={cancelSubmitting}
+        okText="Подтвердить отмену"
+        okButtonProps={{ danger: true }}
+        cancelText="Назад"
+      >
+        <p>
+          Все активные записи клиентов ({cancelTarget?.booked_count || 0}) и лист ожидания ({cancelTarget?.waitlist_count || 0})
+          будут автоматически отменены, а клиенты получат уведомление.
+        </p>
+        <Form form={cancelForm} layout="vertical" onFinish={handleCancelSession}>
+          <Form.Item
+            label="Причина отмены"
+            name="reason"
+            rules={[{ required: true, message: 'Укажите причину отмены' }]}
+          >
+            <Input placeholder="Например: болезнь инструктора или закрытие зала" />
           </Form.Item>
         </Form>
       </Modal>

@@ -121,13 +121,17 @@ export const ClientsPage: React.FC = () => {
 
   // Issue New Membership Modal (for clients without tariffs or new contracts)
   const [issueModalOpen, setIssueModalOpen] = useState(false);
-  const [issueTargetClient, setIssueTargetClient] = useState<{ id: number; name: string } | null>(null);
+  const [issueTargetClient, setIssueTargetClient] = useState<{ id: number; name: string; age?: number | null } | null>(null);
+
+  const watchedBirthDate = Form.useWatch('birth_date', createForm);
+  const createClientAge = watchedBirthDate ? dayjs().diff(dayjs(watchedBirthDate), 'year') : null;
 
   const handleOpenIssue = (client?: Client | null) => {
     if (client) {
       setIssueTargetClient({
         id: client.id,
         name: `${client.last_name} ${client.first_name} ${client.middle_name || ''}`.trim(),
+        age: client.age,
       });
     } else {
       setIssueTargetClient(null);
@@ -823,10 +827,17 @@ export const ClientsPage: React.FC = () => {
                   placeholder="Без абонемента (оформить позже)"
                   popupMatchSelectWidth={false}
                   onChange={(val) => setSelectedCreateTariff(val)}
-                  options={tariffs.map((t) => ({
-                    label: `${t.name} — ${t.price.toLocaleString('ru-RU')} ₽`,
-                    value: t.id,
-                  }))}
+                  options={tariffs.map((t) => {
+                    const isMinor = createClientAge !== null && createClientAge < 18;
+                    const isAdult = createClientAge !== null && createClientAge >= 18;
+                    const disabled = (isMinor && t.is_children_only !== 1) || (isAdult && t.is_children_only === 1);
+                    const kidsTag = t.is_children_only === 1 ? ' [Детский]' : '';
+                    return {
+                      label: `${t.name}${kidsTag} — ${t.price.toLocaleString('ru-RU')} ₽`,
+                      value: t.id,
+                      disabled,
+                    };
+                  })}
                 />
               </Form.Item>
             </Col>
@@ -968,6 +979,9 @@ export const ClientsPage: React.FC = () => {
       <RenewMembershipModal
         membership={renewTarget}
         tariffs={tariffs}
+        clientAge={
+          clients.find((c) => c.id === renewTarget?.client_id)?.age ?? selectedClient?.age ?? null
+        }
         open={renewOpen}
         onClose={() => {
           setRenewOpen(false);

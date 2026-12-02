@@ -6,9 +6,8 @@ from app.models.cms import Notification
 from app.models.users import User
 
 
-def _session_start(session: WorkoutSession) -> datetime:
-    """Приводит время начала сессии к datetime: в БД оно хранится строкой, иногда с таймзоной."""
-    value = session.start_time
+def parse_session_datetime(value) -> datetime:
+    """Приводит строковое время сессии из БД к datetime (учитывая пробел/T/таймзону)."""
     if isinstance(value, datetime):
         return value
 
@@ -19,6 +18,59 @@ def _session_start(session: WorkoutSession) -> datetime:
         return datetime.fromisoformat(text)
     except ValueError:
         return datetime.fromisoformat(text[:19])
+
+
+def _session_start(session: WorkoutSession) -> datetime:
+    return parse_session_datetime(session.start_time)
+
+
+def sync_past_session_statuses(db: Session, sessions: list[WorkoutSession] | None = None, commit: bool = True) -> bool:
+    """Автоматически обновляет статусы прошедших/текущих сессий (COMPLETED / IN_PROGRESS)
+    и закрывает активные записи в листе ожидания у завершённых или отменённых тренировок."""
+    target_sessions = sessions if sessions is not None else db.query(WorkoutSession).filter(
+        WorkoutSession.status.in_(["SCHEDULED", "IN_PROGRESS"])
+    ).all()
+
+    changed = False
+    for s in target_sessions:
+        if s.status not in ("SCHEDULED", "IN_PROGRESS"):
+            continue
+        try:
+            start_dt = parse_session_datetime(s.start_time)
+            end_dt = parse_session_datetime(s.end_time) if s.end_time else start_dt
+        except Exception:
+            continue
+
+        now = datetime.now(start_dt.tzinfo) if start_dt.tzinfo else datetime.now()
+        if end_dt <= now:
+            if s.status != "COMPLETED":
+                s.status = "COMPLETED"
+                changed = True
+        elif start_dt <= now < end_dt:
+            if s.status != "IN_PROGRESS":
+                s.status = "IN_PROGRESS"
+                changed = True
+
+    # Закрываем зависшие записи листа ожидания у уже завершённых или отменённых тренировок
+    stale_waitlists = (
+        db.query(Waitlist)
+        .join(WorkoutSession, Waitlist.session_id == WorkoutSession.id)
+        .filter(
+            WorkoutSession.status.in_(["COMPLETED", "CANCELLED"]),
+            Waitlist.status.in_(["WAITING", "OFFERED"]),
+        )
+        .all()
+    )
+    if stale_waitlists:
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        for w in stale_waitlists:
+            w.status = "EXPIRED"
+            w.updated_at = now_str
+        changed = True
+
+    if changed and commit:
+        db.commit()
+    return changed
 
 
 def book_session(db: Session, session_id: int, client_id: int, booked_by_user_id: int):

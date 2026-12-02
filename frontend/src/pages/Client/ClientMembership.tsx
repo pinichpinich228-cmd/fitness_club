@@ -26,7 +26,9 @@ export const ClientMembership: React.FC = () => {
   const [reason, setReason] = useState('');
   const [requestTariff, setRequestTariff] = useState('');
   const [requestClub, setRequestClub] = useState('');
-  const [requestSent, setRequestSent] = useState(false);
+  const [requestDuration, setRequestDuration] = useState<number>(30);
+  const [requestComment, setRequestComment] = useState('');
+  const [requestSubmitting, setRequestSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,10 +42,14 @@ export const ClientMembership: React.FC = () => {
         api.get<Tariff[]>('/memberships/tariffs'),
         api.get<ClientClub[]>('/client-portal/clubs'),
       ]);
+      const activeTariffs = tariffsRes.data.filter((item) => item.is_active === 1);
       setMemberships(membershipsRes.data);
-      setTariffs(tariffsRes.data.filter((item) => item.is_active === 1));
+      setTariffs(activeTariffs);
       setClubs(clubsRes.data);
-      if (!requestTariff && tariffsRes.data.length > 0) setRequestTariff(String(tariffsRes.data[0].id));
+      if (!requestTariff && activeTariffs.length > 0) {
+        setRequestTariff(String(activeTariffs[0].id));
+        setRequestDuration(activeTariffs[0].duration_days || 30);
+      }
       if (!requestClub && clubsRes.data.length > 0) setRequestClub(String(clubsRes.data[0].id));
     } catch (err) {
       setError(apiError(err, 'Не удалось загрузить абонементы.'));
@@ -105,10 +111,29 @@ export const ClientMembership: React.FC = () => {
     }
   };
 
-  const handleRequest = (event: React.FormEvent) => {
+  const handleRequest = async (event: React.FormEvent) => {
     event.preventDefault();
-    setRequestSent(true);
-    setMessage('Заявка принята. Менеджер клуба свяжется с вами для оформления оплаты.');
+    setError(null);
+    setMessage(null);
+    setRequestSubmitting(true);
+    try {
+      const response = await api.post('/client-portal/membership-requests', {
+        tariff_id: Number(requestTariff),
+        home_club_id: Number(requestClub),
+        duration_days: Number(requestDuration) || 30,
+        comment: requestComment.trim() || undefined,
+      });
+      setMessage(
+        (response.data as { message?: string })?.message ||
+          'Заявка отправлена администратору клуба. После подтверждения абонемент станет активным.'
+      );
+      setRequestComment('');
+      await load();
+    } catch (err) {
+      setError(apiError(err, 'Не удалось отправить заявку на абонемент.'));
+    } finally {
+      setRequestSubmitting(false);
+    }
   };
 
   return (
@@ -157,7 +182,7 @@ export const ClientMembership: React.FC = () => {
                 <span>Клуб: {homeClubName}</span>
                 <span>С {formatDate(membership.start_date)}</span>
                 <span>По {formatDate(membership.end_date)}</span>
-                {membership.days_left !== undefined && membership.days_left !== null && (
+                {effectiveStatus !== 'PENDING' && membership.days_left !== undefined && membership.days_left !== null && (
                   <span>
                     {membership.days_left > 0
                       ? `Осталось ${membership.days_left} дн.`
@@ -170,15 +195,23 @@ export const ClientMembership: React.FC = () => {
                 {membership.client_name && <span>Владелец: {membership.client_name}</span>}
               </div>
 
-              <div className="client-progress">
-                <div
-                  className="client-progress-fill"
-                  style={{ width: `${Math.min(100, Math.max(5, (membership.remaining_freeze_days / Math.max(1, membership.max_freeze_days || 30)) * 100))}%` }}
-                />
-              </div>
-              <div className="client-card-subtitle" style={{ marginTop: 8 }}>
-                Доступно дней заморозки: {membership.remaining_freeze_days} из {membership.max_freeze_days || 0}
-              </div>
+              {effectiveStatus === 'PENDING' ? (
+                <div className="client-card-subtitle" style={{ marginTop: 8 }}>
+                  Заявка отправлена администратору клуба. После подтверждения абонемент станет активным.
+                </div>
+              ) : (
+                <>
+                  <div className="client-progress">
+                    <div
+                      className="client-progress-fill"
+                      style={{ width: `${Math.min(100, Math.max(5, (membership.remaining_freeze_days / Math.max(1, membership.max_freeze_days || 30)) * 100))}%` }}
+                    />
+                  </div>
+                  <div className="client-card-subtitle" style={{ marginTop: 8 }}>
+                    Доступно дней заморозки: {membership.remaining_freeze_days} из {membership.max_freeze_days || 0}
+                  </div>
+                </>
+              )}
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
                 {effectiveStatus === 'ACTIVE' && membership.is_freeze_allowed === 1 && (
@@ -262,8 +295,7 @@ export const ClientMembership: React.FC = () => {
           {tariffs.map((tariff) => (
             <div className="client-card client-card-flat" key={tariff.id}>
               <h3 style={{ margin: '0 0 8px', fontSize: 17 }}>{tariff.name}</h3>
-              <div className="client-stat-value" style={{ fontSize: 24 }}>{formatMoney(tariff.price)}</div>
-              <div className="client-card-subtitle" style={{ marginBottom: 12 }}>Срок: {tariff.duration_days} дней</div>
+              <div className="client-stat-value" style={{ fontSize: 24, marginBottom: 12 }}>{formatMoney(tariff.price)}</div>
               <div className="client-badge-row">
                 <span className="client-chip client-chip-muted">{tariff.is_multiclub ? 'Все клубы' : 'Один клуб'}</span>
                 <span className="client-chip client-chip-muted">{tariff.is_freeze_allowed ? `Заморозка до ${tariff.max_freeze_days} дн.` : 'Без заморозки'}</span>
@@ -278,8 +310,25 @@ export const ClientMembership: React.FC = () => {
           <div className="client-form-row">
             <div className="client-field">
               <label className="client-label" htmlFor="request-tariff">Выбранный тариф</label>
-              <select id="request-tariff" className="client-select" value={requestTariff} onChange={(e) => setRequestTariff(e.target.value)} required>
-                {tariffs.map((tariff) => <option key={tariff.id} value={tariff.id}>{tariff.name}</option>)}
+              <select
+                id="request-tariff"
+                className="client-select"
+                value={requestTariff}
+                onChange={(e) => {
+                  const idVal = e.target.value;
+                  setRequestTariff(idVal);
+                  const chosen = tariffs.find((t) => String(t.id) === idVal);
+                  if (chosen?.duration_days) {
+                    setRequestDuration(chosen.duration_days);
+                  }
+                }}
+                required
+              >
+                {tariffs.map((tariff) => (
+                  <option key={tariff.id} value={tariff.id}>
+                    {tariff.name}{tariff.is_children_only === 1 ? ' (Детский < 18 лет)' : ''} — {formatMoney(tariff.price)}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="client-field">
@@ -288,9 +337,34 @@ export const ClientMembership: React.FC = () => {
                 {clubs.map((club) => <option key={club.id} value={club.id}>{clubLabel(club)}</option>)}
               </select>
             </div>
+            <div className="client-field">
+              <label className="client-label" htmlFor="request-duration">Срок действия</label>
+              <select
+                id="request-duration"
+                className="client-select"
+                value={requestDuration}
+                onChange={(e) => setRequestDuration(Number(e.target.value))}
+              >
+                <option value={1}>1 день (пробный визит)</option>
+                <option value={30}>1 месяц (30 дней)</option>
+                <option value={90}>3 месяца (90 дней)</option>
+                <option value={180}>6 месяцев (180 дней)</option>
+                <option value={365}>12 месяцев (365 дней)</option>
+              </select>
+            </div>
           </div>
-          <button type="submit" className="client-btn client-btn-primary" disabled={requestSent}>
-            {requestSent ? 'Заявка отправлена' : 'Оставить заявку на оформление'}
+          <div className="client-field">
+            <label className="client-label" htmlFor="request-comment">Комментарий для администратора (необязательно)</label>
+            <input
+              id="request-comment"
+              className="client-input"
+              value={requestComment}
+              onChange={(e) => setRequestComment(e.target.value)}
+              placeholder="Например: удобное время звонка или пожелания по оформлению"
+            />
+          </div>
+          <button type="submit" className="client-btn client-btn-primary" disabled={requestSubmitting}>
+            {requestSubmitting ? 'Отправляем заявку…' : 'Оставить заявку на оформление'}
           </button>
         </form>
       </div>

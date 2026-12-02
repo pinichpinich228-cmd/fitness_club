@@ -28,6 +28,18 @@ class SessionCreate(BaseModel):
     end_time: str
     capacity: Optional[int] = None
 
+
+class SessionCancelRequest(BaseModel):
+    reason: Optional[str] = "Отменено администратором клуба"
+
+
+class SessionRescheduleRequest(BaseModel):
+    start_time: str
+    end_time: str
+    room_id: Optional[int] = None
+    trainer_id: Optional[int] = None
+    reason: Optional[str] = None
+
 class SessionResponse(BaseModel):
     id: int
     club_id: int

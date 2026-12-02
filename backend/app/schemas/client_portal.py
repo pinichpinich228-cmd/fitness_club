@@ -80,3 +80,11 @@ class FamilyLinkRequestCreate(BaseModel):
         if len(login) < 3:
             raise ValueError("Введите логин (email или телефон)")
         return login
+
+
+class ClientMembershipRequestCreate(BaseModel):
+    tariff_id: int
+    home_club_id: int
+    duration_days: int = Field(30, ge=1, le=1095)
+    client_id: Optional[int] = None
+    comment: Optional[str] = Field(None, max_length=500)

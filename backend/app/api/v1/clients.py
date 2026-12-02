@@ -99,6 +99,21 @@ def create_client(
         name_hint = f" ({existing_phone.last_name} {existing_phone.first_name})" if existing_phone.first_name else ""
         raise HTTPException(status_code=400, detail=f"Клиент с телефоном '{clean_phone}' уже зарегистрирован в базе{name_hint}")
 
+    selected_tariff = None
+    if payload.tariff_id and payload.home_club_id:
+        selected_tariff = db.query(MembershipTariff).filter(MembershipTariff.id == payload.tariff_id).first()
+        if selected_tariff and payload.birth_date:
+            try:
+                b_date = datetime.strptime(payload.birth_date, "%Y-%m-%d").date()
+                today = datetime.now().date()
+                calc_age = today.year - b_date.year - ((today.month, today.day) < (b_date.month, b_date.day))
+                if calc_age < 18 and selected_tariff.is_children_only != 1:
+                    raise HTTPException(status_code=400, detail="Клиенту младше 18 лет можно оформить только детский тариф")
+                if calc_age >= 18 and selected_tariff.is_children_only == 1:
+                    raise HTTPException(status_code=400, detail="Детский тариф предназначен только для клиентов младше 18 лет")
+            except ValueError:
+                pass
+
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     new_user = User(
         role_id=1,  # CLIENT
@@ -358,7 +373,6 @@ def get_client_memberships(client_id: int, db: Session = Depends(get_db)):
     if has_status_updates:
         db.commit()
     return res
-    return res
 
 @router.delete("/{client_id}", summary="Удалить клиента")
 def delete_client(
@@ -374,7 +388,11 @@ def delete_client(
     if user.client_profile:
         db.delete(user.client_profile)
 
-    # Семейные связи
+    # Семейные связи и запросы
+    from app.models.users import FamilyLinkRequest
+    db.query(FamilyLinkRequest).filter(
+        (FamilyLinkRequest.parent_user_id == client_id) | (FamilyLinkRequest.child_user_id == client_id)
+    ).delete()
     db.query(FamilyRelation).filter(
         (FamilyRelation.parent_user_id == client_id) | (FamilyRelation.child_user_id == client_id)
     ).delete()
@@ -383,9 +401,19 @@ def delete_client(
     for m in db.query(Membership).filter(Membership.client_id == client_id).all():
         db.delete(m)
 
-    # Бронирования
-    from app.models.schedule import Booking
-    db.query(Booking).filter(Booking.client_id == client_id).delete()
+    # Бронирования (с корректным уменьшением booked_count у сессий)
+    from app.models.schedule import Booking, WorkoutSession
+    client_bookings = db.query(Booking).filter(Booking.client_id == client_id).all()
+    for b in client_bookings:
+        if b.status == "CONFIRMED":
+            sess = db.query(WorkoutSession).filter(WorkoutSession.id == b.session_id).first()
+            if sess and sess.booked_count > 0:
+                sess.booked_count -= 1
+        db.delete(b)
+
+    # Уведомления
+    from app.models.cms import Notification
+    db.query(Notification).filter(Notification.user_id == client_id).delete()
 
     # Платежи
     from app.models.payments import Payment

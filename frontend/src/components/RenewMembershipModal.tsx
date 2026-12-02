@@ -36,6 +36,7 @@ const { Text, Title } = Typography;
 interface RenewMembershipModalProps {
   membership: Membership | null;
   tariffs: Tariff[];
+  clientAge?: number | null;
   open: boolean;
   onClose: () => void;
   onSuccess: () => void;
@@ -44,6 +45,7 @@ interface RenewMembershipModalProps {
 export const RenewMembershipModal: React.FC<RenewMembershipModalProps> = ({
   membership,
   tariffs,
+  clientAge,
   open,
   onClose,
   onSuccess,
@@ -197,10 +199,17 @@ export const RenewMembershipModal: React.FC<RenewMembershipModalProps> = ({
                 value={selectedTariffId}
                 onChange={handleTariffChange}
                 popupMatchSelectWidth={false}
-                options={tariffs.map((t) => ({
-                  label: `${t.name} (базово ${t.price.toLocaleString('ru-RU')} ₽, заморозка: ${t.max_freeze_days} дн.)`,
-                  value: t.id,
-                }))}
+                options={tariffs.map((t) => {
+                  const isMinor = clientAge !== undefined && clientAge !== null && clientAge < 18;
+                  const isAdult = clientAge !== undefined && clientAge !== null && clientAge >= 18;
+                  const disabled = (isMinor && t.is_children_only !== 1) || (isAdult && t.is_children_only === 1);
+                  const kidsBadge = t.is_children_only === 1 ? ' [Детский]' : '';
+                  return {
+                    label: `${t.name}${kidsBadge} (базово ${t.price.toLocaleString('ru-RU')} ₽, заморозка: ${t.max_freeze_days} дн.)`,
+                    value: t.id,
+                    disabled,
+                  };
+                })}
               />
             </Form.Item>
 

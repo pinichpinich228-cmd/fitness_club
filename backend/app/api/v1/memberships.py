@@ -6,10 +6,12 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.memberships import Membership, MembershipTariff
 from app.models.payments import Payment
+from app.models.cms import Notification
 from app.models.users import User
 from app.schemas.memberships import (
     MembershipResponse,
     MembershipCreateRequest,
+    MembershipApproveRequest,
     TariffResponse,
     TariffCreate,
     TariffUpdate,
@@ -22,12 +24,36 @@ from app.api.deps import get_current_user, require_roles
 
 router = APIRouter(prefix="/memberships", tags=["Абонементы, тарифы и заморозки"])
 
+
+def validate_client_tariff_age(client: User, tariff: MembershipTariff) -> None:
+    """Детские тарифы доступны только детям (< 18 лет), взрослые — только совершеннолетним."""
+    b_str = client.client_profile.birth_date if client.client_profile else None
+    if not b_str:
+        return
+    try:
+        b_date = datetime.strptime(b_str, "%Y-%m-%d").date()
+        today = datetime.now().date()
+        age = today.year - b_date.year - ((today.month, today.day) < (b_date.month, b_date.day))
+    except Exception:
+        return
+
+    if age < 18 and tariff.is_children_only != 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Клиенту младше 18 лет можно оформить только детский тариф",
+        )
+    if age >= 18 and tariff.is_children_only == 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Детский тариф предназначен только для клиентов младше 18 лет",
+        )
+
 @router.get("/", response_model=List[MembershipResponse], summary="Список всех абонементов сети")
 def list_memberships(
-    status: Optional[str] = Query(None, description="Фильтр по статусу (ACTIVE, FROZEN, EXPIRED)"),
+    status: Optional[str] = Query(None, description="Фильтр по статусу (PENDING, ACTIVE, FROZEN, EXPIRED, TERMINATED)"),
     club_id: Optional[int] = Query(None, description="Фильтр по домашнему клубу"),
     skip: int = 0,
-    limit: int = 50,
+    limit: int = 200,
     db: Session = Depends(get_db)
 ):
     query = db.query(Membership)
@@ -90,6 +116,8 @@ def create_membership(
     tariff = db.query(MembershipTariff).filter(MembershipTariff.id == payload.tariff_id).first()
     if not tariff:
         raise HTTPException(status_code=404, detail="Тариф не найден")
+
+    validate_client_tariff_age(client, tariff)
 
     now = datetime.now()
     now_str = now.strftime("%Y-%m-%d %H:%M:%S")
@@ -301,6 +329,8 @@ def renew_membership_endpoint(
     if payload.tariff_id and payload.tariff_id != mem.tariff_id:
         new_tariff = db.query(MembershipTariff).filter(MembershipTariff.id == payload.tariff_id).first()
         if new_tariff:
+            if mem.client:
+                validate_client_tariff_age(mem.client, new_tariff)
             mem.tariff_id = new_tariff.id
             if new_tariff.is_freeze_allowed:
                 mem.remaining_freeze_days += new_tariff.max_freeze_days
@@ -339,5 +369,127 @@ def renew_membership_endpoint(
         "payment_id": payment.id,
         "order_number": payment.order_number,
         "amount": payment.amount
+    }
+
+
+@router.post("/{membership_id}/approve", summary="Одобрить и активировать заявку на абонемент (можно без оплаты)")
+def approve_membership_request(
+    membership_id: int,
+    payload: MembershipApproveRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN", "SALES_MANAGER")),
+):
+    mem = db.query(Membership).filter(Membership.id == membership_id).first()
+    if not mem:
+        raise HTTPException(status_code=404, detail="Заявка или абонемент не найдены")
+    if mem.status != "PENDING":
+        raise HTTPException(status_code=400, detail=f"Подтвердить можно только заявку со статусом PENDING (сейчас: {mem.status})")
+
+    if mem.client and mem.tariff:
+        validate_client_tariff_age(mem.client, mem.tariff)
+
+    now = datetime.now()
+    now_str = now.strftime("%Y-%m-%d %H:%M:%S")
+    today = now.date()
+
+    duration_days = payload.duration_days
+    if not duration_days or duration_days <= 0:
+        try:
+            s_d = datetime.strptime(mem.start_date, "%Y-%m-%d").date()
+            e_d = datetime.strptime(mem.end_date, "%Y-%m-%d").date()
+            duration_days = max(1, (e_d - s_d).days)
+        except Exception:
+            duration_days = mem.tariff.duration_days if mem.tariff and mem.tariff.duration_days else 30
+
+    new_start_str = today.strftime("%Y-%m-%d")
+    new_end_str = (today + timedelta(days=duration_days)).strftime("%Y-%m-%d")
+
+    mem.start_date = new_start_str
+    mem.end_date = new_end_str
+    mem.original_end_date = new_end_str
+    mem.status = "ACTIVE"
+    mem.purchased_at = now_str
+    if mem.contract_number.startswith("REQ-"):
+        mem.contract_number = f"DOG-{mem.contract_number[4:]}"
+
+    payment_id = None
+    order_number = None
+    if payload.with_payment and payload.amount > 0:
+        order_number = f"PAY-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+        payment = Payment(
+            order_number=order_number,
+            client_id=mem.client_id,
+            membership_id=mem.id,
+            amount=payload.amount,
+            currency="RUB",
+            status="SUCCESS",
+            payment_method=payload.payment_method or "CASH",
+            processed_by_user_id=current_user.id,
+            created_at=now_str,
+            paid_at=now_str,
+        )
+        db.add(payment)
+        db.flush()
+        payment_id = payment.id
+
+    tariff_name = mem.tariff.name if mem.tariff else "Абонемент"
+    db.add(
+        Notification(
+            user_id=mem.client_id,
+            notification_type="SYSTEM",
+            title="Абонемент активирован",
+            message=f"Ваша заявка на тариф «{tariff_name}» одобрена! Договор {mem.contract_number} действует до {new_end_str}.",
+            is_read=0,
+            created_at=now_str,
+        )
+    )
+
+    db.commit()
+    db.refresh(mem)
+
+    return {
+        "success": True,
+        "message": f"Заявка одобрена. Абонемент {mem.contract_number} активен до {new_end_str}",
+        "membership_id": mem.id,
+        "contract_number": mem.contract_number,
+        "status": mem.status,
+        "payment_id": payment_id,
+        "order_number": order_number,
+    }
+
+
+@router.post("/{membership_id}/reject", summary="Отклонить заявку на абонемент")
+def reject_membership_request(
+    membership_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN", "SALES_MANAGER")),
+):
+    mem = db.query(Membership).filter(Membership.id == membership_id).first()
+    if not mem:
+        raise HTTPException(status_code=404, detail="Заявка не найдена")
+    if mem.status != "PENDING":
+        raise HTTPException(status_code=400, detail=f"Отклонить можно только заявку со статусом PENDING (сейчас: {mem.status})")
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    mem.status = "TERMINATED"
+
+    tariff_name = mem.tariff.name if mem.tariff else "Абонемент"
+    db.add(
+        Notification(
+            user_id=mem.client_id,
+            notification_type="SYSTEM",
+            title="Заявка на абонемент отклонена",
+            message=f"Заявка {mem.contract_number} на тариф «{tariff_name}» была отклонена администратором.",
+            is_read=0,
+            created_at=now_str,
+        )
+    )
+
+    db.commit()
+    return {
+        "success": True,
+        "message": f"Заявка {mem.contract_number} отклонена",
+        "membership_id": mem.id,
+        "status": mem.status,
     }
 

@@ -39,11 +39,33 @@ export interface IssueMembershipModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  preselectedClient?: { id: number; name: string } | null;
+  preselectedClient?: { id: number; name: string; age?: number | null } | null;
   clients?: Client[];
   tariffs: Tariff[];
   clubs: Club[];
 }
+
+const isTariffCompatible = (tariff: Tariff, age?: number | null): boolean => {
+  if (age === undefined || age === null) return true;
+  if (age < 18) return tariff.is_children_only === 1;
+  return tariff.is_children_only !== 1;
+};
+
+const calcDurationAmount = (basePrice: number, days: number, modeStr: string): number => {
+  if (modeStr === '30') {
+    return Math.round(basePrice / 12 / 100) * 100 || Math.round(basePrice * 0.12);
+  }
+  if (modeStr === '90') {
+    return Math.round((basePrice * 0.3) / 100) * 100;
+  }
+  if (modeStr === '180') {
+    return Math.round((basePrice * 0.55) / 100) * 100;
+  }
+  if (modeStr === '365') {
+    return basePrice;
+  }
+  return Math.round(((basePrice * days) / 365) / 100) * 100;
+};
 
 export const IssueMembershipModal: React.FC<IssueMembershipModalProps> = ({
   open,
@@ -74,14 +96,18 @@ export const IssueMembershipModal: React.FC<IssueMembershipModalProps> = ({
       const cId = preselectedClient?.id || (clients.length > 0 ? clients[0].id : undefined);
       setSelectedClientId(cId);
 
-      const tId = tariffs.length > 0 ? tariffs[0].id : undefined;
+      const clientAge =
+        preselectedClient?.age ?? clients.find((c) => c.id === cId)?.age ?? null;
+
+      const compatibleTariff =
+        tariffs.find((t) => isTariffCompatible(t, clientAge)) || tariffs[0];
+      const tId = compatibleTariff?.id;
       setSelectedTariffId(tId);
 
       const clId = clubs.length > 0 ? clubs[0].id : undefined;
       setSelectedClubId(clId);
 
-      const initialTariff = tariffs.find((t) => t.id === tId) || tariffs[0];
-      const initialPrice = initialTariff ? initialTariff.price : 45000;
+      const initialPrice = compatibleTariff ? compatibleTariff.price : 45000;
 
       setStartDate(dayjs());
       setDurationMode('365');
@@ -101,24 +127,17 @@ export const IssueMembershipModal: React.FC<IssueMembershipModalProps> = ({
     }
   }, [open, preselectedClient, clients, tariffs, clubs, form]);
 
+  const activeClientAge =
+    preselectedClient?.age ?? clients.find((c) => c.id === selectedClientId)?.age ?? null;
+  const isMinorClient = activeClientAge !== null && activeClientAge < 18;
+
   const currentTariff = tariffs.find((t) => t.id === selectedTariffId) || tariffs[0];
   const basePrice = currentTariff ? currentTariff.price : 45000;
 
   const updateDuration = (days: number, modeStr: string) => {
     setDurationMode(modeStr);
     setDurationDays(days);
-    let calculated = basePrice;
-    if (modeStr === '30') {
-      calculated = Math.round(basePrice / 12 / 100) * 100 || Math.round(basePrice * 0.12);
-    } else if (modeStr === '90') {
-      calculated = Math.round((basePrice * 0.3) / 100) * 100;
-    } else if (modeStr === '180') {
-      calculated = Math.round((basePrice * 0.55) / 100) * 100;
-    } else if (modeStr === '365') {
-      calculated = basePrice;
-    } else {
-      calculated = Math.round(((basePrice * days) / 365) / 100) * 100;
-    }
+    const calculated = calcDurationAmount(basePrice, days, modeStr);
     setAmount(calculated);
     form.setFieldsValue({ amount: calculated });
   };
@@ -127,20 +146,24 @@ export const IssueMembershipModal: React.FC<IssueMembershipModalProps> = ({
     setSelectedTariffId(tariffId);
     const t = tariffs.find((item) => item.id === tariffId);
     const newBase = t ? t.price : 45000;
-    let newAmount = newBase;
-    if (durationMode === '30') {
-      newAmount = Math.round(newBase / 12 / 100) * 100 || Math.round(newBase * 0.12);
-    } else if (durationMode === '90') {
-      newAmount = Math.round((newBase * 0.3) / 100) * 100;
-    } else if (durationMode === '180') {
-      newAmount = Math.round((newBase * 0.55) / 100) * 100;
-    } else if (durationMode === '365') {
-      newAmount = newBase;
-    } else {
-      newAmount = Math.round(((newBase * durationDays) / 365) / 100) * 100;
-    }
+    const newAmount = calcDurationAmount(newBase, durationDays, durationMode);
     setAmount(newAmount);
     form.setFieldsValue({ amount: newAmount });
+  };
+
+  const handleClientChange = (cId: number) => {
+    setSelectedClientId(cId);
+    form.setFieldsValue({ client_id: cId });
+    const nextAge = clients.find((c) => c.id === cId)?.age ?? null;
+    if (currentTariff && !isTariffCompatible(currentTariff, nextAge)) {
+      const compatible = tariffs.find((t) => isTariffCompatible(t, nextAge));
+      if (compatible) {
+        setSelectedTariffId(compatible.id);
+        const nextAmount = calcDurationAmount(compatible.price, durationDays, durationMode);
+        setAmount(nextAmount);
+        form.setFieldsValue({ tariff_id: compatible.id, amount: nextAmount });
+      }
+    }
   };
 
   const handleExecutePayment = async () => {
@@ -244,19 +267,33 @@ export const IssueMembershipModal: React.FC<IssueMembershipModalProps> = ({
                 showSearch
                 placeholder="Выберите или найдите клиента"
                 value={selectedClientId}
-                onChange={(val) => {
-                  setSelectedClientId(val);
-                  form.setFieldsValue({ client_id: val });
-                }}
+                onChange={handleClientChange}
                 filterOption={(input, option) =>
                   (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
                 }
-                options={clients.map((c) => ({
-                  value: c.id,
-                  label: `${c.last_name} ${c.first_name} ${c.middle_name || ''} — ${c.phone}`,
-                }))}
+                options={clients.map((c) => {
+                  const ageNote =
+                    c.age !== undefined && c.age !== null
+                      ? c.age < 18
+                        ? ` [Ребёнок, ${c.age} лет]`
+                        : ` [${c.age} лет]`
+                      : '';
+                  return {
+                    value: c.id,
+                    label: `${c.last_name} ${c.first_name} ${c.middle_name || ''}${ageNote} — ${c.phone}`,
+                  };
+                })}
               />
             </Form.Item>
+          )}
+
+          {isMinorClient && (
+            <Alert
+              type="info"
+              showIcon
+              message={`Клиенту ${activeClientAge} лет (младше 18) — доступен детский тариф`}
+              style={{ marginBottom: 14 }}
+            />
           )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
@@ -264,10 +301,20 @@ export const IssueMembershipModal: React.FC<IssueMembershipModalProps> = ({
               <Select
                 value={selectedTariffId}
                 onChange={handleTariffChange}
-                options={tariffs.map((t) => ({
-                  value: t.id,
-                  label: `${t.name} (базовый: ${t.price.toLocaleString('ru-RU')} ₽)`,
-                }))}
+                options={tariffs.map((t) => {
+                  const allowed = isTariffCompatible(t, activeClientAge);
+                  const kidsBadge = t.is_children_only === 1 ? ' [Детский]' : '';
+                  const blockHint = !allowed
+                    ? isMinorClient
+                      ? ' (только для взрослых)'
+                      : ' (только до 18 лет)'
+                    : '';
+                  return {
+                    value: t.id,
+                    disabled: !allowed,
+                    label: `${t.name}${kidsBadge} (базовый: ${t.price.toLocaleString('ru-RU')} ₽)${blockHint}`,
+                  };
+                })}
               />
             </Form.Item>
 

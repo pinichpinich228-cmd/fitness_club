@@ -387,6 +387,15 @@ AFTER UPDATE OF status ON bookings
 WHEN OLD.status = 'CONFIRMED' AND NEW.status != 'CONFIRMED'
 BEGIN
     UPDATE workout_sessions
-    SET booked_count = booked_count - 1
+    SET booked_count = MAX(0, booked_count - 1)
     WHERE id = NEW.session_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_booking_delete
+AFTER DELETE ON bookings
+WHEN OLD.status = 'CONFIRMED'
+BEGIN
+    UPDATE workout_sessions
+    SET booked_count = MAX(0, booked_count - 1)
+    WHERE id = OLD.session_id;
 END;

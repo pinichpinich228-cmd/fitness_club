@@ -92,6 +92,13 @@ class MembershipRenewResponse(BaseModel):
     order_number: str
     amount: float
 
+class MembershipApproveRequest(BaseModel):
+    with_payment: bool = False
+    duration_days: Optional[int] = None
+    amount: float = 0.0
+    payment_method: str = "CASH"
+
+
 class MembershipResponse(BaseModel):
     id: int
     contract_number: str

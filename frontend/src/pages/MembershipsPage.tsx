@@ -19,6 +19,8 @@ import {
   Row,
   Col,
   Dropdown,
+  Badge,
+  Alert,
 } from 'antd';
 import {
   PauseCircleOutlined,
@@ -29,7 +31,10 @@ import {
   DollarOutlined,
   DownOutlined,
   IdcardOutlined,
+  CheckOutlined,
+  CloseOutlined,
 } from '@ant-design/icons';
+import { useSearchParams } from 'react-router-dom';
 import dayjs, { Dayjs } from 'dayjs';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -44,8 +49,8 @@ const STATUS_MAP: Record<string, { label: string; color: string }> = {
   ACTIVE: { label: 'Активен', color: 'green' },
   FROZEN: { label: 'Заморожен', color: 'cyan' },
   EXPIRED: { label: 'Истёк', color: 'default' },
-  PENDING: { label: 'Ожидает оплаты', color: 'gold' },
-  TERMINATED: { label: 'Расторгнут', color: 'red' },
+  PENDING: { label: 'Заявка (ожидает)', color: 'gold' },
+  TERMINATED: { label: 'Расторгнут / отклонён', color: 'red' },
 };
 
 const formatDaysLeft = (days?: number | null) => {
@@ -71,9 +76,12 @@ const formatDaysLeft = (days?: number | null) => {
 
 export const MembershipsPage: React.FC = () => {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const canManageTariffs = user?.role_code === 'NETWORK_ADMIN' || user?.role_code === 'SALES_MANAGER';
+  const activeTab = searchParams.get('tab') || 'contracts';
 
   const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [pendingRequests, setPendingRequests] = useState<Membership[]>([]);
   const [tariffs, setTariffs] = useState<Tariff[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -106,13 +114,15 @@ export const MembershipsPage: React.FC = () => {
   const loadData = async (status?: string) => {
     setLoading(true);
     try {
-      const [memRes, tarRes, clubRes, clientRes] = await Promise.all([
+      const [memRes, pendingRes, tarRes, clubRes, clientRes] = await Promise.all([
         api.get<Membership[]>('/memberships/', { params: status ? { status } : undefined }),
+        api.get<Membership[]>('/memberships/', { params: { status: 'PENDING' } }),
         api.get<Tariff[]>('/memberships/tariffs'),
         api.get<Club[]>('/clubs/'),
         api.get<Client[]>('/clients/'),
       ]);
       setMemberships(memRes.data);
+      setPendingRequests(pendingRes.data);
       setTariffs(tarRes.data);
       setClubs(clubRes.data);
       setClients(clientRes.data);
@@ -159,6 +169,30 @@ export const MembershipsPage: React.FC = () => {
     }
   };
 
+  const handleApproveRequest = async (membershipId: number, withPayment = false, amount = 0) => {
+    try {
+      const res = await api.post(`/memberships/${membershipId}/approve`, {
+        with_payment: withPayment,
+        amount,
+        payment_method: 'CASH',
+      });
+      message.success(res.data.message || 'Заявка одобрена, абонемент активирован!');
+      loadData(statusFilter);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Не удалось одобрить заявку');
+    }
+  };
+
+  const handleRejectRequest = async (membershipId: number) => {
+    try {
+      const res = await api.post(`/memberships/${membershipId}/reject`);
+      message.success(res.data.message || 'Заявка отклонена');
+      loadData(statusFilter);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Не удалось отклонить заявку');
+    }
+  };
+
   const handleCreateTariff = async (values: any) => {
     setTariffSubmitting(true);
     try {
@@ -187,6 +221,7 @@ export const MembershipsPage: React.FC = () => {
       duration_days: tariff.duration_days,
       is_multiclub: tariff.is_multiclub === 1,
       is_freeze_allowed: tariff.is_freeze_allowed === 1,
+      is_children_only: tariff.is_children_only === 1,
       max_freeze_days: tariff.max_freeze_days,
       min_freeze_duration: tariff.min_freeze_duration,
       description: tariff.description,
@@ -203,6 +238,7 @@ export const MembershipsPage: React.FC = () => {
         ...values,
         is_multiclub: values.is_multiclub ? 1 : 0,
         is_freeze_allowed: values.is_freeze_allowed ? 1 : 0,
+        is_children_only: values.is_children_only ? 1 : 0,
         is_active: values.is_active ? 1 : 0,
       });
       message.success('Данные тарифа успешно обновлены!');
@@ -220,7 +256,75 @@ export const MembershipsPage: React.FC = () => {
   return (
     <Card>
       <Tabs
+        activeKey={activeTab}
+        onChange={(key) => setSearchParams(key === 'contracts' ? {} : { tab: key })}
         items={[
+          {
+            key: 'requests',
+            label: (
+              <Badge count={pendingRequests.length} offset={[10, 0]} size="small">
+                <span>Заявки клиентов</span>
+              </Badge>
+            ),
+            children: (
+              <>
+                <Alert
+                  type="info"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                  message="Входящие заявки на оформление абонемента из личного кабинета"
+                  description="Вы можете подтвердить заявку (абонемент активируется в системе) или отклонить её."
+                />
+                <Table
+                  loading={loading}
+                  dataSource={pendingRequests}
+                  rowKey="id"
+                  locale={{ emptyText: 'Новых заявок на оформление нет' }}
+                  pagination={{ pageSize: 10 }}
+                  columns={[
+                    { title: '№ Заявки', dataIndex: 'contract_number', key: 'contract', render: (v) => <b>{v}</b> },
+                    { title: 'Клиент', dataIndex: 'client_name', key: 'client' },
+                    { title: 'Тариф', dataIndex: 'tariff_name', key: 'tariff' },
+                    { title: 'Клуб', dataIndex: 'home_club_name', key: 'club' },
+                    {
+                      title: 'Запрошенный срок',
+                      key: 'dates',
+                      render: (_, r) => `${r.start_date} → ${r.end_date}`,
+                    },
+                    { title: 'Дата заявки', dataIndex: 'purchased_at', key: 'purchased_at' },
+                    {
+                      title: 'Действия',
+                      key: 'actions',
+                      render: (_, r) => (
+                        <Space>
+                          <Popconfirm
+                            title="Одобрить заявку и активировать абонемент?"
+                            onConfirm={() => handleApproveRequest(r.id, false, 0)}
+                            okText="Одобрить"
+                            cancelText="Отмена"
+                          >
+                            <Button type="primary" size="small" icon={<CheckOutlined />}>
+                              Одобрить
+                            </Button>
+                          </Popconfirm>
+                          <Popconfirm
+                            title="Отклонить заявку клиента?"
+                            onConfirm={() => handleRejectRequest(r.id)}
+                            okText="Отклонить"
+                            cancelText="Назад"
+                          >
+                            <Button danger size="small" icon={<CloseOutlined />}>
+                              Отклонить
+                            </Button>
+                          </Popconfirm>
+                        </Space>
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            ),
+          },
           {
             key: 'contracts',
             label: 'Договоры и абонементы клиентов',
@@ -238,9 +342,11 @@ export const MembershipsPage: React.FC = () => {
                         loadData(val);
                       }}
                       options={[
+                        { label: 'Заявка / ожидает (PENDING)', value: 'PENDING' },
                         { label: 'Активен (ACTIVE)', value: 'ACTIVE' },
                         { label: 'Заморожен (FROZEN)', value: 'FROZEN' },
                         { label: 'Истёк (EXPIRED)', value: 'EXPIRED' },
+                        { label: 'Отклонён / Расторгнут', value: 'TERMINATED' },
                       ]}
                     />
                     <Button icon={<ReloadOutlined />} onClick={() => loadData(statusFilter)}>
@@ -316,50 +422,74 @@ export const MembershipsPage: React.FC = () => {
                     {
                       title: 'Действия',
                       key: 'actions',
-                      render: (_, r) => (
-                        <Space>
-                          <Button
-                            size="small"
-                            type="primary"
-                            icon={<DollarOutlined />}
-                            style={{ backgroundColor: '#52c41a', borderColor: '#52c41a' }}
-                            onClick={() => {
-                              setRenewTarget(r);
-                              setRenewOpen(true);
-                            }}
-                          >
-                            Продлить
-                          </Button>
-                          {r.status === 'FROZEN' ? (
+                      render: (_, r) =>
+                        r.status === 'PENDING' ? (
+                          <Space>
                             <Popconfirm
-                              title="Разморозить абонемент?"
-                              description="Неиспользованные дни заморозки вернутся на баланс клиента, а срок окончания будет пересчитан."
-                              onConfirm={() => handleUnfreeze(r.id)}
-                              okText="Разморозить"
+                              title="Одобрить заявку и активировать абонемент?"
+                              onConfirm={() => handleApproveRequest(r.id, false, 0)}
+                              okText="Одобрить"
                               cancelText="Отмена"
                             >
-                              <Button size="small" type="primary" icon={<PlayCircleOutlined />}>
-                                Разморозить
+                              <Button size="small" type="primary" icon={<CheckOutlined />}>
+                                Одобрить
                               </Button>
                             </Popconfirm>
-                          ) : (
+                            <Popconfirm
+                              title="Отклонить заявку клиента?"
+                              onConfirm={() => handleRejectRequest(r.id)}
+                              okText="Отклонить"
+                              cancelText="Отмена"
+                            >
+                              <Button size="small" danger icon={<CloseOutlined />}>
+                                Отклонить
+                              </Button>
+                            </Popconfirm>
+                          </Space>
+                        ) : (
+                          <Space>
                             <Button
                               size="small"
-                              icon={<PauseCircleOutlined />}
-                              disabled={r.status !== 'ACTIVE' || r.remaining_freeze_days <= 0}
+                              type="primary"
+                              icon={<DollarOutlined />}
+                              style={{ backgroundColor: '#52c41a', borderColor: '#52c41a' }}
                               onClick={() => {
-                                setFreezeTarget(r);
-                                freezeForm.setFieldsValue({
-                                  range: [dayjs(), dayjs().add(7, 'day')],
-                                  reason: 'Отпуск / командировка',
-                                });
+                                setRenewTarget(r);
+                                setRenewOpen(true);
                               }}
                             >
-                              Заморозить
+                              Продлить
                             </Button>
-                          )}
-                        </Space>
-                      ),
+                            {r.status === 'FROZEN' ? (
+                              <Popconfirm
+                                title="Разморозить абонемент?"
+                                description="Неиспользованные дни заморозки вернутся на баланс клиента, а срок окончания будет пересчитан."
+                                onConfirm={() => handleUnfreeze(r.id)}
+                                okText="Разморозить"
+                                cancelText="Отмена"
+                              >
+                                <Button size="small" type="primary" icon={<PlayCircleOutlined />}>
+                                  Разморозить
+                                </Button>
+                              </Popconfirm>
+                            ) : (
+                              <Button
+                                size="small"
+                                icon={<PauseCircleOutlined />}
+                                disabled={r.status !== 'ACTIVE' || r.remaining_freeze_days <= 0}
+                                onClick={() => {
+                                  setFreezeTarget(r);
+                                  freezeForm.setFieldsValue({
+                                    range: [dayjs(), dayjs().add(7, 'day')],
+                                    reason: 'Отпуск / командировка',
+                                  });
+                                }}
+                              >
+                                Заморозить
+                              </Button>
+                            )}
+                          </Space>
+                        ),
                     },
                   ]}
                 />
@@ -503,8 +633,12 @@ export const MembershipsPage: React.FC = () => {
                       title: 'Формат посещения',
                       dataIndex: 'is_multiclub',
                       key: 'multi',
-                      render: (v: number) =>
-                        v === 1 ? <Tag color="gold">Мультикарта (все клубы)</Tag> : <Tag color="blue">Моно-клуб</Tag>,
+                      render: (v: number, t: Tariff) => (
+                        <Space wrap size={4}>
+                          {v === 1 ? <Tag color="gold">Мультикарта (все клубы)</Tag> : <Tag color="blue">Моно-клуб</Tag>}
+                          {t.is_children_only === 1 && <Tag color="purple">Детский</Tag>}
+                        </Space>
+                      ),
                     },
                     {
                       title: 'Условия заморозки',
@@ -610,7 +744,7 @@ export const MembershipsPage: React.FC = () => {
           }}
         >
           <Form.Item label="Название тарифа" name="name" rules={[{ required: true, message: 'Введите название' }]}>
-            <Input placeholder="Prime Platinum" />
+            <Input placeholder="Платиновый безлимит" />
           </Form.Item>
 
           <Space style={{ width: '100%' }} size={12}>
@@ -631,9 +765,14 @@ export const MembershipsPage: React.FC = () => {
             </Form.Item>
           </Space>
 
-          <Form.Item label="Разрешена ли заморозка" name="is_freeze_allowed" valuePropName="checked">
-            <Switch checkedChildren="Разрешена" unCheckedChildren="Запрещена" />
-          </Form.Item>
+          <Space style={{ width: '100%' }} size={12}>
+            <Form.Item label="Разрешена ли заморозка" name="is_freeze_allowed" valuePropName="checked" style={{ flex: 1 }}>
+              <Switch checkedChildren="Разрешена" unCheckedChildren="Запрещена" />
+            </Form.Item>
+            <Form.Item label="Только для детей (до 18 лет)" name="is_children_only" valuePropName="checked" style={{ flex: 1 }}>
+              <Switch checkedChildren="Детский" unCheckedChildren="Нет" />
+            </Form.Item>
+          </Space>
 
           <Space style={{ width: '100%' }} size={12}>
             <Form.Item label="Лимит заморозки (дней)" name="max_freeze_days" style={{ flex: 1 }}>
@@ -678,9 +817,14 @@ export const MembershipsPage: React.FC = () => {
             </Form.Item>
           </Space>
 
-          <Form.Item label="Мультикарта (доступ во все клубы)" name="is_multiclub" valuePropName="checked">
-            <Switch checkedChildren="Да" unCheckedChildren="Нет" />
-          </Form.Item>
+          <Space style={{ width: '100%' }} size={12}>
+            <Form.Item label="Мультикарта (доступ во все клубы)" name="is_multiclub" valuePropName="checked" style={{ flex: 1 }}>
+              <Switch checkedChildren="Да" unCheckedChildren="Нет" />
+            </Form.Item>
+            <Form.Item label="Только для детей (до 18 лет)" name="is_children_only" valuePropName="checked" style={{ flex: 1 }}>
+              <Switch checkedChildren="Детский" unCheckedChildren="Нет" />
+            </Form.Item>
+          </Space>
 
           <Form.Item label="Разрешена ли заморозка" name="is_freeze_allowed" valuePropName="checked">
             <Switch checkedChildren="Разрешена" unCheckedChildren="Запрещена" />
@@ -709,6 +853,7 @@ export const MembershipsPage: React.FC = () => {
       <RenewMembershipModal
         membership={renewTarget}
         tariffs={tariffs}
+        clientAge={clients.find((c) => c.id === renewTarget?.client_id)?.age ?? null}
         open={renewOpen}
         onClose={() => {
           setRenewOpen(false);

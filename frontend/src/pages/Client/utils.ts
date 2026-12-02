@@ -53,7 +53,8 @@ export const statusLabel = (status?: string | null): string => {
     COMPLETED: 'Завершено',
     WAITING: 'В листе ожидания',
     OFFERED: 'Место предложено',
-    PENDING: 'Ожидает оплаты',
+    PENDING: 'На рассмотрении',
+    TERMINATED: 'Отклонён',
     SUCCESS: 'Оплачено',
     REQUESTED: 'Заявка отправлена',
   };
@@ -67,7 +68,7 @@ export const statusTone = (status?: string | null): string => {
   if (['FROZEN', 'WAITING', 'PENDING', 'REQUESTED'].includes(status || '')) {
     return 'warning';
   }
-  if (['CANCELLED', 'EXPIRED', 'NO_SHOW'].includes(status || '')) {
+  if (['CANCELLED', 'EXPIRED', 'NO_SHOW', 'TERMINATED'].includes(status || '')) {
     return 'danger';
   }
   return 'muted';

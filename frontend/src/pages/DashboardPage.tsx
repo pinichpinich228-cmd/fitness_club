@@ -68,6 +68,21 @@ export const DashboardPage: React.FC = () => {
         </Button>
       </div>
 
+      {(data?.pending_requests_count || 0) > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 20 }}
+          message={`Новые заявки на абонемент от клиентов: ${data?.pending_requests_count}`}
+          description="Клиенты оставили заявки на оформление абонемента в личном кабинете. Вы можете подтвердить или отклонить их."
+          action={
+            <Button type="primary" size="small" onClick={() => navigate('/admin/memberships?tab=requests')}>
+              Перейти к заявкам
+            </Button>
+          }
+        />
+      )}
+
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
           <Card hoverable onClick={() => navigate('/admin/memberships')}>
