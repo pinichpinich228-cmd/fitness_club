@@ -68,12 +68,12 @@ def get_club(club_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Клуб не найден")
     return club
 
-@router.put("/{club_id}", response_model=ClubResponse, summary="Редактировать клуб")
+@router.put("/{club_id}", response_model=ClubResponse, summary="Редактировать клуб (только админ сети)")
 def update_club(
     club_id: int,
     payload: ClubUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN"))
+    current_user: User = Depends(require_roles("NETWORK_ADMIN"))
 ):
     club = db.query(Club).filter(Club.id == club_id).first()
     if not club:
@@ -103,3 +103,19 @@ def update_club(
     db.commit()
     db.refresh(club)
     return club
+
+
+@router.delete("/{club_id}", summary="Удалить (деактивировать) клуб сети (только админ сети)")
+def delete_club(
+    club_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN")),
+):
+    club = db.query(Club).filter(Club.id == club_id, Club.is_active == 1).first()
+    if not club:
+        raise HTTPException(status_code=404, detail="Клуб не найден")
+
+    club.is_active = 0
+    club.updated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    db.commit()
+    return {"success": True, "message": f"Клуб «{club.name}» удалён", "club_id": club.id}

@@ -17,6 +17,7 @@ import {
   message,
   Descriptions,
   Switch,
+  Popconfirm,
 } from 'antd';
 import {
   PlusOutlined,
@@ -27,6 +28,7 @@ import {
   BankOutlined,
   TrophyOutlined,
   EditOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -36,7 +38,7 @@ const { Title, Text, Paragraph } = Typography;
 
 export const TrainersPage: React.FC = () => {
   const { user } = useAuth();
-  const canManageTrainers = user?.role_code === 'NETWORK_ADMIN' || user?.role_code === 'CLUB_ADMIN';
+  const canManageTrainers = user?.role_code === 'NETWORK_ADMIN';
 
   const [trainers, setTrainers] = useState<Trainer[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -154,6 +156,16 @@ export const TrainersPage: React.FC = () => {
     }
   };
 
+  const handleDelete = async (trainerId: number) => {
+    try {
+      const res = await api.delete(`/trainers/${trainerId}`);
+      message.success(res.data?.message || 'Тренер успешно удалён');
+      loadData(selectedClub);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Не удалось удалить тренера');
+    }
+  };
+
   return (
     <Card
       title="Тренерский состав сети"
@@ -191,14 +203,28 @@ export const TrainersPage: React.FC = () => {
               bodyStyle={{ flex: 1, display: 'flex', flexDirection: 'column' }}
               extra={
                 canManageTrainers ? (
-                  <Button
-                    size="small"
-                    type="text"
-                    icon={<EditOutlined />}
-                    onClick={() => openEditModal(tr)}
-                  >
-                    Редактировать
-                  </Button>
+                  <Space size={4}>
+                    <Button
+                      size="small"
+                      type="text"
+                      icon={<EditOutlined />}
+                      onClick={() => openEditModal(tr)}
+                    >
+                      Редактировать
+                    </Button>
+                    <Popconfirm
+                      title={`Удалить тренера «${tr.full_name}»?`}
+                      description="Тренер будет скрыт из списка и недоступен для новых занятий."
+                      onConfirm={() => handleDelete(tr.user_id)}
+                      okText="Удалить"
+                      cancelText="Отмена"
+                      okButtonProps={{ danger: true }}
+                    >
+                      <Button size="small" type="text" danger icon={<DeleteOutlined />}>
+                        Удалить
+                      </Button>
+                    </Popconfirm>
+                  </Space>
                 ) : null
               }
             >

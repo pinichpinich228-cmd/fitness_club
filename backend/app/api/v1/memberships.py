@@ -198,11 +198,11 @@ def create_membership(
 def list_tariffs(db: Session = Depends(get_db)):
     return db.query(MembershipTariff).filter(MembershipTariff.is_active == 1).all()
 
-@router.post("/tariffs", response_model=TariffResponse, summary="Создать новый тариф членства")
+@router.post("/tariffs", response_model=TariffResponse, summary="Создать новый тариф членства (только админ сети)")
 def create_tariff(
     payload: TariffCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("NETWORK_ADMIN", "SALES_MANAGER"))
+    current_user: User = Depends(require_roles("NETWORK_ADMIN"))
 ):
     existing = db.query(MembershipTariff).filter(MembershipTariff.code == payload.code).first()
     if existing:
@@ -230,12 +230,12 @@ def create_tariff(
     db.refresh(tariff)
     return tariff
 
-@router.put("/tariffs/{tariff_id}", response_model=TariffResponse, summary="Редактировать тариф членства")
+@router.put("/tariffs/{tariff_id}", response_model=TariffResponse, summary="Редактировать тариф членства (только админ сети)")
 def update_tariff(
     tariff_id: int,
     payload: TariffUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("NETWORK_ADMIN", "SALES_MANAGER"))
+    current_user: User = Depends(require_roles("NETWORK_ADMIN"))
 ):
     tariff = db.query(MembershipTariff).filter(MembershipTariff.id == tariff_id).first()
     if not tariff:
@@ -269,6 +269,21 @@ def update_tariff(
     db.commit()
     db.refresh(tariff)
     return tariff
+
+
+@router.delete("/tariffs/{tariff_id}", summary="Удалить (архивировать) тариф членства (только админ сети)")
+def delete_tariff(
+    tariff_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN")),
+):
+    tariff = db.query(MembershipTariff).filter(MembershipTariff.id == tariff_id, MembershipTariff.is_active == 1).first()
+    if not tariff:
+        raise HTTPException(status_code=404, detail="Тариф не найден")
+
+    tariff.is_active = 0
+    db.commit()
+    return {"success": True, "message": f"Тариф «{tariff.name}» удалён", "tariff_id": tariff.id}
 
 @router.post("/{membership_id}/freeze", summary="Оформить заморозку абонемента")
 def freeze_membership_endpoint(

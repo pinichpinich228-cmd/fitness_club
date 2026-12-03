@@ -28,6 +28,7 @@ import {
   PlusOutlined,
   ReloadOutlined,
   EditOutlined,
+  DeleteOutlined,
   DollarOutlined,
   DownOutlined,
   IdcardOutlined,
@@ -77,7 +78,7 @@ const formatDaysLeft = (days?: number | null) => {
 export const MembershipsPage: React.FC = () => {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const canManageTariffs = user?.role_code === 'NETWORK_ADMIN' || user?.role_code === 'SALES_MANAGER';
+  const canManageTariffs = user?.role_code === 'NETWORK_ADMIN';
   const activeTab = searchParams.get('tab') || 'contracts';
 
   const [memberships, setMemberships] = useState<Membership[]>([]);
@@ -250,6 +251,16 @@ export const MembershipsPage: React.FC = () => {
       message.error(err?.response?.data?.detail || 'Ошибка при сохранении тарифа');
     } finally {
       setTariffUpdating(false);
+    }
+  };
+
+  const handleDeleteTariff = async (tariffId: number) => {
+    try {
+      const res = await api.delete(`/memberships/tariffs/${tariffId}`);
+      message.success(res.data?.message || 'Тариф успешно удалён');
+      loadData(statusFilter);
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Не удалось удалить тариф');
     }
   };
 
@@ -658,13 +669,27 @@ export const MembershipsPage: React.FC = () => {
                             title: 'Действия',
                             key: 'actions',
                             render: (_: any, t: Tariff) => (
-                              <Button
-                                size="small"
-                                icon={<EditOutlined />}
-                                onClick={() => openEditTariffModal(t)}
-                              >
-                                Редактировать
-                              </Button>
+                              <Space>
+                                <Button
+                                  size="small"
+                                  icon={<EditOutlined />}
+                                  onClick={() => openEditTariffModal(t)}
+                                >
+                                  Редактировать
+                                </Button>
+                                <Popconfirm
+                                  title={`Удалить тариф «${t.name}»?`}
+                                  description="Тариф будет убран из каталога для новых продаж и заявок."
+                                  onConfirm={() => handleDeleteTariff(t.id)}
+                                  okText="Удалить"
+                                  cancelText="Отмена"
+                                  okButtonProps={{ danger: true }}
+                                >
+                                  <Button size="small" danger icon={<DeleteOutlined />}>
+                                    Удалить
+                                  </Button>
+                                </Popconfirm>
+                              </Space>
                             ),
                           },
                         ]

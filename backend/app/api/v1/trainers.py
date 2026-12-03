@@ -13,7 +13,7 @@ router = APIRouter(prefix="/trainers", tags=["Тренерский состав"
 
 @router.get("/", response_model=List[TrainerResponse], summary="Список всех тренеров")
 def list_trainers(club_id: Optional[int] = None, db: Session = Depends(get_db)):
-    query = db.query(TrainerProfile).join(User, TrainerProfile.user_id == User.id)
+    query = db.query(TrainerProfile).join(User, TrainerProfile.user_id == User.id).filter(TrainerProfile.is_active == 1)
     if club_id:
         query = query.filter(TrainerProfile.home_club_id == club_id)
 
@@ -44,11 +44,11 @@ def list_trainers(club_id: Optional[int] = None, db: Session = Depends(get_db)):
 def list_specializations(db: Session = Depends(get_db)):
     return db.query(Specialization).all()
 
-@router.post("/", response_model=TrainerResponse, summary="Добавить нового тренера")
+@router.post("/", response_model=TrainerResponse, summary="Добавить нового тренера (только админ сети)")
 def create_trainer(
     payload: TrainerCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN"))
+    current_user: User = Depends(require_roles("NETWORK_ADMIN"))
 ):
     existing = db.query(User).filter((User.email == payload.email) | (User.phone == payload.phone)).first()
     if existing:
@@ -110,12 +110,12 @@ def create_trainer(
         "specializations": profile.specializations
     }
 
-@router.put("/{trainer_id}", response_model=TrainerResponse, summary="Редактировать данные тренера")
+@router.put("/{trainer_id}", response_model=TrainerResponse, summary="Редактировать данные тренера (только админ сети)")
 def update_trainer(
     trainer_id: int,
     payload: TrainerUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN"))
+    current_user: User = Depends(require_roles("NETWORK_ADMIN"))
 ):
     profile = db.query(TrainerProfile).filter(TrainerProfile.user_id == trainer_id).first()
     if not profile:
@@ -187,4 +187,29 @@ def update_trainer(
         "is_group": profile.is_group,
         "is_active": profile.is_active,
         "specializations": profile.specializations
+    }
+
+
+@router.delete("/{trainer_id}", summary="Удалить (деактивировать) тренера (только админ сети)")
+def delete_trainer(
+    trainer_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("NETWORK_ADMIN")),
+):
+    profile = db.query(TrainerProfile).filter(
+        TrainerProfile.user_id == trainer_id,
+        TrainerProfile.is_active == 1,
+    ).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Тренер не найден")
+
+    profile.is_active = 0
+    if profile.user:
+        profile.user.is_active = 0
+        profile.user.updated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    db.commit()
+    return {
+        "success": True,
+        "message": f"Тренер «{profile.user.full_name if profile.user else trainer_id}» удалён",
+        "trainer_id": trainer_id,
     }

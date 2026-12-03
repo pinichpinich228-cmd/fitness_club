@@ -15,6 +15,7 @@ import {
   Input,
   Select,
   Switch,
+  Popconfirm,
   message,
 } from 'antd';
 import {
@@ -25,6 +26,7 @@ import {
   PlusOutlined,
   ReloadOutlined,
   EditOutlined,
+  DeleteOutlined,
   MailOutlined,
 } from '@ant-design/icons';
 import { api } from '../api/client';
@@ -140,6 +142,16 @@ export const ClubsPage: React.FC = () => {
     }
   };
 
+  const handleDeleteClub = async (clubId: number) => {
+    try {
+      const res = await api.delete(`/clubs/${clubId}`);
+      message.success(res.data?.message || 'Клуб успешно удалён');
+      loadData();
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || 'Не удалось удалить клуб');
+    }
+  };
+
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: 80 }}>
@@ -177,14 +189,28 @@ export const ClubsPage: React.FC = () => {
                     {club.is_active === 1 ? 'Открыт' : 'Закрыт'}
                   </Tag>
                   {isNetworkAdmin && (
-                    <Button
-                      size="small"
-                      type="text"
-                      icon={<EditOutlined />}
-                      onClick={() => openEditModal(club)}
-                    >
-                      Редактировать
-                    </Button>
+                    <>
+                      <Button
+                        size="small"
+                        type="text"
+                        icon={<EditOutlined />}
+                        onClick={() => openEditModal(club)}
+                      >
+                        Редактировать
+                      </Button>
+                      <Popconfirm
+                        title={`Удалить клуб «${club.name}»?`}
+                        description="Клуб будет скрыт из списка и недоступен для новых записей и абонементов."
+                        onConfirm={() => handleDeleteClub(club.id)}
+                        okText="Удалить"
+                        cancelText="Отмена"
+                        okButtonProps={{ danger: true }}
+                      >
+                        <Button size="small" type="text" danger icon={<DeleteOutlined />}>
+                          Удалить
+                        </Button>
+                      </Popconfirm>
+                    </>
                   )}
                 </Space>
               }
