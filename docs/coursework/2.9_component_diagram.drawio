@@ -1,0 +1,115 @@
+<mxfile host="app.diagrams.net" agent="OpenCode">
+  <diagram id="component-prime-fitness" name="Component Diagram">
+    <mxGraphModel dx="1602" dy="755" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=20;fontColor=#302f2f;" value="&lt;b&gt;Диаграмма компонентов — Prime Fitness&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="740" x="430" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" parent="1" style="shape=component;align=left;spacingLeft=36;rounded=0;whiteSpace=wrap;html=1;fillColor=#f7f7f9;strokeColor=#643695;fontColor=#302f2f;" value="&lt;b&gt;Клиент (браузер)&lt;/b&gt;&#xa;Chrome / Edge / Mobile" vertex="1">
+          <mxGeometry height="80" width="240" x="60" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ece4f4;strokeColor=#643695;arcSize=6;" value="" vertex="1">
+          <mxGeometry height="420" width="520" x="380" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend_label" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontColor=#4f2878;" value="&lt;b&gt;Frontend (React + TypeScript + Vite)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="360" x="400" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="router" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#643695;" value="&lt;b&gt;App Router&lt;/b&gt;&#xa;React Router&#xa;public / client / admin" vertex="1">
+          <mxGeometry height="70" width="200" x="410" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="authctx" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#643695;" value="&lt;b&gt;AuthContext&lt;/b&gt;&#xa;токен, роль, user" vertex="1">
+          <mxGeometry height="70" width="210" x="650" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="guest" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#192230;" value="&lt;b&gt;Guest UI&lt;/b&gt;&#xa;Home, Clubs, Schedule, Trainers" vertex="1">
+          <mxGeometry height="80" width="140" x="410" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="clientui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#192230;" value="&lt;b&gt;Client UI&lt;/b&gt;&#xa;Dashboard, Booking, Membership, Family, Profile" vertex="1">
+          <mxGeometry height="80" width="160" x="565" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="adminui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#192230;" value="&lt;b&gt;Admin UI&lt;/b&gt;&#xa;Clubs, Tariffs, Trainers, Schedule, Bookings" vertex="1">
+          <mxGeometry height="80" width="140" x="740" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="apiclient" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7e6;strokeColor=#ffa724;" value="&lt;b&gt;API Client (Axios)&lt;/b&gt;&#xa;baseURL, JWT header, error handling" vertex="1">
+          <mxGeometry height="70" width="340" x="470" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="types" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6f6f73;" value="&lt;b&gt;Types / Utils&lt;/b&gt;&#xa;TS interfaces, formatters" vertex="1">
+          <mxGeometry height="45" width="340" x="470" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f7f7f9;strokeColor=#192230;arcSize=6;" value="" vertex="1">
+          <mxGeometry height="420" width="540" x="980" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="backend_label" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontColor=#192230;" value="&lt;b&gt;Backend (FastAPI + SQLAlchemy + Pydantic)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="420" x="1000" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="main" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#192230;" value="&lt;b&gt;main.py / FastAPI app&lt;/b&gt;&#xa;CORS, routers, startup" vertex="1">
+          <mxGeometry height="65" width="220" x="1010" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="core" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#192230;" value="&lt;b&gt;Core&lt;/b&gt;&#xa;config, security (JWT), deps" vertex="1">
+          <mxGeometry height="65" width="220" x="1260" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="routers" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#643695;" value="&lt;b&gt;API Routers (/api/v1)&lt;/b&gt;&#xa;auth, client-portal, clubs, trainers,&#xa;schedule/bookings, memberships, admin" vertex="1">
+          <mxGeometry height="80" width="470" x="1010" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="schemas" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6f6f73;" value="&lt;b&gt;Schemas (Pydantic)&lt;/b&gt;&#xa;request/response DTO" vertex="1">
+          <mxGeometry height="65" width="220" x="1010" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="models" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6f6f73;" value="&lt;b&gt;Models (SQLAlchemy)&lt;/b&gt;&#xa;User, Client, Membership, Booking..." vertex="1">
+          <mxGeometry height="65" width="220" x="1260" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="dbsession" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7e6;strokeColor=#ffa724;" value="&lt;b&gt;DB Session / Engine&lt;/b&gt;&#xa;get_db(), connection" vertex="1">
+          <mxGeometry height="55" width="220" x="1135" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ece4f4;strokeColor=#643695;fontColor=#302f2f;" value="&lt;b&gt;База данных&lt;/b&gt;&#xa;SQLite (dev) / PostgreSQL (prod)&#xa;users, clients, clubs, schedules,&#xa;bookings, memberships, family..." vertex="1">
+          <mxGeometry height="140" width="250" x="1230" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="browser" style="endArrow=block;html=1;rounded=0;strokeColor=#643695;fontColor=#643695;" target="router" value="HTTPS / UI">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="apiclient" style="endArrow=block;html=1;rounded=0;strokeColor=#ffa724;fontColor=#b26a00;strokeWidth=2;" target="routers" value="REST API JSON / JWT">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="dbsession" style="endArrow=block;html=1;rounded=0;strokeColor=#192230;fontColor=#192230;strokeWidth=2;" target="db" value="SQLAlchemy ORM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="router" style="endArrow=block;html=1;rounded=0;strokeColor=#6f6f73;" target="guest" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="router" style="endArrow=block;html=1;rounded=0;strokeColor=#6f6f73;" target="clientui" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="router" style="endArrow=block;html=1;rounded=0;strokeColor=#6f6f73;" target="adminui" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="guest" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#6f6f73;fontColor=#6f6f73;" target="apiclient" value="uses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="clientui" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#6f6f73;fontColor=#6f6f73;" target="apiclient" value="uses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="adminui" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#6f6f73;fontColor=#6f6f73;" target="apiclient" value="uses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="authctx" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#643695;fontColor=#643695;" target="router" value="state">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="main" style="endArrow=block;html=1;rounded=0;strokeColor=#6f6f73;" target="routers" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="routers" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#6f6f73;fontColor=#6f6f73;" target="core" value="Depends">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="routers" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#6f6f73;fontColor=#6f6f73;" target="schemas" value="validates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="routers" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#6f6f73;fontColor=#6f6f73;" target="models" value="ORM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="models" style="endArrow=block;html=1;rounded=0;strokeColor=#6f6f73;" target="dbsession" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
