@@ -26,6 +26,8 @@ class UserAuthResponse(BaseModel):
     last_name: str
     role_code: str
     role_name: str
+    home_club_id: Optional[int] = None
+    home_club_name: Optional[str] = None
 
     class Config:
         from_attributes = True

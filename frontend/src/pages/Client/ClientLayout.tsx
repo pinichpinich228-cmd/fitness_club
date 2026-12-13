@@ -28,7 +28,7 @@ export const ClientLayout: React.FC = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/register', { replace: true });
+    navigate('/', { replace: true });
   };
 
   return (

@@ -72,27 +72,13 @@ const ClientProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childre
   return <>{children}</>;
 };
 
-const HomeGate: React.FC = () => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return <LoadingScreen />;
-  }
-
-  if (!user) {
-    return <GuestHome />;
-  }
-
-  return <Navigate to={user.role_code === 'CLIENT' ? '/client' : '/admin'} replace />;
-};
-
 export const App: React.FC = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<GuestLayout />}>
-            <Route index element={<HomeGate />} />
+            <Route index element={<GuestHome />} />
             <Route path="clubs" element={<GuestClubs />} />
             <Route path="schedule" element={<GuestSchedule />} />
             <Route path="trainers" element={<GuestTrainers />} />

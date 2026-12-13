@@ -13,11 +13,13 @@ class User(Base):
     first_name = Column(String(100), nullable=False)
     last_name = Column(String(100), nullable=False)
     middle_name = Column(String(100), nullable=True)
+    home_club_id = Column(Integer, ForeignKey("clubs.id", ondelete="SET NULL"), nullable=True)
     is_active = Column(Integer, default=1, nullable=False)
     created_at = Column(String(50), nullable=False)
     updated_at = Column(String(50), nullable=False)
 
     role = relationship("Role", back_populates="users")
+    home_club = relationship("Club", foreign_keys=[home_club_id])
     client_profile = relationship("ClientProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     trainer_profile = relationship("TrainerProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     memberships = relationship("Membership", foreign_keys="Membership.client_id", back_populates="client")

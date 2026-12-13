@@ -69,27 +69,27 @@ INSERT INTO roles (id, code, name, description) VALUES
 (6, 'ACCOUNTANT', 'Бухгалтер', 'Финансовые операции и отчетность');
 
 -- 6. ПОЛЬЗОВАТЕЛИ
-INSERT INTO users (id, role_id, email, phone, password_hash, first_name, last_name, middle_name, is_active) VALUES
-(1, 4, 'admin@primefitness.ru', '+79990000001', 'pbkdf2_sha256$hash_admin', 'Константин', 'Громов', 'Сергеевич', 1),
-(2, 3, 'reception.city@primefitness.ru', '+79990000002', 'pbkdf2_sha256$hash_reception', 'Ольга', 'Белова', 'Игоревна', 1),
-(3, 5, 'sales.city@primefitness.ru', '+79990000003', 'pbkdf2_sha256$hash_sales', 'Марина', 'Жукова', 'Павловна', 1),
+INSERT INTO users (id, role_id, email, phone, password_hash, first_name, last_name, middle_name, home_club_id, is_active) VALUES
+(1, 4, 'admin@primefitness.ru', '+79990000001', 'pbkdf2_sha256$hash_admin', 'Константин', 'Громов', 'Сергеевич', NULL, 1),
+(2, 3, 'reception.city@primefitness.ru', '+79990000002', 'pbkdf2_sha256$hash_reception', 'Ольга', 'Белова', 'Игоревна', 1, 1),
+(3, 5, 'sales.city@primefitness.ru', '+79990000003', 'pbkdf2_sha256$hash_sales', 'Марина', 'Жукова', 'Павловна', 1, 1),
 -- Тренеры
-(4, 2, 'a.smirnov@primefitness.ru', '+79991110001', 'pbkdf2_sha256$hash_tr1', 'Алексей', 'Смирнов', 'Викторович', 1),
-(5, 2, 'e.volkova@primefitness.ru', '+79991110002', 'pbkdf2_sha256$hash_tr2', 'Елена', 'Волкова', 'Андреевна', 1),
-(6, 2, 'd.sokolov@primefitness.ru', '+79991110003', 'pbkdf2_sha256$hash_tr3', 'Дмитрий', 'Соколов', 'Олегович', 1),
-(7, 2, 'm.kuznetsova@primefitness.ru', '+79991110004', 'pbkdf2_sha256$hash_tr4', 'Мария', 'Кузнецова', 'Николаевна', 1),
+(4, 2, 'a.smirnov@primefitness.ru', '+79991110001', 'pbkdf2_sha256$hash_tr1', 'Алексей', 'Смирнов', 'Викторович', NULL, 1),
+(5, 2, 'e.volkova@primefitness.ru', '+79991110002', 'pbkdf2_sha256$hash_tr2', 'Елена', 'Волкова', 'Андреевна', NULL, 1),
+(6, 2, 'd.sokolov@primefitness.ru', '+79991110003', 'pbkdf2_sha256$hash_tr3', 'Дмитрий', 'Соколов', 'Олегович', NULL, 1),
+(7, 2, 'm.kuznetsova@primefitness.ru', '+79991110004', 'pbkdf2_sha256$hash_tr4', 'Мария', 'Кузнецова', 'Николаевна', NULL, 1),
 -- Клиенты
-(8, 1, 'i.petrov@gmail.com', '+79992220001', 'pbkdf2_sha256$hash_cl1', 'Иван', 'Петров', 'Владимирович', 1),
-(9, 1, 'a.sidorova@yandex.ru', '+79992220002', 'pbkdf2_sha256$hash_cl2', 'Анна', 'Сидорова', 'Михайловна', 1),
-(10, 1, 'm.sidorov.child@yandex.ru', '+79992220003', 'pbkdf2_sha256$hash_cl3', 'Михаил', 'Сидоров', 'Алексеевич', 1),
-(11, 1, 's.morozov@mail.ru', '+79992220004', 'pbkdf2_sha256$hash_cl4', 'Сергей', 'Морозов', 'Артемович', 1),
+(8, 1, 'i.petrov@gmail.com', '+79992220001', 'pbkdf2_sha256$hash_cl1', 'Иван', 'Петров', 'Владимирович', NULL, 1),
+(9, 1, 'a.sidorova@yandex.ru', '+79992220002', 'pbkdf2_sha256$hash_cl2', 'Анна', 'Сидорова', 'Михайловна', NULL, 1),
+(10, 1, 'm.sidorov.child@yandex.ru', '+79992220003', 'pbkdf2_sha256$hash_cl3', 'Михаил', 'Сидоров', 'Алексеевич', NULL, 1),
+(11, 1, 's.morozov@mail.ru', '+79992220004', 'pbkdf2_sha256$hash_cl4', 'Сергей', 'Морозов', 'Артемович', NULL, 1),
 -- Тренеры других клубов
-(15, 2, 'i.ivanova@primefitness.ru', '+79991110005', 'pbkdf2_sha256$hash_tr5', 'Ирина', 'Иванова', 'Петровна', 1),
-(16, 2, 'p.vasilev@primefitness.ru', '+79991110006', 'pbkdf2_sha256$hash_tr6', 'Павел', 'Васильев', 'Сергеевич', 1),
-(17, 2, 'e.orlova@primefitness.ru', '+79991110007', 'pbkdf2_sha256$hash_tr7', 'Елена', 'Орлова', 'Дмитриевна', 1),
+(15, 2, 'i.ivanova@primefitness.ru', '+79991110005', 'pbkdf2_sha256$hash_tr5', 'Ирина', 'Иванова', 'Петровна', NULL, 1),
+(16, 2, 'p.vasilev@primefitness.ru', '+79991110006', 'pbkdf2_sha256$hash_tr6', 'Павел', 'Васильев', 'Сергеевич', NULL, 1),
+(17, 2, 'e.orlova@primefitness.ru', '+79991110007', 'pbkdf2_sha256$hash_tr7', 'Елена', 'Орлова', 'Дмитриевна', NULL, 1),
 -- Дети Ивана Петрова (демо-клиент)
-(20, 1, 'a.petrov.child@gmail.com', '+79992220020', 'pbkdf2_sha256$hash_child1', 'Артём', 'Петров', 'Иванович', 1),
-(21, 1, 'm.petrova.child@gmail.com', '+79992220021', 'pbkdf2_sha256$hash_child2', 'Милана', 'Петрова', 'Ивановна', 1);
+(20, 1, 'a.petrov.child@gmail.com', '+79992220020', 'pbkdf2_sha256$hash_child1', 'Артём', 'Петров', 'Иванович', NULL, 1),
+(21, 1, 'm.petrova.child@gmail.com', '+79992220021', 'pbkdf2_sha256$hash_child2', 'Милана', 'Петрова', 'Ивановна', NULL, 1);
 
 -- Профили клиентов
 INSERT INTO client_profiles (user_id, birth_date, gender, avatar_url, emergency_contact_name, emergency_contact_phone, medical_clearance, medical_notes) VALUES

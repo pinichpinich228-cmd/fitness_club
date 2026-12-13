@@ -58,5 +58,7 @@ def get_current_user_profile(current_user: User = Depends(get_current_user)):
         "first_name": current_user.first_name,
         "last_name": current_user.last_name,
         "role_code": current_user.role.code if current_user.role else "UNKNOWN",
-        "role_name": current_user.role.name if current_user.role else "Без роли"
+        "role_name": current_user.role.name if current_user.role else "Без роли",
+        "home_club_id": current_user.home_club_id,
+        "home_club_name": current_user.home_club.name if current_user.home_club else None,
     }

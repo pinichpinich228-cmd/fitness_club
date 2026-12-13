@@ -18,6 +18,8 @@ import {
   Popconfirm,
   Typography,
   Badge,
+  Segmented,
+  Descriptions,
 } from 'antd';
 import {
   PlusOutlined,
@@ -28,11 +30,14 @@ import {
   CalendarOutlined,
   AppstoreAddOutlined,
   EditOutlined,
+  TableOutlined,
 } from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { WorkoutSession, Club, Client, Booking, WaitlistEntry, Trainer, Workout, Room } from '../types';
+import { ScheduleCalendar } from '../components/ScheduleCalendar';
+import { SessionCreateCalendarModal } from '../components/SessionCreateCalendarModal';
 
 const { Text } = Typography;
 
@@ -61,6 +66,7 @@ const WAITLIST_STATUS_MAP: Record<string, { label: string; color: string }> = {
 export const SchedulePage: React.FC = () => {
   const { user } = useAuth();
   const canManageSchedule = user?.role_code === 'NETWORK_ADMIN' || user?.role_code === 'CLUB_ADMIN';
+  const lockedClubId = user?.role_code === 'CLUB_ADMIN' ? user.home_club_id : undefined;
 
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -68,8 +74,9 @@ export const SchedulePage: React.FC = () => {
   const [trainers, setTrainers] = useState<Trainer[]>([]);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
 
-  // Filters
-  const [selectedClub, setSelectedClub] = useState<number | undefined>();
+  // Filters & view mode
+  const [viewMode, setViewMode] = useState<'calendar' | 'table'>('calendar');
+  const [selectedClub, setSelectedClub] = useState<number | undefined>(lockedClubId);
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [loading, setLoading] = useState(false);
@@ -85,10 +92,9 @@ export const SchedulePage: React.FC = () => {
   const [bookForm] = Form.useForm();
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
 
-  // Create Session Modal
+  // Create Session Calendar Modal
   const [sessionModalOpen, setSessionModalOpen] = useState(false);
-  const [sessionSubmitting, setSessionSubmitting] = useState(false);
-  const [sessionForm] = Form.useForm();
+  const [createInitialStart, setCreateInitialStart] = useState<Dayjs | null>(null);
   const [availableRooms, setAvailableRooms] = useState<Room[]>([]);
 
   // Create Workout Program Modal
@@ -213,34 +219,9 @@ export const SchedulePage: React.FC = () => {
     }
   };
 
-  const handleClubChangeInSessionModal = (clubId: number) => {
-    const club = clubs.find((c) => c.id === clubId);
-    setAvailableRooms(club?.rooms || []);
-    sessionForm.setFieldsValue({ room_id: undefined });
-  };
-
-  const handleCreateSession = async (values: any) => {
-    setSessionSubmitting(true);
-    try {
-      const payload = {
-        club_id: values.club_id,
-        room_id: values.room_id,
-        workout_id: values.workout_id,
-        trainer_id: values.trainer_id,
-        start_time: dayjs(values.time_range[0]).format('YYYY-MM-DD HH:mm:00'),
-        end_time: dayjs(values.time_range[1]).format('YYYY-MM-DD HH:mm:00'),
-        capacity: values.capacity,
-      };
-      await api.post('/schedule/sessions', payload);
-      message.success('Новое занятие успешно добавлено в расписание!');
-      setSessionModalOpen(false);
-      sessionForm.resetFields();
-      loadSessions(selectedClub, selectedDate, sortOrder);
-    } catch (err: any) {
-      message.error(err?.response?.data?.detail || 'Ошибка при создании сеанса тренировки');
-    } finally {
-      setSessionSubmitting(false);
-    }
+  const openCreateSessionAt = (start?: Dayjs | null) => {
+    setCreateInitialStart(start || null);
+    setSessionModalOpen(true);
   };
 
   const handleCreateWorkout = async (values: any) => {
@@ -283,9 +264,13 @@ export const SchedulePage: React.FC = () => {
         reason: values.reason || undefined,
       });
       message.success('Тренировка успешно перенесена! Клиенты получили уведомление.');
+      const rescheduledId = rescheduleTarget.id;
       setRescheduleTarget(null);
       rescheduleForm.resetFields();
-      loadSessions(selectedClub, selectedDate, sortOrder);
+      if (activeSession?.id === rescheduledId) {
+        setActiveSession(null);
+      }
+      loadSessions(selectedClub, viewMode === 'calendar' ? null : selectedDate, sortOrder);
     } catch (err: any) {
       message.error(err?.response?.data?.detail || 'Не удалось перенести тренировку');
     } finally {
@@ -301,9 +286,13 @@ export const SchedulePage: React.FC = () => {
         reason: values.reason || 'Отменено администратором клуба',
       });
       message.success(res.data?.message || 'Тренировка отменена');
+      const cancelledId = cancelTarget.id;
       setCancelTarget(null);
       cancelForm.resetFields();
-      loadSessions(selectedClub, selectedDate, sortOrder);
+      if (activeSession?.id === cancelledId) {
+        setActiveSession(null);
+      }
+      loadSessions(selectedClub, viewMode === 'calendar' ? null : selectedDate, sortOrder);
     } catch (err: any) {
       message.error(err?.response?.data?.detail || 'Не удалось отменить тренировку');
     } finally {
@@ -316,40 +305,62 @@ export const SchedulePage: React.FC = () => {
       title="Расписание групповых программ и лист ожидания (FIFO)"
       extra={
         <Space wrap>
-          <DatePicker
-            placeholder="Фильтр по дате"
-            allowClear
-            value={selectedDate}
-            onChange={(d) => {
-              setSelectedDate(d);
-              loadSessions(selectedClub, d, sortOrder);
+          <Segmented
+            value={viewMode}
+            onChange={(val) => {
+              const nextMode = val as 'calendar' | 'table';
+              setViewMode(nextMode);
+              if (nextMode === 'calendar' && selectedDate) {
+                setSelectedDate(null);
+                loadSessions(selectedClub, null, sortOrder);
+              }
             }}
-            format="YYYY-MM-DD"
+            options={[
+              { label: 'Календарь', value: 'calendar', icon: <CalendarOutlined /> },
+              { label: 'Таблица', value: 'table', icon: <TableOutlined /> },
+            ]}
           />
           <Select
             allowClear
             placeholder="Все клубы сети"
-            style={{ width: 200 }}
+            style={{ width: 220 }}
             value={selectedClub}
             onChange={(val) => {
               setSelectedClub(val);
-              loadSessions(val, selectedDate, sortOrder);
+              loadSessions(val, viewMode === 'calendar' ? null : selectedDate, sortOrder);
             }}
             options={clubs.map((c) => ({ label: c.name, value: c.id }))}
           />
-          <Select
-            value={sortOrder}
-            style={{ width: 180 }}
-            onChange={(ord) => {
-              setSortOrder(ord);
-              loadSessions(selectedClub, selectedDate, ord);
-            }}
-            options={[
-              { label: 'Сначала ближайшие ↑', value: 'asc' },
-              { label: 'Сначала поздние ↓', value: 'desc' },
-            ]}
-          />
-          <Button icon={<ReloadOutlined />} onClick={() => loadSessions(selectedClub, selectedDate, sortOrder)}>
+          {viewMode === 'table' && (
+            <>
+              <DatePicker
+                placeholder="Фильтр по дате"
+                allowClear
+                value={selectedDate}
+                onChange={(d) => {
+                  setSelectedDate(d);
+                  loadSessions(selectedClub, d, sortOrder);
+                }}
+                format="YYYY-MM-DD"
+              />
+              <Select
+                value={sortOrder}
+                style={{ width: 180 }}
+                onChange={(ord) => {
+                  setSortOrder(ord);
+                  loadSessions(selectedClub, selectedDate, ord);
+                }}
+                options={[
+                  { label: 'Сначала ближайшие ↑', value: 'asc' },
+                  { label: 'Сначала поздние ↓', value: 'desc' },
+                ]}
+              />
+            </>
+          )}
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={() => loadSessions(selectedClub, viewMode === 'calendar' ? null : selectedDate, sortOrder)}
+          >
             Обновить
           </Button>
           {canManageSchedule && (
@@ -357,7 +368,7 @@ export const SchedulePage: React.FC = () => {
               <Button icon={<AppstoreAddOutlined />} onClick={() => setWorkoutModalOpen(true)}>
                 + Программа
               </Button>
-              <Button type="primary" icon={<PlusOutlined />} onClick={() => setSessionModalOpen(true)}>
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => openCreateSessionAt(null)}>
                 + Тренировка
               </Button>
               <Button
@@ -375,6 +386,17 @@ export const SchedulePage: React.FC = () => {
         </Space>
       }
     >
+      {viewMode === 'calendar' ? (
+        <ScheduleCalendar
+          sessions={sessions}
+          clubs={clubs}
+          selectedClub={selectedClub}
+          lockedClubId={lockedClubId}
+          canManageSchedule={canManageSchedule}
+          onSelectSession={openSessionDetails}
+          onCreateAtDateTime={(dt) => openCreateSessionAt(dt)}
+        />
+      ) : (
       <Table
         loading={loading}
         dataSource={sessions}
@@ -469,7 +491,10 @@ export const SchedulePage: React.FC = () => {
             key: 'actions',
             render: (_, record) => {
               const canModifySession =
-                canManageSchedule && record.status !== 'COMPLETED' && record.status !== 'CANCELLED';
+                canManageSchedule &&
+                record.status !== 'COMPLETED' &&
+                record.status !== 'CANCELLED' &&
+                (!lockedClubId || record.club_id === lockedClubId);
               return (
                 <Space wrap size={[6, 6]}>
                   <Button size="small" icon={<EyeOutlined />} onClick={() => openSessionDetails(record)}>
@@ -514,6 +539,7 @@ export const SchedulePage: React.FC = () => {
           },
         ]}
       />
+      )}
 
       {/* Drawer участников и листа ожидания */}
       <Drawer
@@ -522,12 +548,64 @@ export const SchedulePage: React.FC = () => {
             ? `${activeSession.workout_name} (${activeSession.booked_count}/${activeSession.capacity} мест)`
             : 'Детали сессии'
         }
-        width={640}
+        width={680}
         open={!!activeSession}
         onClose={() => setActiveSession(null)}
+        extra={
+          activeSession &&
+          canManageSchedule &&
+          activeSession.status !== 'COMPLETED' &&
+          activeSession.status !== 'CANCELLED' ? (
+            <Space>
+              <Button
+                size="small"
+                type="primary"
+                ghost
+                onClick={() => {
+                  bookForm.setFieldsValue({ session_id: activeSession.id });
+                  setBookModalOpen(true);
+                }}
+              >
+                + Запись
+              </Button>
+              {(!lockedClubId || activeSession.club_id === lockedClubId) && (
+                <>
+                  <Button size="small" icon={<EditOutlined />} onClick={() => openRescheduleModal(activeSession)}>
+                    Перенести
+                  </Button>
+                  <Button
+                    size="small"
+                    danger
+                    icon={<CloseCircleOutlined />}
+                    onClick={() => {
+                      setCancelTarget(activeSession);
+                      cancelForm.setFieldsValue({ reason: 'Отменено администратором клуба' });
+                    }}
+                  >
+                    Отменить
+                  </Button>
+                </>
+              )}
+            </Space>
+          ) : null
+        }
       >
         {activeSession && (
-          <Tabs
+          <>
+            <Descriptions size="small" bordered column={2} style={{ marginBottom: 16 }}>
+              <Descriptions.Item label="Клуб">{activeSession.club_name || '—'}</Descriptions.Item>
+              <Descriptions.Item label="Зал">{activeSession.room_name || '—'}</Descriptions.Item>
+              <Descriptions.Item label="Инструктор">{activeSession.trainer_name || '—'}</Descriptions.Item>
+              <Descriptions.Item label="Статус">
+                <Tag color={(SESSION_STATUS_MAP[activeSession.status] || { color: 'default' }).color}>
+                  {(SESSION_STATUS_MAP[activeSession.status] || { label: activeSession.status }).label}
+                </Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label="Время" span={2}>
+                {activeSession.start_time} — {activeSession.end_time.slice(11, 16) || activeSession.end_time}
+              </Descriptions.Item>
+            </Descriptions>
+            <Tabs
             items={[
               {
                 key: 'bookings',
@@ -623,6 +701,7 @@ export const SchedulePage: React.FC = () => {
               },
             ]}
           />
+          </>
         )}
       </Drawer>
 
@@ -672,94 +751,19 @@ export const SchedulePage: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* Модалка: Добавить сеанс в расписание */}
-      <Modal
-        title="Добавить тренировку в расписание"
+      {/* Модалка: Поставить тренировку в календарь */}
+      <SessionCreateCalendarModal
         open={sessionModalOpen}
-        onCancel={() => setSessionModalOpen(false)}
-        onOk={() => sessionForm.submit()}
-        confirmLoading={sessionSubmitting}
-        okText="Добавить в расписание"
-        cancelText="Отмена"
-        width={560}
-      >
-        <Form form={sessionForm} layout="vertical" onFinish={handleCreateSession}>
-          <Form.Item
-            label="Клуб"
-            name="club_id"
-            rules={[{ required: true, message: 'Выберите клуб' }]}
-          >
-            <Select
-              placeholder="Выберите клуб"
-              onChange={handleClubChangeInSessionModal}
-              options={clubs.map((c) => ({ label: c.name, value: c.id }))}
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Зал / Студия"
-            name="room_id"
-            rules={[{ required: true, message: 'Выберите зал' }]}
-          >
-            <Select
-              placeholder="Сначала выберите клуб"
-              options={availableRooms.map((r) => ({
-                label: `${r.name} (вместимость ${r.capacity} чел.)`,
-                value: r.id,
-              }))}
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Программа тренировки"
-            name="workout_id"
-            rules={[{ required: true, message: 'Выберите программу' }]}
-          >
-            <Select
-              placeholder="Выберите программу"
-              options={workouts.map((w) => ({
-                label: `${w.name} (${w.duration_minutes} мин)`,
-                value: w.id,
-              }))}
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Инструктор"
-            name="trainer_id"
-            rules={[{ required: true, message: 'Выберите инструктора' }]}
-          >
-            <Select
-              placeholder="Выберите инструктора"
-              options={trainers.map((t) => ({
-                label: `${t.full_name} (${t.title})`,
-                value: t.user_id,
-              }))}
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Дата и время проведения (Начало — Окончание)"
-            name="time_range"
-            rules={[{ required: true, message: 'Выберите время начала и окончания' }]}
-          >
-            <DatePicker.RangePicker
-              showTime={{ format: 'HH:mm' }}
-              format="YYYY-MM-DD HH:mm"
-              style={{ width: '100%' }}
-              placeholder={['Начало занятия', 'Окончание']}
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Лимит вместимости (человек)"
-            name="capacity"
-            extra="Оставьте пустым, чтобы использовать стандартную вместимость выбранного зала"
-          >
-            <InputNumber min={1} max={100} style={{ width: '100%' }} placeholder="По умолчанию из зала" />
-          </Form.Item>
-        </Form>
-      </Modal>
+        onClose={() => setSessionModalOpen(false)}
+        onSuccess={() => loadSessions(selectedClub, viewMode === 'calendar' ? null : selectedDate, sortOrder)}
+        clubs={clubs}
+        workouts={workouts}
+        trainers={trainers}
+        sessions={sessions}
+        initialClubId={selectedClub}
+        lockedClubId={lockedClubId}
+        initialStart={createInitialStart}
+      />
 
       {/* Модалка: Создать программу тренировок */}
       <Modal

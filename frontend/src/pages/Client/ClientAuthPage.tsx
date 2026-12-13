@@ -264,6 +264,54 @@ export const ClientAuthPage: React.FC<ClientAuthPageProps> = ({ mode }) => {
               <button type="submit" className="client-btn client-btn-primary" disabled={loading}>
                 {loading ? 'Входим…' : 'Войти в личный кабинет'}
               </button>
+
+              <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #e2e8f0' }}>
+                <div className="client-card-subtitle" style={{ textAlign: 'center', marginBottom: 10 }}>
+                  Быстрый вход (демо-аккаунты)
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+                  <button
+                    type="button"
+                    className="client-btn client-btn-outline client-btn-small"
+                    onClick={() => {
+                      setLoginEmail('i.petrov@gmail.com');
+                      setLoginPassword('client123');
+                    }}
+                  >
+                    Иван Петров
+                  </button>
+                  <button
+                    type="button"
+                    className="client-btn client-btn-outline client-btn-small"
+                    onClick={() => {
+                      setLoginEmail('a.sidorova@yandex.ru');
+                      setLoginPassword('client123');
+                    }}
+                  >
+                    Анна Сидорова
+                  </button>
+                  <button
+                    type="button"
+                    className="client-btn client-btn-outline client-btn-small"
+                    onClick={() => {
+                      setLoginEmail('s.morozov@mail.ru');
+                      setLoginPassword('client123');
+                    }}
+                  >
+                    Сергей Морозов
+                  </button>
+                  <button
+                    type="button"
+                    className="client-btn client-btn-outline client-btn-small"
+                    onClick={() => {
+                      setLoginEmail('m.sidorov.child@yandex.ru');
+                      setLoginPassword('client123');
+                    }}
+                  >
+                    Михаил (ребёнок)
+                  </button>
+                </div>
+              </div>
             </form>
           )}
 

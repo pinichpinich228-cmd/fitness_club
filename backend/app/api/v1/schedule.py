@@ -87,15 +87,114 @@ def list_sessions(
         db.commit()
     return res
 
+def _assert_club_admin_owns_club(current_user: User, club_id: int) -> None:
+    """Рецепция клуба (CLUB_ADMIN) может создавать и менять тренировки только в своём клубе."""
+    role_code = current_user.role.code if current_user.role else ""
+    if role_code == "CLUB_ADMIN":
+        if not current_user.home_club_id:
+            raise HTTPException(
+                status_code=403,
+                detail="Учётная запись администратора клуба не привязана к конкретному клубу",
+            )
+        if current_user.home_club_id != club_id:
+            raise HTTPException(
+                status_code=403,
+                detail="Рецепция клуба может управлять тренировками только своего клуба",
+            )
+
+
+def validate_session_conflicts(
+    db: Session,
+    start_dt: datetime,
+    end_dt: datetime,
+    room_id: int,
+    trainer_id: int,
+    exclude_session_id: Optional[int] = None,
+) -> None:
+    """Запрещает пересечение тренировок по времени в одном зале или у одного тренера."""
+    query = db.query(WorkoutSession).filter(
+        WorkoutSession.status.in_(["SCHEDULED", "IN_PROGRESS"]),
+    )
+    if exclude_session_id is not None:
+        query = query.filter(WorkoutSession.id != exclude_session_id)
+
+    req_start = start_dt.replace(tzinfo=None) if start_dt.tzinfo else start_dt
+    req_end = end_dt.replace(tzinfo=None) if end_dt.tzinfo else end_dt
+
+    for existing in query.all():
+        try:
+            ex_start = parse_session_datetime(existing.start_time)
+            ex_end = parse_session_datetime(existing.end_time) if existing.end_time else ex_start
+            if ex_start.tzinfo:
+                ex_start = ex_start.replace(tzinfo=None)
+            if ex_end.tzinfo:
+                ex_end = ex_end.replace(tzinfo=None)
+        except Exception:
+            continue
+
+        if not (req_start < ex_end and req_end > ex_start):
+            continue
+
+        workout_name = existing.workout.name if existing.workout else "Тренировка"
+        s_hm = ex_start.strftime("%H:%M")
+        e_hm = ex_end.strftime("%H:%M")
+        d_str = ex_start.strftime("%Y-%m-%d")
+
+        if existing.room_id == room_id:
+            room_name = existing.room.name if existing.room else f"#{room_id}"
+            raise HTTPException(
+                status_code=400,
+                detail=f"В зале «{room_name}» в это время ({d_str} {s_hm}–{e_hm}) уже стоит тренировка «{workout_name}»",
+            )
+
+        if existing.trainer_id == trainer_id:
+            trainer_name = (
+                existing.trainer.user.full_name
+                if existing.trainer and existing.trainer.user
+                else f"#{trainer_id}"
+            )
+            club_name = existing.club.name if existing.club else ""
+            club_part = f", {club_name}" if club_name else ""
+            raise HTTPException(
+                status_code=400,
+                detail=f"У тренера {trainer_name} в это время ({d_str} {s_hm}–{e_hm}{club_part}) уже назначена тренировка «{workout_name}»",
+            )
+
+
 @router.post("/sessions", response_model=SessionResponse, summary="Создать сеанс тренировки в расписании")
 def create_session(
     payload: SessionCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("NETWORK_ADMIN", "CLUB_ADMIN"))
 ):
+    _assert_club_admin_owns_club(current_user, payload.club_id)
     room = db.query(Room).filter(Room.id == payload.room_id).first()
     if not room:
         raise HTTPException(status_code=404, detail="Зал не найден")
+    if room.club_id != payload.club_id:
+        raise HTTPException(status_code=400, detail="Выбранный зал принадлежит другому клубу")
+
+    trainer = db.query(TrainerProfile).filter(
+        TrainerProfile.user_id == payload.trainer_id,
+        TrainerProfile.is_active == 1,
+    ).first()
+    if not trainer:
+        raise HTTPException(status_code=404, detail="Выбранный инструктор не найден")
+
+    try:
+        start_dt = parse_session_datetime(payload.start_time)
+        end_dt = parse_session_datetime(payload.end_time)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Некорректный формат даты и времени")
+
+    if end_dt <= start_dt:
+        raise HTTPException(status_code=400, detail="Время окончания должно быть позже времени начала")
+
+    now = datetime.now(start_dt.tzinfo) if start_dt.tzinfo else datetime.now()
+    if start_dt <= now:
+        raise HTTPException(status_code=400, detail="Нельзя поставить тренировку в прошлое")
+
+    validate_session_conflicts(db, start_dt, end_dt, payload.room_id, payload.trainer_id)
 
     capacity = payload.capacity if payload.capacity and payload.capacity > 0 else room.capacity
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -105,8 +204,8 @@ def create_session(
         room_id=payload.room_id,
         workout_id=payload.workout_id,
         trainer_id=payload.trainer_id,
-        start_time=payload.start_time,
-        end_time=payload.end_time,
+        start_time=start_dt.strftime("%Y-%m-%d %H:%M:%S"),
+        end_time=end_dt.strftime("%Y-%m-%d %H:%M:%S"),
         capacity=capacity,
         booked_count=0,
         status="SCHEDULED",
@@ -148,6 +247,7 @@ def cancel_session(
     session = db.query(WorkoutSession).filter(WorkoutSession.id == session_id).first()
     if not session:
         raise HTTPException(status_code=404, detail="Тренировка не найдена")
+    _assert_club_admin_owns_club(current_user, session.club_id)
     if session.status in ("COMPLETED", "CANCELLED"):
         raise HTTPException(status_code=400, detail=f"Нельзя отменить тренировку со статусом {session.status}")
 
@@ -213,6 +313,7 @@ def reschedule_session(
     session = db.query(WorkoutSession).filter(WorkoutSession.id == session_id).first()
     if not session:
         raise HTTPException(status_code=404, detail="Тренировка не найдена")
+    _assert_club_admin_owns_club(current_user, session.club_id)
     if session.status in ("COMPLETED", "CANCELLED"):
         raise HTTPException(status_code=400, detail=f"Нельзя перенести тренировку со статусом {session.status}")
 
@@ -229,19 +330,33 @@ def reschedule_session(
     if start_dt <= now:
         raise HTTPException(status_code=400, detail="Нельзя перенести тренировку в прошлое")
 
+    target_room_id = session.room_id
     if payload.room_id:
         room = db.query(Room).filter(Room.id == payload.room_id).first()
         if not room:
             raise HTTPException(status_code=404, detail="Выбранный зал не найден")
         if room.club_id != session.club_id:
             raise HTTPException(status_code=400, detail="Зал принадлежит другому клубу")
-        session.room_id = room.id
+        target_room_id = room.id
 
+    target_trainer_id = session.trainer_id
     if payload.trainer_id:
         trainer = db.query(TrainerProfile).filter(TrainerProfile.user_id == payload.trainer_id).first()
         if not trainer:
             raise HTTPException(status_code=404, detail="Выбранный инструктор не найден")
-        session.trainer_id = trainer.user_id
+        target_trainer_id = trainer.user_id
+
+    validate_session_conflicts(
+        db,
+        start_dt,
+        end_dt,
+        target_room_id,
+        target_trainer_id,
+        exclude_session_id=session.id,
+    )
+
+    session.room_id = target_room_id
+    session.trainer_id = target_trainer_id
 
     old_start = session.start_time
     new_start_str = start_dt.strftime("%Y-%m-%d %H:%M:%S")

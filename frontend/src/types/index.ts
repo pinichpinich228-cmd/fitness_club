@@ -6,6 +6,8 @@ export interface AuthUser {
   last_name: string;
   role_code: string;
   role_name: string;
+  home_club_id?: number;
+  home_club_name?: string;
 }
 
 export interface TokenResponse {

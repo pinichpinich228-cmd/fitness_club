@@ -83,7 +83,7 @@ export const AdminLayout: React.FC = () => {
         danger: true,
         onClick: () => {
           logout();
-          navigate('/');
+          navigate('/', { replace: true });
         },
       },
     ],
