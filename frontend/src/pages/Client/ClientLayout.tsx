@@ -51,9 +51,11 @@ export const ClientLayout: React.FC = () => {
             aria-controls="client-nav"
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <span />
-            <span />
-            <span />
+            <span className="client-menu-line" />
+            <span className="client-menu-line" />
+            <span className="client-menu-line" />
+            <span className="client-menu-label">Меню</span>
+            <span className="client-menu-chevron" aria-hidden="true" />
           </button>
 
           <nav

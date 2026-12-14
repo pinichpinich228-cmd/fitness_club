@@ -24,14 +24,17 @@ export const GuestLayout: React.FC = () => {
           className={`client-menu-toggle${menuOpen ? ' open' : ''}`}
           aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
           aria-expanded={menuOpen}
+          aria-controls="guest-nav"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          <span />
-          <span />
-          <span />
+          <span className="client-menu-line" />
+          <span className="client-menu-line" />
+          <span className="client-menu-line" />
+          <span className="client-menu-label">Меню</span>
+          <span className="client-menu-chevron" aria-hidden="true" />
         </button>
 
-        <nav className={`guest-nav${menuOpen ? ' open' : ''}`}>
+        <nav id="guest-nav" className={`guest-nav${menuOpen ? ' open' : ''}`}>
           <NavLink to="/" end onClick={() => setMenuOpen(false)}>Главная</NavLink>
           <NavLink to="/clubs" onClick={() => setMenuOpen(false)}>Клубы</NavLink>
           <NavLink to="/schedule" onClick={() => setMenuOpen(false)}>Расписание</NavLink>

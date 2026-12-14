@@ -202,7 +202,7 @@ export const SchedulePage: React.FC = () => {
       });
       if (res.data.promoted_client_id) {
         message.success(
-          `Запись отменена. Клиент #${res.data.promoted_client_id} из FIFO-очереди получил предложение (статус: Место предложено на 2 часа).`
+          `Запись отменена. Клиент #${res.data.promoted_client_id} был первым в FIFO-очереди и записан на освободившееся место автоматически.`
         );
       } else {
         message.success('Запись успешно отменена');

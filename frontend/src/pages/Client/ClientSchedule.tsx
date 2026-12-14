@@ -321,6 +321,10 @@ export const ClientSchedule: React.FC = () => {
                         Отменить запись
                       </button>
                     </div>
+                  ) : waiting ? (
+                    <button type="button" className="client-btn client-btn-outline" disabled>
+                      Вы уже в листе ожидания — место освободится автоматически
+                    </button>
                   ) : (
                     <button
                       type="button"
