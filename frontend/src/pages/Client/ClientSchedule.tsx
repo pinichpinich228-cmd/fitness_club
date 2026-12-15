@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../../api/client';
 import { Club, Trainer, WorkoutSession } from '../../types';
-import { ClientBooking, ClientWaitlistEntry, FamilyMember } from './types';
+import {
+  ClientBooking,
+  ClientMembership as ClientMembershipItem,
+  ClientWaitlistEntry,
+  FamilyMember,
+} from './types';
 import { apiError, formatDate, formatMoney, formatTime, statusLabel, statusTone } from './utils';
 import './client.css';
 
@@ -17,6 +22,7 @@ export const ClientSchedule: React.FC = () => {
   const [bookings, setBookings] = useState<ClientBooking[]>([]);
   const [waitlist, setWaitlist] = useState<ClientWaitlistEntry[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
+  const [membershipClubIds, setMembershipClubIds] = useState<number[]>([]);
   const [trainers, setTrainers] = useState<Trainer[]>([]);
   const [clubId, setClubId] = useState('');
   const [date, setDate] = useState('');
@@ -30,12 +36,12 @@ export const ClientSchedule: React.FC = () => {
   const [selectedChildId, setSelectedChildId] = useState('');
   const [childBookingId, setChildBookingId] = useState<number | null>(null);
 
-  const loadSessions = async () => {
+  const loadSessions = async (selectedClubId: string = clubId) => {
     const params = new URLSearchParams();
-    if (clubId) params.set('club_id', clubId);
+    if (selectedClubId) params.set('club_id', selectedClubId);
     if (date) params.set('date', date);
     if (trainerId) params.set('trainer_id', trainerId);
-    const response = await api.get<WorkoutSession[]>(`/schedule/sessions?${params.toString()}`);
+    const response = await api.get<WorkoutSession[]>(`/client-portal/sessions?${params.toString()}`);
     setSessions(response.data);
   };
 
@@ -43,19 +49,35 @@ export const ClientSchedule: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [clubsRes, trainersRes, bookingsRes, waitlistRes, familyRes] = await Promise.all([
+      const [clubsRes, trainersRes, bookingsRes, waitlistRes, familyRes, membershipsRes] = await Promise.all([
         api.get<Club[]>('/clubs'),
         api.get<Trainer[]>('/trainers'),
         api.get<ClientBooking[]>('/client-portal/bookings'),
         api.get<ClientWaitlistEntry[]>('/client-portal/waitlist'),
         api.get<FamilyMember[]>('/client-portal/family'),
+        api.get<ClientMembershipItem[]>('/client-portal/memberships'),
       ]);
-      setClubs(clubsRes.data);
+      const membershipClubs = Array.from(
+        new Set(
+          membershipsRes.data
+            .filter((item) => item.status !== 'TERMINATED')
+            .map((item) => item.home_club_id)
+            .filter(Boolean),
+        ),
+      );
+      const visibleClubs = membershipClubs.length > 0
+        ? clubsRes.data.filter((club) => membershipClubs.includes(club.id))
+        : clubsRes.data;
+      const initialClubId = visibleClubs.length === 1 ? String(visibleClubs[0].id) : '';
+
+      setClubs(visibleClubs);
+      setMembershipClubIds(membershipClubs);
+      setClubId(initialClubId);
       setTrainers(trainersRes.data.filter((item) => item.is_active === 1));
       setBookings(bookingsRes.data);
       setWaitlist(waitlistRes.data);
       setFamily(familyRes.data);
-      await loadSessions();
+      await loadSessions(initialClubId);
     } catch (err) {
       setError(apiError(err, 'Не удалось загрузить расписание.'));
     } finally {
@@ -188,6 +210,9 @@ export const ClientSchedule: React.FC = () => {
         <div>
           <h1>Расписание занятий</h1>
           <p>Выберите клуб, дату и тренера — и запишитесь на подходящую тренировку</p>
+          {membershipClubIds.length > 0 && (
+            <p className="client-hint">Показаны тренировки клуба вашего абонемента.</p>
+          )}
         </div>
       </div>
 

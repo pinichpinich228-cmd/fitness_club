@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.api.v1.memberships import validate_client_tariff_age
+from app.api.v1.schedule import build_sessions_payload
 from app.core.database import get_db
 from app.core.security import create_access_token, get_password_hash
 from app.models.clubs import Club, ClubFacility
@@ -23,6 +24,7 @@ from app.schemas.client_portal import (
     ClientRegisterResponse,
     FamilyLinkRequestCreate,
 )
+from app.schemas.schedule import SessionResponse
 from app.services.booking_service import cancel_booking
 
 router = APIRouter(prefix="/client-portal", tags=["Клиентский портал"])
@@ -45,6 +47,16 @@ def _family_client_ids(user: User, db: Session) -> List[int]:
         .all()
     ]
     return [user.id] + child_ids
+
+
+def _membership_club_ids(user: User, db: Session) -> List[int]:
+    """Клубы абонементов клиента и его детей (кроме расторгнутых)."""
+    client_ids = _family_client_ids(user, db)
+    rows = db.query(Membership.home_club_id).filter(
+        Membership.client_id.in_(client_ids),
+        Membership.status.in_(["PENDING", "ACTIVE", "FROZEN", "EXPIRED"]),
+    ).distinct().all()
+    return [row[0] for row in rows if row[0] is not None]
 
 
 def _link_request_payload(request: FamilyLinkRequest) -> dict:
@@ -189,6 +201,29 @@ def list_client_clubs(
         }
         for club in clubs
     ]
+
+
+@router.get("/sessions", response_model=List[SessionResponse], summary="Расписание тренировок клуба абонемента")
+def list_client_sessions(
+    club_id: Optional[int] = Query(None, description="Фильтр по клубу"),
+    date: Optional[str] = Query(None, description="Фильтр по дате (YYYY-MM-DD)"),
+    trainer_id: Optional[int] = Query(None, description="Фильтр по тренеру"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Клиент видит тренировки только клуба(ов) своего абонемента.
+
+    Если абонемента нет, доступно общее расписание — как гостю.
+    """
+    _ensure_client_user(current_user)
+    allowed_club_ids = _membership_club_ids(current_user, db)
+    return build_sessions_payload(
+        db,
+        club_id=club_id,
+        date=date,
+        trainer_id=trainer_id,
+        allowed_club_ids=allowed_club_ids or None,
+    )
 
 
 @router.get("/me", summary="Профиль текущего клиента")

@@ -24,17 +24,22 @@ from app.api.deps import get_current_user, require_roles
 
 router = APIRouter(prefix="/schedule", tags=["Расписание, бронирования и лист ожидания"])
 
-@router.get("/sessions", response_model=List[SessionResponse], summary="Расписание тренировок")
-def list_sessions(
-    club_id: Optional[int] = Query(None, description="Фильтр по клубу"),
-    date: Optional[str] = Query(None, description="Фильтр по дате (YYYY-MM-DD)"),
-    trainer_id: Optional[int] = Query(None, description="Фильтр по тренеру"),
-    sort_order: Optional[str] = Query("asc", description="Порядок сортировки даты: asc / desc"),
-    db: Session = Depends(get_db)
-):
+def build_sessions_payload(
+    db: Session,
+    club_id: Optional[int] = None,
+    date: Optional[str] = None,
+    trainer_id: Optional[int] = None,
+    sort_order: Optional[str] = "asc",
+    allowed_club_ids: Optional[List[int]] = None,
+) -> List[dict]:
+    """Формирует расписание. allowed_club_ids ограничивает выдачу клубами абонемента."""
     query = db.query(WorkoutSession)
     if club_id:
         query = query.filter(WorkoutSession.club_id == club_id)
+    if allowed_club_ids is not None:
+        if not allowed_club_ids:
+            return []
+        query = query.filter(WorkoutSession.club_id.in_(allowed_club_ids))
     if date:
         query = query.filter(WorkoutSession.start_time.like(f"{date}%"))
     if trainer_id:
@@ -86,6 +91,23 @@ def list_sessions(
     if has_count_updates or has_status_updates:
         db.commit()
     return res
+
+
+@router.get("/sessions", response_model=List[SessionResponse], summary="Расписание тренировок")
+def list_sessions(
+    club_id: Optional[int] = Query(None, description="Фильтр по клубу"),
+    date: Optional[str] = Query(None, description="Фильтр по дате (YYYY-MM-DD)"),
+    trainer_id: Optional[int] = Query(None, description="Фильтр по тренеру"),
+    sort_order: Optional[str] = Query("asc", description="Порядок сортировки даты: asc / desc"),
+    db: Session = Depends(get_db)
+):
+    return build_sessions_payload(
+        db,
+        club_id=club_id,
+        date=date,
+        trainer_id=trainer_id,
+        sort_order=sort_order,
+    )
 
 def _assert_club_admin_owns_club(current_user: User, club_id: int) -> None:
     """Рецепция клуба (CLUB_ADMIN) может создавать и менять тренировки только в своём клубе."""
