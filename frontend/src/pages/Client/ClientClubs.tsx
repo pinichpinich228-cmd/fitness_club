@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../../api/client';
 import { Facility } from '../../types';
-import { apiError } from './utils';
+import { clubFallbackPhoto, apiError } from './utils';
 import './client.css';
 
 interface City {
@@ -69,10 +69,13 @@ export const ClientClubs: React.FC = () => {
     <div className="client-container">
       <div className="client-page-head">
         <div>
-          <h1>Клубы сети</h1>
+          <span className="client-eyebrow">Локации и инфраструктура</span>
+          <h1>
+            Клубы <em className="pf-editorial-italic">сети</em>
+          </h1>
           <p>Выберите город и инфраструктуру, чтобы найти подходящий клуб</p>
         </div>
-        <span className="client-chip client-chip-muted">Найдено: {clubs.length}</span>
+        <span className="client-chip client-chip-sky">Найдено: {clubs.length}</span>
       </div>
 
       {error && <div className="client-error" style={{ marginBottom: 16 }}>{error}</div>}
@@ -110,7 +113,15 @@ export const ClientClubs: React.FC = () => {
           <div className="client-grid client-grid-2">
             {clubs.map((club) => (
               <div className="client-card" key={club.id}>
-                <img className="client-club-photo" src={club.main_photo_url || undefined} alt={club.name} />
+                <img
+                  className="client-club-photo"
+                  src={club.main_photo_url || clubFallbackPhoto(club.id)}
+                  alt={club.name}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = clubFallbackPhoto(club.id);
+                  }}
+                />
                 <div className="client-card-head" style={{ marginTop: 16 }}>
                   <div>
                     <h2 className="client-card-title">{club.name}</h2>

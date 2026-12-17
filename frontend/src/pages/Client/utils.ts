@@ -76,3 +76,22 @@ export const statusTone = (status?: string | null): string => {
 
 export const initials = (first: string, last: string): string =>
   `${first?.[0] || ''}${last?.[0] || ''}`.toUpperCase();
+
+export const CLUB_FALLBACK_PHOTO = '/images/program-clubs.jpg';
+
+const CLUB_FALLBACKS = [
+  '/images/program-clubs.jpg',
+  '/images/editorial-detail.jpg',
+  '/images/program-trainers.jpg',
+  '/images/cta-horizon.jpg',
+];
+
+export const clubFallbackPhoto = (clubId?: number): string =>
+  CLUB_FALLBACKS[Math.abs((clubId || 1) - 1) % CLUB_FALLBACKS.length];
+
+export const trainerFallbackAvatar = (fullName?: string | null): string => {
+  const parts = (fullName || 'PF').trim().split(/\s+/);
+  const chars = `${parts[0]?.[0] || 'P'}${parts[1]?.[0] || parts[0]?.[1] || 'F'}`.toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D7E8F3"/><stop offset="100%" stop-color="#B9D5E8"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="40" font-weight="700" fill="#1C4E6B">${chars}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+};

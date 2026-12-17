@@ -95,6 +95,10 @@ export const ClientLayout: React.FC = () => {
         <main className="client-main">
           <Outlet />
         </main>
+
+        <footer className="client-footer">
+          Prime Fitness — личный кабинет участника сети клубов.
+        </footer>
       </div>
     </div>
   );

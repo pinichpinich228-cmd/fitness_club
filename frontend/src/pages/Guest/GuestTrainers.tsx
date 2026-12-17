@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { Club, Specialization, Trainer } from '../../types';
-import { apiError } from '../Client/utils';
+import { apiError, trainerFallbackAvatar } from '../Client/utils';
 import '../Client/client.css';
 import './guest.css';
 
@@ -41,15 +41,18 @@ export const GuestTrainers: React.FC = () => {
     <div className="client-container">
       <div className="guest-notice">
         <span>Профили тренеров доступны без входа. Для записи войдите в личный кабинет.</span>
-        <Link to="/client/login" className="client-link">Войти</Link>
+        <Link to="/client/login" className="client-btn client-btn-primary client-btn-small">Войти</Link>
       </div>
 
       <div className="client-page-head">
         <div>
-          <h1>Тренеры</h1>
+          <span className="client-eyebrow">Наставники сети</span>
+          <h1>
+            Команда <em className="pf-editorial-italic">тренеров</em>
+          </h1>
           <p>Откройте профиль, чтобы посмотреть специализацию, опыт и направление работы</p>
         </div>
-        <span className="client-chip client-chip-muted">Тренеров: {filtered.length}</span>
+        <span className="client-chip client-chip-sky">Тренеров: {filtered.length}</span>
       </div>
 
       {error && <div className="client-error" style={{ marginBottom: 16 }}>{error}</div>}
@@ -82,13 +85,22 @@ export const GuestTrainers: React.FC = () => {
         ) : filtered.map((trainer) => (
           <Link className="client-card guest-trainer-card" to={`/trainers/${trainer.user_id}`} key={trainer.user_id}>
             <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-              <img className="client-trainer-avatar" style={{ width: 62, height: 62 }} src={trainer.avatar_url} alt="" />
+              <img
+                className="client-trainer-avatar"
+                style={{ width: 64, height: 64 }}
+                src={trainer.avatar_url || trainerFallbackAvatar(trainer.full_name)}
+                alt={trainer.full_name}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = trainerFallbackAvatar(trainer.full_name);
+                }}
+              />
               <div style={{ flex: 1 }}>
                 <h2 className="client-card-title" style={{ marginBottom: 4 }}>{trainer.full_name}</h2>
                 <div className="client-card-subtitle">{trainer.title} · {trainer.home_club_name || 'Клуб не указан'}</div>
                 <div className="client-badge-row" style={{ marginTop: 10 }}>
                   <span className="client-chip client-chip-warning">★ {trainer.rating}</span>
-                  <span className="client-chip client-chip-muted">Опыт {trainer.experience_years} лет</span>
+                  <span className="client-chip client-chip-sky">Опыт {trainer.experience_years} лет</span>
                 </div>
               </div>
             </div>

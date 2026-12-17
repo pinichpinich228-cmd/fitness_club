@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { TokenResponse } from '../../types';
 import { ClientRegisterPayload } from './types';
@@ -95,11 +95,20 @@ export const ClientAuthPage: React.FC<ClientAuthPageProps> = ({ mode }) => {
     <div className="client-app">
       <div className="client-auth">
         <div className="client-auth-card">
+          <div className="client-auth-topbar">
+            <Link to="/" className="client-link" style={{ fontSize: 13 }}>← На главную</Link>
+          </div>
           <div className="client-auth-head">
             <div className="client-brand" style={{ justifyContent: 'center' }}>
               <span className="client-brand-mark">PF</span>
             </div>
-            <h1>{mode === 'register' ? 'Регистрация клиента' : 'Вход в личный кабинет'}</h1>
+            <h1>
+              {mode === 'register' ? (
+                <>Регистрация <em className="pf-editorial-italic">клиента</em></>
+              ) : (
+                <>Вход в <em className="pf-editorial-italic">личный кабинет</em></>
+              )}
+            </h1>
             <p>
               {mode === 'register'
                 ? 'Создайте аккаунт, чтобы записываться на тренировки и управлять абонементом'
@@ -265,7 +274,7 @@ export const ClientAuthPage: React.FC<ClientAuthPageProps> = ({ mode }) => {
                 {loading ? 'Входим…' : 'Войти в личный кабинет'}
               </button>
 
-              <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #e2e8f0' }}>
+              <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--pf-line)' }}>
                 <div className="client-card-subtitle" style={{ textAlign: 'center', marginBottom: 10 }}>
                   Быстрый вход (демо-аккаунты)
                 </div>

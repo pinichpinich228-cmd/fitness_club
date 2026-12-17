@@ -140,7 +140,10 @@ export const ClientMembership: React.FC = () => {
     <div className="client-container">
       <div className="client-page-head">
         <div>
-          <h1>Мой абонемент</h1>
+          <span className="client-eyebrow">Клубная карта и тарифы</span>
+          <h1>
+            Мой <em className="pf-editorial-italic">абонемент</em>
+          </h1>
           <p>Срок действия, заморозка, тарифы и заявки на продление</p>
         </div>
       </div>
@@ -307,7 +310,7 @@ export const ClientMembership: React.FC = () => {
         </div>
 
         <form className="client-form client-section-gap" onSubmit={handleRequest}>
-          <div className="client-form-row">
+          <div className="client-form-row-3">
             <div className="client-field">
               <label className="client-label" htmlFor="request-tariff">Выбранный тариф</label>
               <select

@@ -4,7 +4,7 @@ import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { Club, Trainer } from '../../types';
 import { ClientBooking, ClientMe, ClientMembership, ClientNotification } from './types';
-import { apiError, formatDate, formatDateTime, formatMoney, statusLabel, statusTone } from './utils';
+import { apiError, formatDate, formatDateTime, formatMoney, statusLabel, statusTone, trainerFallbackAvatar } from './utils';
 import './client.css';
 
 export const ClientDashboard: React.FC = () => {
@@ -48,7 +48,7 @@ export const ClientDashboard: React.FC = () => {
     return () => { mounted = false; };
   }, []);
 
-  if (loading) return <div className="client-app"><div className="client-container client-loading">Загружаем ваш кабинет…</div></div>;
+  if (loading) return <div className="client-container client-loading">Загружаем ваш кабинет…</div>;
 
   const activeMembership = memberships.find((item) => item.status === 'ACTIVE') || memberships[0];
   const upcomingBookings = bookings
@@ -61,13 +61,15 @@ export const ClientDashboard: React.FC = () => {
       <section className="client-hero">
         <div className="client-hero-content">
           <span className="client-eyebrow">Prime Fitness · личный кабинет</span>
-          <h1>Здравствуйте, {user?.first_name || me?.first_name || 'участник клуба'}!</h1>
+          <h1>
+            Здравствуйте, <em className="pf-editorial-italic">{user?.first_name || me?.first_name || 'участник клуба'}</em>!
+          </h1>
           <p>
             Здесь собрано всё, что нужно для тренировок: расписание, записи, абонемент, члены семьи
             и уведомления. Выбирайте занятие — мы позаботимся об остальном.
           </p>
           <div className="client-hero-actions">
-            <button type="button" className="client-btn client-btn-ghost" onClick={() => navigate('/client/schedule')}>
+            <button type="button" className="client-btn client-btn-primary" onClick={() => navigate('/client/schedule')}>
               Посмотреть расписание
             </button>
             <button type="button" className="client-btn client-btn-ghost" onClick={() => navigate('/client/bookings')}>
@@ -191,7 +193,15 @@ export const ClientDashboard: React.FC = () => {
           <div className="client-list">
             {trainers.map((trainer) => (
               <div className="client-list-item" key={trainer.user_id}>
-                <img className="client-trainer-avatar" src={trainer.avatar_url} alt="" />
+                <img
+                  className="client-trainer-avatar"
+                  src={trainer.avatar_url || trainerFallbackAvatar(trainer.full_name)}
+                  alt={trainer.full_name}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = trainerFallbackAvatar(trainer.full_name);
+                  }}
+                />
                 <div className="client-list-main">
                   <div className="client-list-title">{trainer.full_name}</div>
                   <div className="client-list-meta">

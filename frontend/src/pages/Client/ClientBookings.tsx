@@ -94,7 +94,10 @@ export const ClientBookings: React.FC = () => {
     <div className="client-container">
       <div className="client-page-head">
         <div>
-          <h1>Мои тренировки</h1>
+          <span className="client-eyebrow">Календарь посещений</span>
+          <h1>
+            Мои <em className="pf-editorial-italic">тренировки</em>
+          </h1>
           <p>Активные записи, история посещений и лист ожидания</p>
         </div>
       </div>

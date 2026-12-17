@@ -10,7 +10,7 @@ export const GuestClubs: React.FC = () => {
       <div className="client-container">
         <div className="guest-notice">
           <span>Каталог доступен без входа. Для записи на тренировку войдите в личный кабинет.</span>
-          <Link to="/client/login" className="client-link">Войти</Link>
+          <Link to="/client/login" className="client-btn client-btn-primary client-btn-small">Войти</Link>
         </div>
       </div>
       <ClientClubs />

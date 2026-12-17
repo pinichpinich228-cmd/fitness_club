@@ -208,7 +208,10 @@ export const ClientSchedule: React.FC = () => {
     <div className="client-container">
       <div className="client-page-head">
         <div>
-          <h1>Расписание занятий</h1>
+          <span className="client-eyebrow">Запись онлайн</span>
+          <h1>
+            Расписание <em className="pf-editorial-italic">занятий</em>
+          </h1>
           <p>Выберите клуб, дату и тренера — и запишитесь на подходящую тренировку</p>
           {membershipClubIds.length > 0 && (
             <p className="client-hint">Показаны тренировки клуба вашего абонемента.</p>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import { Trainer } from '../../types';
-import { apiError } from '../Client/utils';
+import { apiError, trainerFallbackAvatar } from '../Client/utils';
 import '../Client/client.css';
 import './guest.css';
 
@@ -39,12 +39,21 @@ export const GuestTrainerProfile: React.FC = () => {
     <div className="client-container">
       <div className="guest-notice">
         <span>Профиль тренера доступен без входа.</span>
-        <Link to="/client/login" className="client-link">Войти, чтобы записаться</Link>
+        <Link to="/client/login" className="client-btn client-btn-primary client-btn-small">Войти, чтобы записаться</Link>
       </div>
 
       <div className="client-card">
         <div className="guest-profile-head">
-          <img className="client-trainer-avatar" style={{ width: 96, height: 96 }} src={trainer.avatar_url} alt="" />
+          <img
+            className="client-trainer-avatar"
+            style={{ width: 96, height: 96 }}
+            src={trainer.avatar_url || trainerFallbackAvatar(trainer.full_name)}
+            alt={trainer.full_name}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = trainerFallbackAvatar(trainer.full_name);
+            }}
+          />
           <div>
             <span className="client-eyebrow">Профиль тренера</span>
             <h1>{trainer.full_name}</h1>
@@ -54,12 +63,12 @@ export const GuestTrainerProfile: React.FC = () => {
 
         <div className="client-badge-row" style={{ marginTop: 18 }}>
           <span className="client-chip client-chip-warning">★ {trainer.rating}</span>
-          <span className="client-chip client-chip-muted">Опыт {trainer.experience_years} лет</span>
+          <span className="client-chip client-chip-sky">Опыт {trainer.experience_years} лет</span>
           {trainer.is_personal === 1 && <span className="client-chip client-chip-success">Персональные тренировки</span>}
           {trainer.is_group === 1 && <span className="client-chip client-chip-success">Групповые тренировки</span>}
         </div>
 
-        {trainer.bio && <p style={{ marginTop: 20, lineHeight: 1.7 }}>{trainer.bio}</p>}
+        {trainer.bio && <p style={{ marginTop: 20, lineHeight: 1.7, color: '#394f63' }}>{trainer.bio}</p>}
 
         <div style={{ marginTop: 20 }}>
           <h2 className="client-card-title">Специализация</h2>

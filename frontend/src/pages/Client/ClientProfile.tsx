@@ -80,7 +80,10 @@ export const ClientProfile: React.FC = () => {
     <div className="client-container">
       <div className="client-page-head">
         <div>
-          <h1>Мой профиль</h1>
+          <span className="client-eyebrow">Личная информация</span>
+          <h1>
+            Мой <em className="pf-editorial-italic">профиль</em>
+          </h1>
           <p>Персональные данные и контактная информация</p>
         </div>
       </div>

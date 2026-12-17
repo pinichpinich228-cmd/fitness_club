@@ -55,15 +55,18 @@ export const GuestSchedule: React.FC = () => {
     <div className="client-container">
       <div className="guest-notice">
         <span>Расписание доступно без входа. Запись на занятие — после входа в личный кабинет.</span>
-        <Link to="/client/login" className="client-link">Войти</Link>
+        <Link to="/client/login" className="client-btn client-btn-primary client-btn-small">Войти</Link>
       </div>
 
       <div className="client-page-head">
         <div>
-          <h1>Расписание занятий</h1>
+          <span className="client-eyebrow">Каталог тренировок</span>
+          <h1>
+            Расписание <em className="pf-editorial-italic">занятий</em>
+          </h1>
           <p>Выберите клуб, дату и тренера, чтобы посмотреть предстоящие тренировки</p>
         </div>
-        <span className="client-chip client-chip-muted">Найдено: {visibleSessions.length}</span>
+        <span className="client-chip client-chip-sky">Найдено: {visibleSessions.length}</span>
       </div>
 
       {error && <div className="client-error" style={{ marginBottom: 16 }}>{error}</div>}
@@ -108,7 +111,7 @@ export const GuestSchedule: React.FC = () => {
                   {formatDate(session.start_time)} · {formatTime(session.start_time)} — {formatTime(session.end_time)}
                 </p>
               </div>
-              {session.is_child && <span className="client-chip client-chip-child">Детская</span>}
+              {session.is_child && <span className="client-chip client-chip-sky">Детская</span>}
             </div>
             <div className="client-list-meta" style={{ flexWrap: 'wrap', gap: 8 }}>
               <span>{session.club_name || 'Клуб не указан'}</span>

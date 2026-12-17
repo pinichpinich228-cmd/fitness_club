@@ -79,7 +79,10 @@ export const ClientFamily: React.FC = () => {
     <div className="client-container">
       <div className="client-page-head">
         <div>
-          <h1>Моя семья</h1>
+          <span className="client-eyebrow">Семейный доступ</span>
+          <h1>
+            Моя <em className="pf-editorial-italic">семья</em>
+          </h1>
           <p>Свяжите профили близких: ребёнок подтверждает запрос, и только после этого семья появляется в кабинетах</p>
         </div>
         <button type="button" className="client-btn client-btn-primary" onClick={() => setShowForm((value) => !value)}>

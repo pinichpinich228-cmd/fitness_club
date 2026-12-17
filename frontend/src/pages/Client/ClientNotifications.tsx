@@ -49,10 +49,13 @@ export const ClientNotifications: React.FC = () => {
     <div className="client-container">
       <div className="client-page-head">
         <div>
-          <h1>Уведомления</h1>
+          <span className="client-eyebrow">События и оповещения</span>
+          <h1>
+            Центр <em className="pf-editorial-italic">уведомлений</em>
+          </h1>
           <p>Изменения расписания, статус записи и события по абонементу</p>
         </div>
-        <span className="client-chip client-chip-warning">Непрочитанных: {unreadCount}</span>
+        <span className="client-chip client-chip-sky">Непрочитанных: {unreadCount}</span>
       </div>
 
       {error && <div className="client-error" style={{ marginBottom: 16 }}>{error}</div>}
