@@ -1,5 +1,5 @@
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -41,7 +41,15 @@ def build_sessions_payload(
             return []
         query = query.filter(WorkoutSession.club_id.in_(allowed_club_ids))
     if date:
-        query = query.filter(WorkoutSession.start_time.like(f"{date}%"))
+        try:
+            d_start = datetime.strptime(date[:10], "%Y-%m-%d")
+            d_end = d_start + timedelta(days=1)
+            query = query.filter(
+                WorkoutSession.start_time >= d_start.strftime("%Y-%m-%d 00:00:00"),
+                WorkoutSession.start_time < d_end.strftime("%Y-%m-%d 00:00:00"),
+            )
+        except ValueError:
+            pass
     if trainer_id:
         query = query.filter(WorkoutSession.trainer_id == trainer_id)
 

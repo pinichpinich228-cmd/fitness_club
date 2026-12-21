@@ -107,14 +107,19 @@ def unfreeze_membership(db: Session, membership_id: int, user_id: int):
         freeze_end = datetime.strptime(active_freeze.end_date, "%Y-%m-%d").date()
 
         if today < freeze_end:
-            # Разморозка раньше срока: считаем фактически потраченные дни
-            used_days = max(1, (today - freeze_start).days) if today >= freeze_start else 0
-            restored_days = max(0, active_freeze.duration_days - used_days)
-
-            active_freeze.end_date = today_str if today >= freeze_start else active_freeze.start_date
-            active_freeze.duration_days = used_days
-            active_freeze.cancellation_date = today_str
-            active_freeze.status = "COMPLETED"
+            if today < freeze_start:
+                # Отмена запланированной заморозки, которая ещё не началась
+                restored_days = active_freeze.duration_days
+                active_freeze.cancellation_date = today_str
+                active_freeze.status = "CANCELLED"
+            else:
+                # Разморозка раньше срока: считаем фактически потраченные дни (>= 1)
+                used_days = max(1, (today - freeze_start).days)
+                restored_days = max(0, active_freeze.duration_days - used_days)
+                active_freeze.end_date = today_str
+                active_freeze.duration_days = used_days
+                active_freeze.cancellation_date = today_str
+                active_freeze.status = "COMPLETED"
 
             # Возвращаем неиспользованные дни обратно
             membership.remaining_freeze_days += restored_days

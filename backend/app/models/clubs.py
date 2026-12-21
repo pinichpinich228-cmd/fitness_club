@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, Text, Float, ForeignKey
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.core.db_types import IntBool, IsoDateTimeStr
 
 class City(Base):
     __tablename__ = "cities"
@@ -9,8 +10,8 @@ class City(Base):
     name = Column(String(100), unique=True, nullable=False)
     slug = Column(String(100), unique=True, nullable=False)
     timezone = Column(String(50), default="Europe/Moscow", nullable=False)
-    is_active = Column(Integer, default=1, nullable=False)
-    created_at = Column(String(50), nullable=False)
+    is_active = Column(IntBool(), default=1, nullable=False)
+    created_at = Column(IsoDateTimeStr(), nullable=False)
 
     clubs = relationship("Club", back_populates="city")
 
@@ -47,9 +48,9 @@ class Club(Base):
     longitude = Column(Float, nullable=True)
     description = Column(Text, nullable=True)
     main_photo_url = Column(String(500), nullable=True)
-    is_active = Column(Integer, default=1, nullable=False)
-    created_at = Column(String(50), nullable=False)
-    updated_at = Column(String(50), nullable=False)
+    is_active = Column(IntBool(), default=1, nullable=False)
+    created_at = Column(IsoDateTimeStr(), nullable=False)
+    updated_at = Column(IsoDateTimeStr(), nullable=False)
 
     city = relationship("City", back_populates="clubs")
     rooms = relationship("Room", back_populates="club")
@@ -63,6 +64,6 @@ class Room(Base):
     name = Column(String(100), nullable=False)
     capacity = Column(Integer, nullable=False)
     room_type = Column(String(50), default="GROUP_STUDIO", nullable=False)
-    is_active = Column(Integer, default=1, nullable=False)
+    is_active = Column(IntBool(), default=1, nullable=False)
 
     club = relationship("Club", back_populates="rooms")
