@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-22T20:40:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="prime-fitness-class-diagram" name="Диаграмма классов (ч/б)">
+    <mxGraphModel dx="1422" dy="794" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3120" pageHeight="2640" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_main" value="Трёхуровневая диаграмма классов (без DTO) — Prime Fitness" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontStyle=1;fontSize=28;fillColor=none;strokeColor=none;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="12" width="3000" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="title_sub" value="Клиентский уровень (React + TS) → Серверный уровень (FastAPI + Сервисы) → Уровень базы данных (SQLAlchemy ORM + PostgreSQL 19)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fillColor=none;strokeColor=none;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="54" width="3000" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tier1" value="1. КЛИЕНТСКИЙ УРОВЕНЬ (Presentation Tier / Frontend: React 18 + TypeScript + Ant Design)" style="swimlane;startSize=42;horizontal=1;align=left;verticalAlign=middle;spacingLeft=16;rounded=1;arcSize=1;collapsible=0;html=1;fontFamily=Segoe UI;fontStyle=1;fontSize=18;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="3000" height="485" as="geometry" />
+        </mxCell>
+        <mxCell id="tier2" value="2. СЕРВЕРНЫЙ УРОВЕНЬ (Application &amp; Business Logic Tier / Backend: FastAPI + RBAC + Сервисы, без DTO)" style="swimlane;startSize=42;horizontal=1;align=left;verticalAlign=middle;spacingLeft=16;rounded=1;arcSize=1;collapsible=0;html=1;fontFamily=Segoe UI;fontStyle=1;fontSize=18;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="640" width="3000" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="tier3" value="3. УРОВЕНЬ БАЗЫ ДАННЫХ (Data Tier / SQLAlchemy 2.0 ORM Модели + СУБД PostgreSQL 19)" style="swimlane;startSize=42;horizontal=1;align=left;verticalAlign=middle;spacingLeft=16;rounded=1;arcSize=1;collapsible=0;html=1;fontFamily=Segoe UI;fontStyle=1;fontSize=18;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1400" width="3000" height="1190" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_auth" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;State / Context&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;AuthContext&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="80" y="165" width="400" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_auth_attr" value="+ user: User | null&lt;br/&gt;+ loading: bool" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_auth">
+          <mxGeometry x="0" y="48" width="400" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_auth_meth" value="+ login(email: str, password: str): void&lt;br/&gt;+ logout(): void&lt;br/&gt;- fetchMe(): void" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_auth">
+          <mxGeometry x="0" y="96" width="400" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_api" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;HTTP Client&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;ApiClient&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="80" y="365" width="400" height="186" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_api_attr" value="- baseURL: str&lt;br/&gt;- tokenKey: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_api">
+          <mxGeometry x="0" y="48" width="400" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_api_meth" value="+ get(url: str, params): Object&lt;br/&gt;+ post(url: str, body): Object&lt;br/&gt;+ put(url: str, body): Object&lt;br/&gt;+ delete(url: str): Object" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_api">
+          <mxGeometry x="0" y="96" width="400" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_guest" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;UI / Гость&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;GuestPortalUI&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="555" y="165" width="535" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_guest_attr" value="- clubs: List&amp;lt;Club&amp;gt;&lt;br/&gt;- sessions: List&amp;lt;WorkoutSession&amp;gt;&lt;br/&gt;- trainers: List&amp;lt;TrainerProfile&amp;gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_guest">
+          <mxGeometry x="0" y="48" width="535" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_guest_meth" value="+ viewClubs(cityId: int, facilityId: int): void&lt;br/&gt;+ viewSchedule(clubId: int, date: str): void&lt;br/&gt;+ viewTrainerProfile(trainerId: int): void&lt;br/&gt;+ registerClient(email: str, phone: str, pass: str): void" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_guest">
+          <mxGeometry x="0" y="113" width="535" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_client" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;UI / Клиент (CLIENT)&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;ClientPortalUI&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="165" width="810" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_client_attr" value="- memberships: List&amp;lt;Membership&amp;gt;&lt;br/&gt;- bookings: List&amp;lt;Booking&amp;gt;&lt;br/&gt;- waitlist: List&amp;lt;Waitlist&amp;gt;&lt;br/&gt;- family: List&amp;lt;FamilyRelation&amp;gt;&lt;br/&gt;- notifications: List&amp;lt;Notification&amp;gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_client">
+          <mxGeometry x="0" y="48" width="810" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_client_meth" value="+ bookSession(sessionId: int, clientId: int): str&lt;br/&gt;+ cancelBooking(bookingId: int, reason: str): void&lt;br/&gt;+ requestMembership(tariffId: int, clubId: int, days: int): void&lt;br/&gt;+ freezeMembership(membershipId: int, start: str, end: str, reason: str): void&lt;br/&gt;+ unfreezeMembership(membershipId: int): void&lt;br/&gt;+ sendFamilyLinkRequest(login: str): void&lt;br/&gt;+ confirmOrRejectFamilyRequest(requestId: int, accept: bool): void&lt;br/&gt;+ updateProfileName(first: str, last: str, middle: str): void&lt;br/&gt;+ markNotificationRead(notificationId: int): void" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_client">
+          <mxGeometry x="0" y="147" width="810" height="183" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_admin" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;UI / Персонал (CRM)&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;AdminCRMUI&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="2040" y="165" width="960" height="295" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_admin_attr" value="- currentUser: User&lt;br/&gt;- roleCode: str  // NETWORK_ADMIN | CLUB_ADMIN | SALES_MANAGER | ACCOUNTANT&lt;br/&gt;- dashboardKPIs: Object" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_admin">
+          <mxGeometry x="0" y="48" width="960" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_admin_meth" value="+ viewDashboard(): void&lt;br/&gt;+ createOrUpdateClub(clubId: int, name: str, cityId: int, address: str): void&lt;br/&gt;+ createOrUpdateTariff(tariffId: int, name: str, price: float, days: int): void&lt;br/&gt;+ createOrUpdateTrainer(trainerId: int, clubId: int, specIds: List&amp;lt;int&amp;gt;): void&lt;br/&gt;+ createOrUpdateOrDeleteClient(clientId: int, email: str, phone: str): void&lt;br/&gt;+ createOrRescheduleOrCancelSession(sessionId: int, clubId: int, start: str): void&lt;br/&gt;+ issueOrRenewMembership(clientId: int, tariffId: int, amount: float): void&lt;br/&gt;+ approveOrRejectMembershipRequest(membershipId: int, approve: bool): void&lt;br/&gt;+ acceptPayment(clientId: int, amount: float, method: str): void" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t1_admin">
+          <mxGeometry x="0" y="113" width="960" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_sec" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Core / RBAC&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;SecurityDeps&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="75" y="700" width="450" height="198" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_sec_attr" value="- secretKey: str&lt;br/&gt;- algorithm: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_sec">
+          <mxGeometry x="0" y="48" width="450" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_sec_meth" value="+ verify_password(plain: str, hashed: str): bool&lt;br/&gt;+ get_password_hash(password: str): str&lt;br/&gt;+ create_access_token(userId: int, role: str): str&lt;br/&gt;+ get_current_user(token: str): User&lt;br/&gt;+ require_roles(allowedRoles: List&amp;lt;str&amp;gt;): User" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_sec">
+          <mxGeometry x="0" y="96" width="450" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_auth" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;AuthRouter&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="75" y="926" width="450" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_auth_attr" value="- prefix: str = &amp;#x27;/auth&amp;#x27;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_auth">
+          <mxGeometry x="0" y="48" width="450" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_auth_meth" value="+ login(email: str, password: str): str&lt;br/&gt;+ get_current_user_profile(user: User): User" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_auth">
+          <mxGeometry x="0" y="80" width="450" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_clubs" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;ClubsRouter&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1076" width="450" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_clubs_attr" value="- prefix: str = &amp;#x27;/clubs&amp;#x27;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_clubs">
+          <mxGeometry x="0" y="48" width="450" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_clubs_meth" value="+ list_clubs(cityId: int): List&amp;lt;Club&amp;gt;&lt;br/&gt;+ get_club(clubId: int): Club&lt;br/&gt;+ create_club(cityId: int, name: str, address: str): Club&lt;br/&gt;+ update_club(clubId: int, name: str, isActive: int): Club&lt;br/&gt;+ list_cities_and_facilities(): List&amp;lt;City | Facility&amp;gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_clubs">
+          <mxGeometry x="0" y="80" width="450" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_client_portal" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;ClientPortalRouter&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="565" y="700" width="720" height="295" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_client_portal_attr" value="- prefix: str = &amp;#x27;/client-portal&amp;#x27;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_client_portal">
+          <mxGeometry x="0" y="48" width="720" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_client_portal_meth" value="+ register_client(email: str, phone: str, password: str): str&lt;br/&gt;+ list_client_clubs(cityId: int, facilityId: int, search: str): List&amp;lt;Club&amp;gt;&lt;br/&gt;+ update_my_profile(firstName: str, lastName: str, middleName: str): User&lt;br/&gt;+ list_my_bookings(status: str): List&amp;lt;Booking&amp;gt;&lt;br/&gt;+ cancel_my_booking(bookingId: int, reason: str): bool&lt;br/&gt;+ list_my_waitlist(): List&amp;lt;Waitlist&amp;gt;&lt;br/&gt;+ list_my_memberships(): List&amp;lt;Membership&amp;gt;&lt;br/&gt;+ create_membership_request(tariffId: int, clubId: int, days: int): Membership&lt;br/&gt;+ request_family_link(login: str, type: str): FamilyLinkRequest&lt;br/&gt;+ confirm_or_reject_family_link(requestId: int, accept: bool): FamilyRelation&lt;br/&gt;+ list_my_notifications(limit: int): List&amp;lt;Notification&amp;gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_client_portal">
+          <mxGeometry x="0" y="80" width="720" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_clients_trainers" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Routers&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;ClientsRouter &amp;amp; TrainersRouter&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="565" y="1065" width="575" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_clients_trainers_attr" value="- prefixes: &amp;#x27;/clients&amp;#x27;, &amp;#x27;/trainers&amp;#x27;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_clients_trainers">
+          <mxGeometry x="0" y="48" width="575" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_clients_trainers_meth" value="+ list_clients(search: str): List&amp;lt;User&amp;gt;&lt;br/&gt;+ create_client(email: str, phone: str, name: str): User&lt;br/&gt;+ update_client(clientId: int, firstName: str, isActive: int): User&lt;br/&gt;+ delete_client(clientId: int): bool&lt;br/&gt;+ list_trainers(clubId: int): List&amp;lt;TrainerProfile&amp;gt;&lt;br/&gt;+ create_trainer(email: str, clubId: int, specIds: List&amp;lt;int&amp;gt;): TrainerProfile&lt;br/&gt;+ update_trainer(trainerId: int, clubId: int, isActive: int): TrainerProfile" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_clients_trainers">
+          <mxGeometry x="0" y="80" width="575" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_membership" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;MembershipRouter&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1325" y="700" width="810" height="325" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_membership_attr" value="- prefix: str = &amp;#x27;/memberships&amp;#x27;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_membership">
+          <mxGeometry x="0" y="48" width="810" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_membership_meth" value="+ list_memberships(status: str, clubId: int): List&amp;lt;Membership&amp;gt;&lt;br/&gt;+ create_membership(clientId: int, tariffId: int, clubId: int, amount: float): Membership&lt;br/&gt;+ renew_membership(membershipId: int, tariffId: int, days: int, amount: float): Membership&lt;br/&gt;+ approve_membership_request(membershipId: int, withPay: bool, amount: float): Membership&lt;br/&gt;+ reject_membership_request(membershipId: int): Membership&lt;br/&gt;+ freeze_membership(membershipId: int, start: str, end: str, reason: str): MembershipFreeze&lt;br/&gt;+ unfreeze_membership(membershipId: int): Membership&lt;br/&gt;+ create_or_update_tariff(tariffId: int, name: str, price: float, days: int): MembershipTariff&lt;br/&gt;+ validate_client_tariff_age(client: User, tariff: MembershipTariff): void" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_membership">
+          <mxGeometry x="0" y="80" width="810" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_payments" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Routers&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;PaymentsRouter &amp;amp; AnalyticsRouter&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="1085" width="580" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_payments_attr" value="- prefixes: &amp;#x27;/payments&amp;#x27;, &amp;#x27;/analytics&amp;#x27;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_payments">
+          <mxGeometry x="0" y="48" width="580" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_payments_meth" value="+ list_payments(status: str): List&amp;lt;Payment&amp;gt;&lt;br/&gt;+ create_payment(clientId: int, membershipId: int, amount: float): Payment&lt;br/&gt;+ get_dashboard_kpis(): Object" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_payments">
+          <mxGeometry x="0" y="80" width="580" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_freeze_svc" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Service&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;FreezeService&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1785" y="1085" width="625" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_freeze_svc_attr" value="" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_freeze_svc">
+          <mxGeometry x="0" y="48" width="625" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_freeze_svc_meth" value="+ apply_freeze(membershipId: int, start: str, end: str, reason: str): MembershipFreeze&lt;br/&gt;+ unfreeze_membership(membershipId: int, userId: int): Membership" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_freeze_svc">
+          <mxGeometry x="0" y="80" width="625" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_schedule" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;ScheduleRouter&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="2175" y="700" width="825" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_schedule_attr" value="- prefix: str = &amp;#x27;/schedule&amp;#x27;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_schedule">
+          <mxGeometry x="0" y="48" width="825" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_schedule_meth" value="+ list_sessions(clubId: int, date: str, trainerId: int): List&amp;lt;WorkoutSession&amp;gt;&lt;br/&gt;+ create_session(clubId: int, roomId: int, workoutId: int, trainerId: int): WorkoutSession&lt;br/&gt;+ reschedule_session(sessionId: int, start: str, end: str, roomId: int): WorkoutSession&lt;br/&gt;+ cancel_session(sessionId: int, reason: str): bool&lt;br/&gt;+ create_workout(categoryId: int, name: str, duration: int): Workout&lt;br/&gt;+ create_booking(sessionId: int, clientId: int): Booking | Waitlist&lt;br/&gt;+ cancel_existing_booking(bookingId: int, reason: str): bool" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_schedule">
+          <mxGeometry x="0" y="80" width="825" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_booking_svc" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Service&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;BookingService&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="2430" y="1085" width="570" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_booking_svc_attr" value="" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_booking_svc">
+          <mxGeometry x="0" y="48" width="570" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_booking_svc_meth" value="+ sync_past_session_statuses(sessions: List&amp;lt;WorkoutSession&amp;gt;): bool&lt;br/&gt;+ book_session(sessionId: int, clientId: int, byId: int): Booking | Waitlist&lt;br/&gt;+ cancel_booking(bookingId: int, reason: str): bool" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=12;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t2_booking_svc">
+          <mxGeometry x="0" y="80" width="570" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_role" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entity / roles&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;Role&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1470" width="300" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_role_body" value="+ id: int&lt;br/&gt;+ code: str&lt;br/&gt;+ name: str&lt;br/&gt;+ description: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_role">
+          <mxGeometry x="0" y="48" width="300" height="107" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_user" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entity / users&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;User&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="420" y="1470" width="370" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_user_body" value="+ id: int&lt;br/&gt;+ role_id: int  (FK -&amp;gt; Role)&lt;br/&gt;+ email: str&lt;br/&gt;+ phone: str&lt;br/&gt;+ password_hash: str&lt;br/&gt;+ first_name: str&lt;br/&gt;+ last_name: str&lt;br/&gt;+ is_active: int&lt;br/&gt;+ full_name(): str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_user">
+          <mxGeometry x="0" y="48" width="370" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_client_profile" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entity / client_profiles&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;ClientProfile&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="835" y="1470" width="375" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_client_profile_body" value="+ user_id: int  (PK, FK -&amp;gt; User)&lt;br/&gt;+ birth_date: str&lt;br/&gt;+ gender: str&lt;br/&gt;+ emergency_contact_name: str&lt;br/&gt;+ emergency_contact_phone: str&lt;br/&gt;+ medical_clearance: int&lt;br/&gt;+ medical_notes: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_client_profile">
+          <mxGeometry x="0" y="48" width="375" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_family" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / family_*&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;FamilyRelation &amp;amp; FamilyLinkRequest&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1255" y="1470" width="425" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_family_body" value="+ id: int&lt;br/&gt;+ parent_user_id: int  (FK -&amp;gt; User)&lt;br/&gt;+ child_user_id: int  (FK -&amp;gt; User)&lt;br/&gt;+ relationship_type: str&lt;br/&gt;+ can_manage_bookings: int&lt;br/&gt;+ can_manage_membership: int&lt;br/&gt;+ status: str  // PENDING|CONFIRMED|REJECTED" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_family">
+          <mxGeometry x="0" y="48" width="425" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_trainer" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / trainer_*&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;TrainerProfile &amp;amp; Specialization&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1725" y="1470" width="420" height="226" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_trainer_body" value="+ user_id: int  (PK, FK -&amp;gt; User)&lt;br/&gt;+ home_club_id: int  (FK -&amp;gt; Club)&lt;br/&gt;+ title: str&lt;br/&gt;+ experience_years: int&lt;br/&gt;+ rating: float&lt;br/&gt;+ is_personal: int&lt;br/&gt;+ is_group: int&lt;br/&gt;+ specializations: List&amp;lt;Specialization&amp;gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_trainer">
+          <mxGeometry x="0" y="48" width="420" height="178" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_city_club" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / clubs, rooms, cities, facilities&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;City, Club, Room &amp;amp; Facility&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="2185" y="1470" width="815" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_city_club_body" value="+ City: id, name, slug, timezone, is_active&lt;br/&gt;+ Club: id, city_id (FK), name, slug, address, phone, email, opening_hours, is_active&lt;br/&gt;+ Room: id, club_id (FK -&amp;gt; Club), name, capacity, room_type, is_active&lt;br/&gt;+ Facility: id, code, name, icon  (M:N с Club через ClubFacility)" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_city_club">
+          <mxGeometry x="0" y="48" width="815" height="107" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_tariff" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entity / membership_tariffs&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;MembershipTariff&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1760" width="440" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_tariff_body" value="+ id: int&lt;br/&gt;+ name: str&lt;br/&gt;+ code: str&lt;br/&gt;+ duration_days: int&lt;br/&gt;+ price: float&lt;br/&gt;+ is_multiclub: int&lt;br/&gt;+ is_freeze_allowed: int&lt;br/&gt;+ max_freeze_days: int&lt;br/&gt;+ min_freeze_duration: int&lt;br/&gt;+ is_children_only: int" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_tariff">
+          <mxGeometry x="0" y="48" width="440" height="197" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_membership" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / memberships*&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;Membership &amp;amp; MembershipFreeze&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1760" width="520" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_membership_body" value="+ id: int&lt;br/&gt;+ contract_number: str&lt;br/&gt;+ client_id: int  (FK -&amp;gt; User)&lt;br/&gt;+ tariff_id: int  (FK -&amp;gt; MembershipTariff)&lt;br/&gt;+ home_club_id: int  (FK -&amp;gt; Club)&lt;br/&gt;+ start_date: str / end_date: str&lt;br/&gt;+ status: str  // PENDING|ACTIVE|FROZEN|EXPIRED|TERMINATED&lt;br/&gt;+ remaining_freeze_days: int / total_frozen_days: int&lt;br/&gt;+ freezes: List&amp;lt;MembershipFreeze&amp;gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_membership">
+          <mxGeometry x="0" y="48" width="520" height="197" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_workout" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / workouts, workout_sessions&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;Workout &amp;amp; WorkoutSession&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1125" y="1760" width="560" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_workout_body" value="+ Workout: id, category_id, name, duration_minutes, intensity&lt;br/&gt;+ WorkoutSession.id: int&lt;br/&gt;+ club_id: int  (FK -&amp;gt; Club)&lt;br/&gt;+ room_id: int  (FK -&amp;gt; Room)&lt;br/&gt;+ workout_id: int  (FK -&amp;gt; Workout)&lt;br/&gt;+ trainer_id: int  (FK -&amp;gt; TrainerProfile)&lt;br/&gt;+ start_time: str / end_time: str&lt;br/&gt;+ capacity: int / booked_count: int&lt;br/&gt;+ status: str  // SCHEDULED|IN_PROGRESS|COMPLETED|CANCELLED" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_workout">
+          <mxGeometry x="0" y="48" width="560" height="197" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_booking" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / bookings, waitlists&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;Booking &amp;amp; Waitlist&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1730" y="1760" width="480" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_booking_body" value="+ Booking: id, session_id (FK), client_id (FK)&lt;br/&gt;+ Booking.status: str  // CONFIRMED|CANCELLED|ATTENDED&lt;br/&gt;+ Booking.booked_at: str / cancellation_reason: str&lt;br/&gt;+ Waitlist: id, session_id (FK), client_id (FK)&lt;br/&gt;+ Waitlist.queue_position: int&lt;br/&gt;+ Waitlist.status: str  // WAITING|OFFERED|EXPIRED|CANCELLED&lt;br/&gt;+ Waitlist.offer_expires_at: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_booking">
+          <mxGeometry x="0" y="48" width="480" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_payment" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / payments, notifications&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;Payment &amp;amp; Notification&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="2255" y="1760" width="745" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_payment_body" value="+ Payment: id, order_number, client_id (FK), membership_id (FK)&lt;br/&gt;+ Payment.amount: float, currency: str, status: str, payment_method: str&lt;br/&gt;+ Payment.processed_by_user_id: int  (FK -&amp;gt; User)&lt;br/&gt;+ Notification: id, user_id (FK -&amp;gt; User), notification_type: str&lt;br/&gt;+ Notification.title: str, message: str, is_read: int, created_at: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_payment">
+          <mxGeometry x="0" y="48" width="745" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_m2n" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / club_facilities, tariff_allowed_clubs, trainer_specializations&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;ClubFacility, TariffAllowedClub &amp;amp; TrainerSpecialization&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="75" y="2068" width="560" height="275" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_m2n_body" value="+ ClubFacility.club_id: int  (PK, FK -&amp;gt; Club)&lt;br/&gt;+ ClubFacility.facility_id: int  (PK, FK -&amp;gt; Facility)&lt;br/&gt;+ ClubFacility.description_override: str&lt;br/&gt;+ TariffAllowedClub.tariff_id: int  (PK, FK -&amp;gt; Tariff)&lt;br/&gt;+ TariffAllowedClub.club_id: int  (PK, FK -&amp;gt; Club)&lt;br/&gt;+ TrainerSpecialization.trainer_id: int  (PK, FK)&lt;br/&gt;+ TrainerSpecialization.specialization_id: int  (PK, FK)&lt;br/&gt;  // Связи M:N для клубов, тарифов и тренеров" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_m2n">
+          <mxGeometry x="0" y="48" width="560" height="227" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_freeze_req" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / membership_freezes, family_link_requests&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;MembershipFreeze &amp;amp; FamilyLinkRequest&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="665" y="2068" width="570" height="275" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_freeze_req_body" value="+ MembershipFreeze.id: int, membership_id (FK)&lt;br/&gt;+ MembershipFreeze.start_date / end_date: str&lt;br/&gt;+ MembershipFreeze.duration_days: int, reason: str&lt;br/&gt;+ MembershipFreeze.status: str  // APPROVED|ACTIVE|...&lt;br/&gt;+ MembershipFreeze.approved_by_user_id (FK -&amp;gt; User)&lt;br/&gt;+ FamilyLinkRequest.id: int, parent_user_id (FK)&lt;br/&gt;+ FamilyLinkRequest.child_user_id: int  (FK -&amp;gt; User)&lt;br/&gt;+ FamilyLinkRequest.relationship_type: str, status: str&lt;br/&gt;+ FamilyLinkRequest.created_at / confirmed_at: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_freeze_req">
+          <mxGeometry x="0" y="48" width="570" height="227" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_cat_spec" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / workout_categories, specializations&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;WorkoutCategory &amp;amp; Specialization&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1265" y="2068" width="540" height="275" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_cat_spec_body" value="+ WorkoutCategory.id: int, name: str, code: str&lt;br/&gt;+ WorkoutCategory.description: str&lt;br/&gt;+ WorkoutCategory.age_group: str  // ALL|ADULT|TEEN|CHILD&lt;br/&gt;+ WorkoutCategory.min_age: int / max_age: int&lt;br/&gt;+ WorkoutCategory.required_fitness_level: str&lt;br/&gt;+ WorkoutCategory.requires_medical_clearance: int&lt;br/&gt;+ Specialization.id: int, name: str (UNIQUE)&lt;br/&gt;+ Specialization.description: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_cat_spec">
+          <mxGeometry x="0" y="48" width="540" height="227" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_personal" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entity / personal_trainings&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;PersonalTraining&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1835" y="2068" width="550" height="275" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_personal_body" value="+ id: int  (PK)&lt;br/&gt;+ client_id: int  (FK -&amp;gt; User)&lt;br/&gt;+ trainer_id: int  (FK -&amp;gt; TrainerProfile)&lt;br/&gt;+ club_id: int  (FK -&amp;gt; Club)&lt;br/&gt;+ room_id: int  (FK -&amp;gt; Room, NULL)&lt;br/&gt;+ requested_slot_start / requested_slot_end: str&lt;br/&gt;+ status: str  // REQUESTED|CONFIRMED|REJECTED|...&lt;br/&gt;+ notes: str&lt;br/&gt;+ created_at / updated_at: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_personal">
+          <mxGeometry x="0" y="48" width="550" height="227" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_cms" value="&lt;div style=&quot;font-size:11px;font-weight:normal;font-style:italic;line-height:1.15;&quot;&gt;&amp;lt;&amp;lt;Entities / site_pages, site_news&amp;gt;&amp;gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.25;&quot;&gt;SitePage &amp;amp; SiteNews&lt;/div&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=none;startSize=48;horizontal=1;horizontalStack=0;resizeParent=0;collapsible=0;marginBottom=0;rounded=1;arcSize=5;html=1;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="2415" y="2068" width="585" height="275" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_cms_body" value="+ SitePage.id: int, slug: str (UNIQUE), title: str&lt;br/&gt;+ SitePage.content_html: str, meta_description: str&lt;br/&gt;+ SitePage.is_published: int, updated_at: str&lt;br/&gt;+ SitePage.updated_by_user_id: int  (FK -&amp;gt; User)&lt;br/&gt;+ SiteNews.id: int, club_id: int (FK -&amp;gt; Club, NULL)&lt;br/&gt;+ SiteNews.title: str, slug: str (UNIQUE)&lt;br/&gt;+ SiteNews.excerpt: str, body_html: str&lt;br/&gt;+ SiteNews.cover_image_url: str, is_published: int&lt;br/&gt;+ SiteNews.published_at / created_at: str" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;spacingBottom=4;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" vertex="1" parent="t3_cms">
+          <mxGeometry x="0" y="48" width="585" height="227" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_db" value="&lt;div style=&quot;font-size:17px;font-weight:bold;margin-bottom:6px;&quot;&gt;&amp;lt;&amp;lt;Database&amp;gt;&amp;gt;&amp;nbsp;&amp;nbsp;PostgreSQL 19&lt;/div&gt;&lt;div style=&quot;font-size:13px;margin-bottom:4px;&quot;&gt;27 реляционных таблиц • SQLAlchemy 2.0 ORM • Индексы (idx_sessions_search, idx_waitlist_queue, ...)&lt;/div&gt;&lt;div style=&quot;font-size:13px;&quot;&gt;Триггеры пересчёта мест: trg_booking_insert (+1 booked_count), trg_booking_cancel (-1 booked_count), trg_booking_delete (-1 booked_count)&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="680" y="2415" width="1720" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t1_1" value="использует" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_auth" target="t1_api">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_t1_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.0;exitY=0.72;exitDx=0;exitDy=0;entryX=1.0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_guest" target="t1_api">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_t1_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1.0;entryY=0.83;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_client" target="t1_api">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1565" y="520" />
+              <mxPoint x="480" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t1_4" value="REST / JWT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1.0;entryY=0.94;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_admin" target="t1_api">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2520" y="540" />
+              <mxPoint x="480" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_12_1" value="HTTPS / JSON + JWT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="585" as="sourcePoint" />
+            <mxPoint x="280" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_12_2" value="REST API" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="820" y="585" as="sourcePoint" />
+            <mxPoint x="820" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_12_3" value="REST API" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1565" y="585" as="sourcePoint" />
+            <mxPoint x="1565" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_12_4" value="REST API" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2520" y="585" as="sourcePoint" />
+            <mxPoint x="2520" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t2_1" value="JWT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_auth" target="t2_sec">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_t2_2" value="отмена через BookingService" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.37;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_client_portal" target="t2_booking_svc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="925" y="1042" />
+              <mxPoint x="2640" y="1042" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t2_3" value="вызывает" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_membership" target="t2_freeze_svc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1730" y="1060" />
+              <mxPoint x="2102" y="1060" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t2_4" value="вызывает" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.667;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_schedule" target="t2_booking_svc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2587" y="1020" />
+              <mxPoint x="2810" y="1020" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_23_1" value="SQLAlchemy ORM" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="1350" as="sourcePoint" />
+            <mxPoint x="760" y="1400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_23_2" value="ORM Запросы" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1740" y="1350" as="sourcePoint" />
+            <mxPoint x="1740" y="1400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_23_3" value="ORM Запросы" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2680" y="1350" as="sourcePoint" />
+            <mxPoint x="2680" y="1400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_1" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_role" target="t3_user">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_2" value="1:1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_user" target="t3_client_profile">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_3" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_city_club" target="t3_trainer">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_user" target="t3_membership">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="605" y="1732" />
+              <mxPoint x="820" y="1732" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.58;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_family" target="t3_membership">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1467" y="1720" />
+              <mxPoint x="860" y="1720" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_trainer" target="t3_workout">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1935" y="1728" />
+              <mxPoint x="1405" y="1728" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.58;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_city_club" target="t3_workout">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2592" y="1742" />
+              <mxPoint x="1450" y="1742" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_8" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_tariff" target="t3_membership">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_t3_9" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.58;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_workout" target="t3_booking">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_db_bus_l" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="295" y="2005" as="sourcePoint" />
+            <mxPoint x="680" y="2480" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="295" y="2032" />
+              <mxPoint x="58" y="2032" />
+              <mxPoint x="58" y="2480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_db_l1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="820" y="2005" as="sourcePoint" />
+            <mxPoint x="820" y="2032" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_db_l2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1405" y="2005" as="sourcePoint" />
+            <mxPoint x="1405" y="2032" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_db_l_join" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="295" y="2032" as="sourcePoint" />
+            <mxPoint x="1405" y="2032" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_db_bus_r" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2627" y="1932" as="sourcePoint" />
+            <mxPoint x="2400" y="2480" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="2627" y="2032" />
+              <mxPoint x="3022" y="2032" />
+              <mxPoint x="3022" y="2480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_db_r1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1970" y="1968" as="sourcePoint" />
+            <mxPoint x="1970" y="2032" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_db_r_join" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1970" y="2032" as="sourcePoint" />
+            <mxPoint x="2627" y="2032" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r3_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.08;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_m2n" target="t3_db">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="355" y="2378" />
+              <mxPoint x="820" y="2378" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r3_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.157;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_freeze_req" target="t3_db">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_r3_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.497;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_cat_spec" target="t3_db">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_r3_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.831;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_personal" target="t3_db">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_r3_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;fontColor=#000000;fontFamily=Segoe UI;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.919;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_cms" target="t3_db">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2707" y="2378" />
+              <mxPoint x="2260" y="2378" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

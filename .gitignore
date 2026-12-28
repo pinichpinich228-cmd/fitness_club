@@ -28,3 +28,16 @@ $RECYCLE.BIN/
 .DS_Store
 .Spotlight-V100
 .Trashes
+
+# Office / Draw.io / LaTeX temporary & build files
+~$*
+*.bkp
+docs/.$*
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+*.toc
+docs/пз/*.out
+docs/практика/*.out

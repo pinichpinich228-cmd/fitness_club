@@ -1,0 +1,324 @@
+<mxfile host="Electron" agent="Antigravity">
+  <diagram id="comp-clean" name="2. Чистая (архитектурная)">
+    <mxGraphModel dx="1768" dy="1051" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1080" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="d2_title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontStyle=1;fontSize=24;fillColor=none;strokeColor=none;fontColor=#000000;" value="Диаграмма компонентов приложения" vertex="1">
+          <mxGeometry height="36" width="1640" x="40" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_fe_tab" parent="1" style="rounded=0;whiteSpace=nowrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=14;" value="«subsystem» Frontend Subsystem (frontend/src — Vite 6 + React 18 + TypeScript)" vertex="1">
+          <mxGeometry height="34" width="680" x="40" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_fe" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="260" width="1640" x="40" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_be_tab" parent="1" style="rounded=0;whiteSpace=nowrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=14;" value="«subsystem» Backend Subsystem (backend/app — Python 3.11+ + FastAPI + Uvicorn)" vertex="1">
+          <mxGeometry height="34" width="660" x="40" y="476" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_be" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="264" width="1640" x="40" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_db_sub_tab" parent="1" style="rounded=0;whiteSpace=nowrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=14;" value="«subsystem» Data &amp; Runtime Subsystem (database/ + scripts)" vertex="1">
+          <mxGeometry height="34" width="540" x="40" y="846" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_db_sub" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="160" width="1640" x="40" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_appshell" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="480" x="72" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_appshell_hdr" parent="d2_appshell" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;AppShell &amp;amp; AuthContext&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_appshell_ico_main" parent="d2_appshell" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="454" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_appshell_ico_t1" parent="d2_appshell" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_appshell_ico_t2" parent="d2_appshell" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_guest" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="484" x="618" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_guest_hdr" parent="d2_guest" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;GuestPortalModule&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="484" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_guest_ico_main" parent="d2_guest" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="458" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_guest_ico_t1" parent="d2_guest" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="454" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_guest_ico_t2" parent="d2_guest" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="454" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_felibs" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="480" x="1168" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_felibs_hdr" parent="d2_felibs" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«library»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;Frontend Libraries (package.json)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_felibs_ico_main" parent="d2_felibs" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="454" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_felibs_ico_t1" parent="d2_felibs" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_felibs_ico_t2" parent="d2_felibs" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_client" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="480" x="72" y="294" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_client_hdr" parent="d2_client" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;ClientPortalModule&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_client_ico_main" parent="d2_client" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="454" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_client_ico_t1" parent="d2_client" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_client_ico_t2" parent="d2_client" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_api" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="484" x="618" y="294" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_api_hdr" parent="d2_api" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;HttpApiClient &amp;amp; Types&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="484" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_api_ico_main" parent="d2_api" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="458" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_api_ico_t1" parent="d2_api" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="454" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_api_ico_t2" parent="d2_api" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="454" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_admin" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="480" x="1168" y="294" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_admin_hdr" parent="d2_admin" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;AdminCRMModule&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_admin_ico_main" parent="d2_admin" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="454" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_admin_ico_t1" parent="d2_admin" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_admin_ico_t2" parent="d2_admin" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_core" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="480" x="72" y="552" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_core_hdr" parent="d2_core" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;AppCore &amp;amp; Security (RBAC/JWT)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_core_ico_main" parent="d2_core" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="454" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_core_ico_t1" parent="d2_core" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_core_ico_t2" parent="d2_core" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_routers" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="484" x="618" y="552" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_routers_hdr" parent="d2_routers" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;REST API v1 Routers (/api/v1/*)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="484" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_routers_ico_main" parent="d2_routers" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="458" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_routers_ico_t1" parent="d2_routers" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="454" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_routers_ico_t2" parent="d2_routers" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="454" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_schemas" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="480" x="1168" y="552" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_schemas_hdr" parent="d2_schemas" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;Pydantic Schemas (Validation)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_schemas_ico_main" parent="d2_schemas" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="454" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_schemas_ico_t1" parent="d2_schemas" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_schemas_ico_t2" parent="d2_schemas" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_services" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="480" x="72" y="676" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_services_hdr" parent="d2_services" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;Business Services Layer&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_services_ico_main" parent="d2_services" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="454" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_services_ico_t1" parent="d2_services" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_services_ico_t2" parent="d2_services" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_models" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="484" x="618" y="676" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_models_hdr" parent="d2_models" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«component»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;SQLAlchemy 2.0 ORM Models&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="484" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_models_ico_main" parent="d2_models" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="458" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_models_ico_t1" parent="d2_models" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="454" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_models_ico_t2" parent="d2_models" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="454" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_belibs" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="74" width="480" x="1168" y="676" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_belibs_hdr" parent="d2_belibs" style="text;html=1;align=center;verticalAlign=middle;spacingRight=18;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«library»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;Backend Libraries (requirements.txt)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="480" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_belibs_ico_main" parent="d2_belibs" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="20" width="16" x="454" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_belibs_ico_t1" parent="d2_belibs" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_belibs_ico_t2" parent="d2_belibs" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="4" width="8" x="450" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_sql" parent="1" style="shape=note;size=16;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;rounded=0;" value="" vertex="1">
+          <mxGeometry height="96" width="480" x="220" y="916" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_sql_hdr" parent="d2_sql" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;SQL Schema &amp;amp; Seed Artifacts&lt;/div&gt;" vertex="1">
+          <mxGeometry height="96" width="468" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_scripts" parent="1" style="shape=note;size=16;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;rounded=0;" value="" vertex="1">
+          <mxGeometry height="96" width="480" x="1020" y="916" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_scripts_hdr" parent="d2_scripts" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:bold;margin-top:4px;&quot;&gt;Testing &amp;amp; Launch Scripts&lt;/div&gt;" vertex="1">
+          <mxGeometry height="96" width="468" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_e1" edge="1" parent="1" source="d2_appshell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d2_felibs" value="«import»">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="312" y="150" />
+              <mxPoint x="1408" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2_e2" edge="1" parent="1" source="d2_appshell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="d2_api" value="«use»">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="312" y="272" />
+              <mxPoint x="740" y="272" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2_e3" edge="1" parent="1" source="d2_guest" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d2_api" value="«use»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_e4" edge="1" parent="1" source="d2_api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="d2_felibs" value="axios">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="272" />
+              <mxPoint x="1408" y="272" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2_e5" edge="1" parent="1" source="d2_client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="d2_api" value="«use»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_e6" edge="1" parent="1" source="d2_admin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="d2_api" value="«use»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_iface_top" edge="1" parent="1" style="rounded=0;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="860" y="368" as="sourcePoint" />
+            <mxPoint x="860" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2_bs_cup" edge="1" parent="1" style="curved=1;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;startArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="848" y="432" as="sourcePoint" />
+            <mxPoint x="872" y="432" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="860" y="408" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2_bs_ball" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="853" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_bs_lbl" parent="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;rounded=0;" value="REST API (HTTP/JSON + Bearer JWT) /api/v1/*" vertex="1">
+          <mxGeometry height="24" width="310" x="884" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_iface_bot" edge="1" parent="1" style="rounded=0;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="860" y="439" as="sourcePoint" />
+            <mxPoint x="860" y="552" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2_e7" edge="1" parent="1" source="d2_routers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="d2_core" value="RBAC">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_e8" edge="1" parent="1" source="d2_routers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="d2_schemas" value="DTO">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_e9" edge="1" parent="1" source="d2_core" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="d2_models" value="Session">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="312" y="646" />
+              <mxPoint x="740" y="646" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2_e10" edge="1" parent="1" source="d2_routers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.19;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d2_services" value="«call»">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="660" />
+              <mxPoint x="312" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2_e11" edge="1" parent="1" source="d2_routers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d2_models" value="«query»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_e12" edge="1" parent="1" source="d2_services" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="d2_models" value="ORM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_e13" edge="1" parent="1" source="d2_models" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="d2_belibs" value="ORM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_e16" edge="1" parent="1" source="d2_scripts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.71;entryY=1;entryDx=0;entryDy=0;" target="d2_routers" value="«test»">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="816" />
+              <mxPoint x="1662" y="816" />
+              <mxPoint x="1662" y="648" />
+              <mxPoint x="960" y="648" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

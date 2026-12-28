@@ -1,0 +1,145 @@
+<mxfile host="Electron" agent="Antigravity">
+  <diagram id="arch-2-1-compact" name="Архитектура (компактная)">
+    <mxGraphModel dx="1414" dy="841" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="980" pageHeight="754" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontStyle=1;fontSize=19;fillColor=none;strokeColor=none;fontColor=#000000;" value="Архитектура информационной системы «Prime Fitness»" vertex="1">
+          <mxGeometry height="26" width="948" x="16" y="11" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" parent="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.9;" value="" vertex="1">
+          <mxGeometry height="158" width="948" x="16" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_hl" parent="t1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=12;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=13.5;" value="1. Уровень представления (SPA)" vertex="1">
+          <mxGeometry height="30" width="474" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_hr" parent="t1" style="text;html=1;align=right;verticalAlign=middle;spacingRight=12;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=11;" value="TypeScript • React 18 (TSX) • Ant Design • Vite" vertex="1">
+          <mxGeometry height="30" width="474" x="474" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_sep" parent="t1" style="line;strokeColor=#000000;strokeWidth=1.9;" value="" vertex="1">
+          <mxGeometry height="1" width="948" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_g" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;margin-bottom:2px;&quot;&gt;Публичная гостевая зона&lt;/div&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Информация о клубах,&lt;/span&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;расписании и тренерах&lt;/span&gt;" vertex="1">
+          <mxGeometry height="56" width="300" x="28" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_c" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;margin-bottom:2px;&quot;&gt;Личный кабинет клиента&lt;/div&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Абонементы, заморозка,&lt;/span&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;запись на тренировки&lt;/span&gt;" vertex="1">
+          <mxGeometry height="56" width="300" x="340" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_a" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;margin-bottom:2px;&quot;&gt;CRM-панель администратора&lt;/div&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Управление клубами, клиентами,&lt;/span&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;расписанием и оплатой&lt;/span&gt;" vertex="1">
+          <mxGeometry height="56" width="300" x="652" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_tech_0" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.15;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;margin-bottom:2px;&quot;&gt;TypeScript&lt;/div&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Строгая типизация данных&lt;/span&gt;" vertex="1">
+          <mxGeometry height="46" width="224" x="28" y="159" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_tech_1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.15;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;margin-bottom:2px;&quot;&gt;React 18 (TSX)&lt;/div&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Компонентный UI без перезагрузки&lt;/span&gt;" vertex="1">
+          <mxGeometry height="46" width="224" x="262" y="159" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_tech_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.15;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;margin-bottom:2px;&quot;&gt;Ant Design&lt;/div&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Таблицы, формы, окна, меню&lt;/span&gt;" vertex="1">
+          <mxGeometry height="46" width="224" x="495" y="159" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_tech_3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.15;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;margin-bottom:2px;&quot;&gt;Vite&lt;/div&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Сборка статики (CSS/JS)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="46" width="224" x="728" y="159" as="geometry" />
+        </mxCell>
+        <mxCell id="e_12" edge="1" parent="1" style="startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.7;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="214" as="sourcePoint" />
+            <mxPoint x="490" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_12" parent="1" style="rounded=0;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontStyle=1;fontSize=11;fontColor=#000000;" value="REST API (HTTP)  •  JSON  •  JWT-токен" vertex="1">
+          <mxGeometry height="22" width="300" x="340" y="226" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.9;" value="" vertex="1">
+          <mxGeometry height="298" width="948" x="16" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_hl" parent="t2" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=12;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=13.5;" value="2. Уровень бизнес-логики (модульный монолит)" vertex="1">
+          <mxGeometry height="30" width="474" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_hr" parent="t2" style="text;html=1;align=right;verticalAlign=middle;spacingRight=12;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=11;" value="Python • FastAPI (OpenAPI) • Pydantic • SQLAlchemy • JWT • bcrypt" vertex="1">
+          <mxGeometry height="30" width="474" x="474" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_sep" parent="t2" style="line;strokeColor=#000000;strokeWidth=1.9;" value="" vertex="1">
+          <mxGeometry height="1" width="948" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="l0_row" parent="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="60" width="924" x="28" y="299" as="geometry" />
+        </mxCell>
+        <mxCell id="l0_lbl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;line-height:1.15;&quot;&gt;Слой 1. Маршрутизация&lt;br/&gt;и проверка прав&lt;/div&gt;&lt;div style=&quot;font-size:11px;margin-top:2px;&quot;&gt;FastAPI • OpenAPI • JWT • bcrypt&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="290" x="28" y="299" as="geometry" />
+        </mxCell>
+        <mxCell id="l0_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=11;" value="Обработка HTTP-запросов, маршрутизация эндпоинтов,&lt;br/&gt;автодокументация OpenAPI, подтверждение пользователя&lt;br/&gt;и роли по токену, хэширование паролей" vertex="1">
+          <mxGeometry height="60" width="634" x="318" y="299" as="geometry" />
+        </mxCell>
+        <mxCell id="e_l_0" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.4;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="359" as="sourcePoint" />
+            <mxPoint x="490" y="371" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l1_row" parent="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="52" width="924" x="28" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="l1_lbl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;line-height:1.15;&quot;&gt;Слой 2. Валидация&lt;br/&gt;и схемы данных&lt;/div&gt;&lt;div style=&quot;font-size:11px;margin-top:2px;&quot;&gt;JSON • Pydantic&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="290" x="28" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="l1_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=11;" value="Проверка корректности входящих и исходящих&lt;br/&gt;структур данных между клиентом и сервером" vertex="1">
+          <mxGeometry height="52" width="634" x="318" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="e_l_1" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.4;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="423" as="sourcePoint" />
+            <mxPoint x="490" y="435" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l2_row" parent="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="52" width="924" x="28" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_lbl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;line-height:1.15;&quot;&gt;Слой 3. Сервисный слой&lt;br/&gt;бизнес-правил&lt;/div&gt;&lt;div style=&quot;font-size:11px;margin-top:2px;&quot;&gt;Python (доменные модули)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="290" x="28" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=11;" value="Правила оформления и заморозки абонементов, записи&lt;br/&gt;на тренировки, расчёта доступности и прав по ролям" vertex="1">
+          <mxGeometry height="52" width="634" x="318" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="e_l_2" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.4;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="487" as="sourcePoint" />
+            <mxPoint x="490" y="499" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l3_row" parent="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="52" width="924" x="28" y="499" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_lbl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;line-height:1.15;&quot;&gt;Слой 4. Доступ к данным&lt;br/&gt;и транзакции&lt;/div&gt;&lt;div style=&quot;font-size:11px;margin-top:2px;&quot;&gt;SQLAlchemy (ORM)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="290" x="28" y="499" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=11;" value="Связь объектных моделей Python с таблицами&lt;br/&gt;реляционной базы данных и работа с транзакциями" vertex="1">
+          <mxGeometry height="52" width="634" x="318" y="499" as="geometry" />
+        </mxCell>
+        <mxCell id="e_23" edge="1" parent="1" style="startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.7;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="558" as="sourcePoint" />
+            <mxPoint x="490" y="604" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_23" parent="1" style="rounded=0;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontStyle=1;fontSize=11;fontColor=#000000;" value="SQL  (транзакционные, аналитические и учётные запросы)" vertex="1">
+          <mxGeometry height="22" width="390" x="295" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" parent="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.9;" value="" vertex="1">
+          <mxGeometry height="138" width="948" x="16" y="604" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_hl" parent="t3" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=12;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=13.5;" value="3. Уровень данных (хранение и согласованность)" vertex="1">
+          <mxGeometry height="30" width="474" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_hr" parent="t3" style="text;html=1;align=right;verticalAlign=middle;spacingRight=12;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=11;" value="SQL • 27 таблиц • Внешние ключи и ограничения" vertex="1">
+          <mxGeometry height="30" width="474" x="474" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_sep" parent="t3" style="line;strokeColor=#000000;strokeWidth=1.9;" value="" vertex="1">
+          <mxGeometry height="1" width="948" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="db_pg" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:12.5px;font-weight:bold;margin-bottom:2px;&quot;&gt;PostgreSQL&lt;/div&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Реляционная СУБД • Единая схема из 27 таблиц&lt;br/&gt;(транзакционная целостность данных)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="500" x="240" y="648" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

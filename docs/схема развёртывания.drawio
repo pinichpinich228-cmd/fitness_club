@@ -1,0 +1,350 @@
+<mxfile host="Electron" agent="Antigravity" pages="2">
+  <diagram id="deploy-detailed" name="1. Подробная (с описанием)">
+    <mxGraphModel dx="2020" dy="1201" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1260" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p1_title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontStyle=1;fontSize=24;fillColor=none;strokeColor=none;fontColor=#000000;" value="Схема развёртывания системы (Deployment Diagram) — Prime Fitness" vertex="1">
+          <mxGeometry height="36" width="1600" x="40" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_staff" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="268" width="760" x="40" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_staff_hdr" parent="p1_staff" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;АРМ сотрудника (ПК рецепции / офиса)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="760" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_staff_env" parent="p1_staff" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="184" width="706" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_staff_env_hdr" parent="p1_staff_env" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Web-браузер (Chrome / Edge)" vertex="1">
+          <mxGeometry height="28" width="706" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_staff_art" parent="p1_staff_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="126" width="674" x="16" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_staff_art_hdr" parent="p1_staff_art" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=12.5;" value="«artifact»&amp;nbsp;&amp;nbsp;&lt;b&gt;Prime Fitness CRM (React 18 SPA)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="646" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_staff_art_sep" parent="p1_staff_art" style="line;strokeColor=#000000;strokeWidth=0.8;" value="" vertex="1">
+          <mxGeometry height="1" width="674" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_staff_art_body" parent="p1_staff_art" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" value="Маршруты: /login, /admin/* (Дашборд, Расписание, Клиенты,&lt;br/&gt;Тренеры, Абонементы, Клубы, Финансы)&lt;br/&gt;Роли (RBAC): NETWORK_ADMIN, CLUB_ADMIN, SALES_MANAGER, ACCOUNTANT&lt;br/&gt;Хранение JWT: localStorage (pf_access_token) • Axios REST Client" vertex="1">
+          <mxGeometry height="88" width="674" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_client" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="268" width="760" x="880" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_client_hdr" parent="p1_client" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;Клиентское устройство (ПК / Смартфон)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="760" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_client_env" parent="p1_client" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="184" width="706" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_client_env_hdr" parent="p1_client_env" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Web-браузер (Desktop / Mobile Web)" vertex="1">
+          <mxGeometry height="28" width="706" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_client_art" parent="p1_client_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="126" width="674" x="16" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_client_art_hdr" parent="p1_client_art" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=12.5;" value="«artifact»&amp;nbsp;&amp;nbsp;&lt;b&gt;Гостевой сайт и Личный кабинет (React 18 SPA)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="646" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_client_art_sep" parent="p1_client_art" style="line;strokeColor=#000000;strokeWidth=0.8;" value="" vertex="1">
+          <mxGeometry height="1" width="674" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_client_art_body" parent="p1_client_art" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" value="Гостевой режим (/clubs, /schedule, /trainers) без авторизации&lt;br/&gt;Личный кабинет (/client/*): запись (FIFO), абонемент и заморозка,&lt;br/&gt;заявки на абонемент, семья (Родитель &amp;lt;-&amp;gt; Ребёнок), уведомления&lt;br/&gt;Хранение JWT: localStorage (pf_access_token) • Axios REST Client" vertex="1">
+          <mxGeometry height="88" width="674" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="340" width="690" x="40" y="488" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_hdr" parent="p1_web" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;Веб-сервер (Web / Reverse Proxy Server)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="690" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_env" parent="p1_web" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="256" width="636" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_env_hdr" parent="p1_web_env" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Nginx / Node.js Vite Dev Server (:80, :443 / :5173)" vertex="1">
+          <mxGeometry height="28" width="636" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_a1" parent="p1_web_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="94" width="604" x="16" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_a1_hdr" parent="p1_web_a1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=12.5;" value="«artifact»&amp;nbsp;&amp;nbsp;&lt;b&gt;Статика фронтенда (frontend/dist | vite)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="576" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_a1_sep" parent="p1_web_a1" style="line;strokeColor=#000000;strokeWidth=0.8;" value="" vertex="1">
+          <mxGeometry height="1" width="604" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_a1_body" parent="p1_web_a1" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" value="index.html, JS/CSS бандл (React 18.3, Ant Design 5.22, RR 6)&lt;br/&gt;Сборка: npm run build (Vite 6)  |  Dev: npm run dev (:5173)" vertex="1">
+          <mxGeometry height="56" width="604" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_a2" parent="p1_web_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="94" width="604" x="16" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_a2_hdr" parent="p1_web_a2" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=12.5;" value="«artifact»&amp;nbsp;&amp;nbsp;&lt;b&gt;Конфигурация прокси и маршрутизации&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="576" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_a2_sep" parent="p1_web_a2" style="line;strokeColor=#000000;strokeWidth=0.8;" value="" vertex="1">
+          <mxGeometry height="1" width="604" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_web_a2_body" parent="p1_web_a2" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" value="vite.config.ts: proxy /api -&amp;gt; http://localhost:8000&lt;br/&gt;SSL/TLS терминация (:443) + SPA fallback (/* -&amp;gt; index.html)" vertex="1">
+          <mxGeometry height="56" width="604" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="340" width="760" x="880" y="488" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_hdr" parent="p1_app" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;Сервер приложений (Application Server)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="760" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_env" parent="p1_app" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="256" width="706" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_env_hdr" parent="p1_app_env" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Python 3.11+ / Uvicorn ASGI Server (:8000)" vertex="1">
+          <mxGeometry height="28" width="706" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_a1" parent="p1_app_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="104" width="674" x="16" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_a1_hdr" parent="p1_app_a1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=12.5;" value="«artifact»&amp;nbsp;&amp;nbsp;&lt;b&gt;FastAPI REST API v1 (backend/app/main.py)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="646" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_a1_sep" parent="p1_app_a1" style="line;strokeColor=#000000;strokeWidth=0.8;" value="" vertex="1">
+          <mxGeometry height="1" width="674" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_a1_body" parent="p1_app_a1" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" value="Роутеры /api/v1/* (auth, client-portal, clubs, clients, trainers,&lt;br/&gt;memberships, schedule, payments, analytics) + Swagger (/docs)&lt;br/&gt;Безопасность: CORS, OAuth2 Bearer JWT (HS256), RBAC (require_roles)" vertex="1">
+          <mxGeometry height="66" width="674" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_a2" parent="p1_app_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="86" width="674" x="16" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_a2_hdr" parent="p1_app_a2" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=12.5;" value="«artifact»&amp;nbsp;&amp;nbsp;&lt;b&gt;Бизнес-логика, ORM и конфигурация&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="646" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_a2_sep" parent="p1_app_a2" style="line;strokeColor=#000000;strokeWidth=0.8;" value="" vertex="1">
+          <mxGeometry height="1" width="674" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app_a2_body" parent="p1_app_a2" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" value="BookingService (FIFO-очередь), FreezeService, SQLAlchemy 2.0&lt;br/&gt;Конфигурация: backend/.env (DATABASE_URL, SECRET_KEY)" vertex="1">
+          <mxGeometry height="48" width="674" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="258" width="1360" x="160" y="942" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_hdr" parent="p1_db" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;Сервер базы данных (Database Server)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="1360" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_e1" parent="p1_db" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="174" width="690" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_e1_hdr" parent="p1_db_e1" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;СУБД: PostgreSQL 19 (:5432)" vertex="1">
+          <mxGeometry height="28" width="690" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_a1" parent="p1_db_e1" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="118" width="658" x="16" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_a1_hdr" parent="p1_db_a1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=12.5;" value="«artifact»&amp;nbsp;&amp;nbsp;&lt;b&gt;База данных fitness_club (27 таблиц)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="630" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_a1_sep" parent="p1_db_a1" style="line;strokeColor=#000000;strokeWidth=0.8;" value="" vertex="1">
+          <mxGeometry height="1" width="658" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_a1_body" parent="p1_db_a1" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" value="Основные таблицы: roles, users, clubs, rooms, trainer_profiles,&lt;br/&gt;membership_tariffs, memberships, workout_sessions, bookings,&lt;br/&gt;waitlists, payments, notifications, family_relations, ...&lt;br/&gt;Индексы (9 индексов PG) • Триггеры: trg_bookings_update_count" vertex="1">
+          <mxGeometry height="80" width="658" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_e2" parent="p1_db" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="174" width="598" x="735" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_e2_hdr" parent="p1_db_e2" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Хранилище схем и бэкапов" vertex="1">
+          <mxGeometry height="28" width="598" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_a2" parent="p1_db_e2" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="118" width="566" x="16" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_a2_hdr" parent="p1_db_a2" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;fontSize=12.5;" value="«artifact»&amp;nbsp;&amp;nbsp;&lt;b&gt;SQL-скрипты и бэкапы (database/)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="538" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_a2_sep" parent="p1_db_a2" style="line;strokeColor=#000000;strokeWidth=0.8;" value="" vertex="1">
+          <mxGeometry height="1" width="566" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_db_a2_body" parent="p1_db_a2" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Consolas;fontSize=11.5;whiteSpace=nowrap;overflow=hidden;" value="schema_postgres.sql (27 таблиц, индексы, триггеры)&lt;br/&gt;seed_postgres.sql (тестовые данные)&lt;br/&gt;queries.sql (10 бизнес-сценариев)&lt;br/&gt;test_db.py (проверка целостности)" vertex="1">
+          <mxGeometry height="80" width="566" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e1" edge="1" parent="1" source="p1_staff" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.45;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="p1_web" value="HTTPS / HTTP (:443 / :5173)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e2" edge="1" parent="1" source="p1_client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.26;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="p1_web" value="HTTPS / HTTP (:443 / :5173)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1080" y="442" />
+              <mxPoint x="560" y="442" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1_e3" edge="1" parent="1" source="p1_client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.4;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.68;exitY=1;exitDx=0;exitDy=0;entryX=0.68;entryY=0;entryDx=0;entryDy=0;" target="p1_app" value="REST JSON + JWT (:8000 /api/v1/*, dev)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e4" edge="1" parent="1" source="p1_web" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.52;exitDx=0;exitDy=0;entryX=0;entryY=0.52;entryDx=0;entryDy=0;" target="p1_app" value="HTTP Proxy&lt;br/&gt;/api -&gt; :8000">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e5" edge="1" parent="1" source="p1_app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="p1_db" value="TCP / SQL (:5432 PostgreSQL)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="892" />
+              <mxPoint x="840" y="892" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="deploy-clean" name="2. Чистая (архитектурная)">
+    <mxGraphModel dx="1664" dy="989" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="960" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2_title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontStyle=1;fontSize=24;fillColor=none;strokeColor=none;fontColor=#000000;" value="Схема развёртывания системы" vertex="1">
+          <mxGeometry height="36" width="1600" x="40" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_staff" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="188" width="760" x="40" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_staff_hdr" parent="p2_staff" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;АРМ сотрудника (ПК рецепции / офиса)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="760" y="0" as="geometry" x="0" />
+        </mxCell>
+        <mxCell id="p2_staff_env" parent="p2_staff" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="104" width="706" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_staff_env_hdr" parent="p2_staff_env" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Web-браузер (Chrome / Edge)" vertex="1">
+          <mxGeometry height="28" width="706" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_staff_art" parent="p2_staff_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="52" width="674" x="16" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_staff_art_hdr" parent="p2_staff_art" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:13px;font-weight:bold;margin-top:2px;&quot;&gt;Prime Fitness CRM (React 18 SPA)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="662" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_client" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="188" width="760" x="880" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_client_hdr" parent="p2_client" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;Клиентское устройство (ПК / Смартфон)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="760" y="0" as="geometry" x="0" />
+        </mxCell>
+        <mxCell id="p2_client_env" parent="p2_client" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="104" width="706" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_client_env_hdr" parent="p2_client_env" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Web-браузер (Desktop / Mobile Web)" vertex="1">
+          <mxGeometry height="28" width="706" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_client_art" parent="p2_client_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="52" width="674" x="16" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_client_art_hdr" parent="p2_client_art" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:13px;font-weight:bold;margin-top:2px;&quot;&gt;Гостевой сайт и Личный кабинет (React 18 SPA)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="662" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_web" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="248" width="690" x="40" y="404" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_web_hdr" parent="p2_web" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;Веб-сервер (Web / Reverse Proxy Server)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="690" y="0" as="geometry" x="0" />
+        </mxCell>
+        <mxCell id="p2_web_env" parent="p2_web" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="164" width="636" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_web_env_hdr" parent="p2_web_env" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Nginx / Node.js Vite Dev Server (:80, :443 / :5173)" vertex="1">
+          <mxGeometry height="28" width="636" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_web_a1" parent="p2_web_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="52" width="604" x="16" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_web_a1_hdr" parent="p2_web_a1" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:13px;font-weight:bold;margin-top:2px;&quot;&gt;Статика фронтенда (frontend/dist | vite)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="592" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_web_a2" parent="p2_web_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="52" width="604" x="16" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_web_a2_hdr" parent="p2_web_a2" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:13px;font-weight:bold;margin-top:2px;&quot;&gt;Конфигурация прокси и маршрутизации&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="592" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_app" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="248" width="760" x="880" y="404" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_app_hdr" parent="p2_app" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;Сервер приложений (Application Server)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="760" y="0" as="geometry" x="0" />
+        </mxCell>
+        <mxCell id="p2_app_env" parent="p2_app" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="164" width="706" x="27" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_app_env_hdr" parent="p2_app_env" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Python 3.11+ / Uvicorn ASGI Server (:8000)" vertex="1">
+          <mxGeometry height="28" width="706" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_app_a1" parent="p2_app_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="52" width="674" x="16" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_app_a1_hdr" parent="p2_app_a1" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:13px;font-weight:bold;margin-top:2px;&quot;&gt;FastAPI REST API v1 (backend/app/main.py)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="662" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_app_a2" parent="p2_app_env" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="52" width="674" x="16" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_app_a2_hdr" parent="p2_app_a2" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:13px;font-weight:bold;margin-top:2px;&quot;&gt;Бизнес-логика, ORM и конфигурация&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="662" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;" value="" vertex="1">
+          <mxGeometry height="160" width="1360" x="160" y="754" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db_hdr" parent="p2_db" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:15px;font-weight:bold;margin-top:2px;&quot;&gt;Сервер базы данных (Database Server)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="1360" y="0" as="geometry" x="0" />
+        </mxCell>
+        <mxCell id="p2_db_e1" parent="p2_db" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="86" width="674" x="27" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db_e1_hdr" parent="p2_db_e1" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;СУБД: PostgreSQL 19 (:5432)" vertex="1">
+          <mxGeometry height="28" width="674" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db_a1" parent="p2_db_e1" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="42" width="642" x="16" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db_a1_hdr" parent="p2_db_a1" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:13px;font-weight:bold;margin-top:2px;&quot;&gt;База данных fitness_club (27 таблиц)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="630" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db_e2" parent="p2_db" style="rounded=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="86" width="614" x="719" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db_e2_hdr" parent="p2_db_e2" style="text;html=1;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;fillColor=none;strokeColor=#000000;strokeWidth=0.8;fontColor=#000000;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;«executionEnvironment»&lt;/b&gt;&amp;nbsp;&amp;nbsp;Хранилище схем и бэкапов" vertex="1">
+          <mxGeometry height="28" width="614" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db_a2" parent="p2_db_e2" style="shape=note;size=14;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;rounded=0;" value="" vertex="1">
+          <mxGeometry height="42" width="582" x="16" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_db_a2_hdr" parent="p2_db_a2" style="text;html=1;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontFamily=Arial;" value="&lt;div style=&quot;font-size:11px;font-weight:normal;&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:13px;font-weight:bold;margin-top:2px;&quot;&gt;SQL-скрипты и бэкапы (database/)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="570" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e1" edge="1" parent="1" source="p2_staff" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.45;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="p2_web" value="HTTPS / HTTP (:443 / :5173)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e2" edge="1" parent="1" source="p2_client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.26;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="p2_web" value="HTTPS / HTTP (:443 / :5173)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1080" y="358" />
+              <mxPoint x="560" y="358" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_e3" edge="1" parent="1" source="p2_client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.4;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.68;exitY=1;exitDx=0;exitDy=0;entryX=0.68;entryY=0;entryDx=0;entryDy=0;" target="p2_app" value="REST JSON + JWT (:8000 /api/v1/*, dev)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e4" edge="1" parent="1" source="p2_web" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.52;exitDx=0;exitDy=0;entryX=0;entryY=0.52;entryDx=0;entryDy=0;" target="p2_app" value="HTTP Proxy&lt;br/&gt;/api -&gt; :8000">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e5" edge="1" parent="1" source="p2_app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=none;fontColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="p2_db" value="TCP / SQL (:5432 PostgreSQL)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="712" />
+              <mxPoint x="840" y="712" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
